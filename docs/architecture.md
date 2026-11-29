@@ -1,6 +1,6 @@
 # Architecture Overview
 
-Clarion is structured as a hosted, multi-tenant SaaS platform with the following layers:
+Kyzen is structured as a hosted, multi-tenant SaaS platform with the following layers:
 
 - **Next.js web application** for product UI and HTTP APIs
 - **Prisma + PostgreSQL** for tenant, subscription, report, and audit persistence

@@ -1,6 +1,6 @@
 # Privacy and Data Processing
 
-Clarion is intended to process customer-configured organization, brand, and report data. Before commercialization, operators should finalize:
+Kyzen is intended to process customer-configured organization, brand, and report data. Before commercialization, operators should finalize:
 
 - privacy policy and data retention terms
 - subprocessors and AI-provider disclosures
