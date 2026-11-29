@@ -104,9 +104,9 @@ Screenshots produced in agent artifacts this run. Caption-burned MP4 walkthrough
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-11-28 06:15 UTC)
+## Latest verification (2026-11-28 22:14 UTC / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1795846480`, brandName Kyzen Executor Check 2026-11-27) returned 201 and new run id; subsequent GET with same `x-organization-id` returned aggregate count **1**, `persisted: true`, providers: ["mock"], first run brand matching.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1795932862803`, brandName Kyzen Executor Verify 2026-11-28) returned 201 and new run id `cmx1g21un0001l507r8pe1lgz`; subsequent GET with same `x-organization-id` returned aggregate count **1**, `persisted: true`, providers: ["mock"], first run brand matching.
 - Dashboard Evidence panel loads the contract (banner: MEASUREMENTS (MOCK PROVIDER) Evidence and aggregates from 74 run(s) on default org_acme_demo).
 - Onboarding wizard present and starts cleanly (Welcome → Environment Check).
 - Mock provider is labeled in UI banner, Evidence cards, and API responses.
