@@ -62,7 +62,7 @@ app.use('/api/', limiter);
 app.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'clarion',
+    service: 'kyzen',
     timestamp: new Date().toISOString(),
   });
 });
@@ -85,7 +85,7 @@ app.use(errorHandler);
 // Start server only when this module is the entry point
 if (require.main === module) {
   app.listen(config.port, () => {
-    console.log(`Clarion middleware running on port ${config.port} [${config.nodeEnv}]`);
+    console.log(`Kyzen middleware running on port ${config.port} [${config.nodeEnv}]`);
   });
 }
 

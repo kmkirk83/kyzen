@@ -3,7 +3,7 @@
 /**
  * Error Handler Middleware
  *
- * Centralised error handling for the Clarion API.
+ * Centralised error handling for the Kyzen API.
  */
 
 function errorHandler(err, req, res, _next) {

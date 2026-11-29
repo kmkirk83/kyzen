@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Offline equivalent of .github/workflows/ci.yml — no GitHub runners required
 set -euo pipefail
-export DATABASE_URL="${DATABASE_URL:-postgresql://ci:ci@localhost:5432/clarion?schema=public}"
+export DATABASE_URL="${DATABASE_URL:-postgresql://ci:ci@localhost:5432/kyzen?schema=public}"
 export NEXT_TELEMETRY_DISABLED=1
 
 echo "==> npm ci"
 npm ci
 echo "==> prisma generate"
-npx prisma generate || true
+npx prisma generate
 echo "==> prisma validate"
-npm run prisma:validate || true
+npm run prisma:validate
 echo "==> lint"
 npm run lint
 echo "==> typecheck"

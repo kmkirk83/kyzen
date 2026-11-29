@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Clarion is pre-1.0. Support is best-effort for the latest `main` branch and the most recent tagged release.
+Kyzen is pre-1.0. Support is best-effort for the latest `main` branch and the most recent tagged release.
 
 ## Reporting a Vulnerability
 
