@@ -43,8 +43,11 @@ const CATEGORY_INFO = {
 } as const;
 
 type InfoKey = keyof typeof CATEGORY_INFO;
+type UiMode = "classic" | "advanced";
+
 const CHECKLIST_KEY = "kyzen-improvement-checklist";
 const MODE_KEY = "kyzen-data-mode";
+const UI_MODE_KEY = "kyzen-ui-mode";
 
 function scoreTone(n: number) {
   if (n >= 70) return "good";
@@ -120,6 +123,7 @@ type EvidenceRun = {
 export default function DashboardPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<DataMode>("sample");
+  const [uiMode, setUiMode] = useState<UiMode>("classic");
   const [done, setDone] = useState<Record<string, boolean>>({});
 
   const [evidence, setEvidence] = useState<EvidenceRun[]>([]);
@@ -136,6 +140,8 @@ export default function DashboardPage() {
     try {
       const m = localStorage.getItem(MODE_KEY) as DataMode | null;
       if (m === "sample" || m === "seeded") setMode(m);
+      const ui = localStorage.getItem(UI_MODE_KEY) as UiMode | null;
+      if (ui === "classic" || ui === "advanced") setUiMode(ui);
       const raw = localStorage.getItem(CHECKLIST_KEY);
       if (raw) setDone(JSON.parse(raw) as Record<string, boolean>);
     } catch {
@@ -169,6 +175,15 @@ export default function DashboardPage() {
     }
   }
 
+  function setUiModePersist(next: UiMode) {
+    setUiMode(next);
+    try {
+      localStorage.setItem(UI_MODE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  }
+
   function toggleDone(item: Improvement) {
     setDone((prev) => {
       const next = { ...prev, [item.id]: !prev[item.id] };
@@ -191,13 +206,12 @@ export default function DashboardPage() {
       ? " (mock provider)"
       : "";
 
-  // Prefer live engine ranks from the latest run; fall back to sample for demo.
   const engineRanks =
     evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ??
     SAMPLE_ENGINE_RANKS;
 
   return (
-    <div className="dashRoot">
+    <div className="dashRoot" data-ui={uiMode}>
       <header className="dashTop">
         <div className="dashBrand">
           <span className="dashLogo">kyzen</span>
@@ -206,6 +220,24 @@ export default function DashboardPage() {
           </span>
         </div>
         <div className="dashTopActions">
+          <div className="modeToggle" role="group" aria-label="Interface density">
+            <button
+              type="button"
+              className={uiMode === "classic" ? "active" : ""}
+              onClick={() => setUiModePersist("classic")}
+              title="Spacious buyer-facing layout"
+            >
+              Classic
+            </button>
+            <button
+              type="button"
+              className={uiMode === "advanced" ? "active" : ""}
+              onClick={() => setUiModePersist("advanced")}
+              title="Dense power-user layout"
+            >
+              Advanced
+            </button>
+          </div>
           <div className="modeToggle" role="group" aria-label="Data mode">
             <button
               type="button"
@@ -262,7 +294,9 @@ export default function DashboardPage() {
             Onboarding
           </Link>
         </nav>
-        <p className="sideNote">Sample catalog · evaluation mode</p>
+        <p className="sideNote">
+          Interface: <strong>{uiMode}</strong> · Data: {mode}
+        </p>
       </aside>
 
       <main className="dashMain">
@@ -470,8 +504,8 @@ export default function DashboardPage() {
                     <p className="evidencePrompt">{run.prompt}</p>
                     {run.response.rawText && (
                       <p className="evidenceExcerpt">
-                        {run.response.rawText.slice(0, 160)}
-                        {run.response.rawText.length > 160 ? "…" : ""}
+                        {run.response.rawText.slice(0, uiMode === "advanced" ? 220 : 160)}
+                        {run.response.rawText.length > (uiMode === "advanced" ? 220 : 160) ? "…" : ""}
                       </p>
                     )}
                     <div className="evidenceFoot">
