@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./advanced-ui.css";
 import { PwaRegister } from "./components/PwaRegister";
 
 export const metadata: Metadata = {
