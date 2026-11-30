@@ -1,0 +1,28 @@
+# Quality Gates — Kyzen
+
+Derived from high-reliability-coding-mode, vibe-coding-maximizer, and design-quality-gate.
+
+## Before any push (required while GitHub Actions is billing-locked)
+
+```bash
+npm run local:ci
+```
+
+Must exit 0. Covers: npm ci → prisma generate → prisma validate → lint → typecheck → test → build.
+
+## After UI changes
+
+1. Confirm Classic (default) still matches buyer evaluation path.
+2. Toggle to Advanced and verify circular score + denser Evidence without layout collapse on mobile.
+3. Record any new design findings in `docs/DESIGN_NOTES.md`.
+
+## After measurement / API changes
+
+1. POST `/api/visibility/measure` with `x-organization-id` and confirm GET returns the run with `persisted: true` when Neon is available.
+2. Evidence panel on `/dashboard` shows the new run.
+
+## Commercial readiness
+
+- Demo URLs in README and SALES.md resolve.
+- PRODUCT.md acceptance criteria 1–5 remain true.
+- No secrets in the repository.
