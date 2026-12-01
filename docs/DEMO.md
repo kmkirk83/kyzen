@@ -104,9 +104,9 @@ Screenshots produced in agent artifacts this run. Caption-burned MP4 walkthrough
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-11-29 22:15 PST / executor)
+## Latest verification (2026-11-30 22:17 PST / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_verify_1796019282`, brandName Kyzen Executor Check 2026-11-29) returned 201 and new run id `cmx2vidky0001lb08rr8tt94b`; subsequent GET with same `x-organization-id` returned aggregate count **1**, `persisted: true`, providers: ["mock"], first run brand matching.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_2026-11-30`, brandName Kyzen Executor Verify 2026-11-30) returned 201 and new run id `cmx4b1g5t0001l508rew3figk`; subsequent GET with same `x-organization-id` returned aggregate count **1**, `persisted: true`, providers: ["mock"], first run brand matching.
 - Dashboard Evidence panel loads the contract (banner: MEASUREMENTS (MOCK PROVIDER) Evidence and aggregates from 74 run(s) on default org_acme_demo; new runs visible in panel).
 - Onboarding wizard present and starts cleanly (Welcome → Environment Check).
 - Mock provider is labeled in UI banner, Evidence cards, and API responses.
@@ -114,7 +114,7 @@ Record at 1080p; link the video URL in README when uploaded.
 - Readiness: database + authentication configured; AI providers not set (mock fallback intentional and documented).
 - Production Vercel deployment READY. PWA assets present (manifest.webmanifest, sw.js, icons).
 - Dependabot major-version freeze configured in .github/dependabot.yml.
-- **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Vercel deploys independent of CI.
+- **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Vercel deploys independent of CI. Use `npm run local:ci` as offline gate.
 - Walkthrough assets: exact click path and 60s script in this file. Caption-burned 90s MP4 (kyzen-buyer-walkthrough.mp4) and stills produced previously. HUMAN: optional voiceover / Loom upload and attach to listing / README.
 
 ## Seeded live demo note
