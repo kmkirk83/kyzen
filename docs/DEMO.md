@@ -104,9 +104,9 @@ Screenshots produced in agent artifacts this run. Caption-burned MP4 walkthrough
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-02 22:15 PST / executor)
+## Latest verification (2026-12-03 22:15 PST / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1796278538`, brandName Kyzen Executor Verify 2026-12-02) returned 201 and new run id `cmx75v5070001jv07kc1i0qsd`; subsequent GET with same `x-organization-id` returned aggregate count **1**, `persisted: true`, providers: ["mock"], first run brand matching.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1796364782`, brandName Kyzen Executor Verify 2026-12-03) returned 201 and new run id `cmx8l7mwj0001jm083us6bmwh`; subsequent GET with same `x-organization-id` returned aggregate count **1**, `persisted: true`, providers: ["mock"], first run brand matching.
 - Dashboard Evidence panel loads the contract (banner: MEASUREMENTS (MOCK PROVIDER) Evidence and aggregates from 74 run(s) on default org_acme_demo; new runs visible in panel).
 - Onboarding wizard present and starts cleanly (Welcome → Environment Check).
 - Mock provider is labeled in UI banner, Evidence cards, and API responses.
@@ -115,7 +115,7 @@ Record at 1080p; link the video URL in README when uploaded.
 - Production Vercel deployment READY. PWA assets present (manifest.webmanifest, sw.js, icons).
 - Dependabot major-version freeze configured in .github/dependabot.yml.
 - **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Vercel deploys independent of CI. Use `npm run local:ci` as offline gate.
-- Walkthrough assets: exact click path and 60s script in this file. Caption-burned 90s MP4 (kyzen-buyer-walkthrough.mp4) and stills produced previously. HUMAN: optional voiceover / Loom upload and attach to listing / README.
+- Walkthrough assets: exact click path and 60s script in this file. Fresh stills (start.png, dashboard.png, onboarding.png) captured this run. Automated MP4 blocked by missing drawtext filter in environment ffmpeg; HUMAN: record 60s from the script above or upload prior caption-burned MP4.
 
 ## Seeded live demo note
 
