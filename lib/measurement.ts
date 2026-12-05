@@ -3,20 +3,24 @@
  * Brand → prompts → provider response → citations → versioned score.
  * Persists to Prisma when DATABASE_URL is set; otherwise in-memory store.
  *
- * Provider resolution order:
+ * Provider resolution (via lib/providers registry):
  * 1. OpenAI when OPENAI_API_KEY is set
  * 2. Anthropic when ANTHROPIC_API_KEY is set
  * 3. Deterministic mock (always available for demo / sale evaluation)
  *
- * Milestone 1 focus: live measurement from the deployed application must produce
- * persisted, traceable evidence (rawText + structured mention signals) before any
- * Action Center or Content Agent work.
- *
- * GEO Rank Tracking: when trackGeoRanks is true, attaches per-engine ranks.
+ * Multi-engine: runMultiEngineMeasurement executes configured providers
+ * independently and preserves partial success.
  */
 
 import { compositeScore } from "@/lib/visibility-summary";
 import { mockEngineRanks, type EngineRank } from "@/lib/geo-rank";
+import {
+  resolveSingleProvider,
+  executeAllConfigured,
+  getProviderReadiness,
+  type ProviderExecutionResult,
+  type ProviderId,
+} from "@/lib/providers";
 
 export const SCORING_VERSION = "v1.2.1";
 
@@ -27,11 +31,13 @@ export type Citation = {
 };
 
 export type ProviderResponse = {
-  provider: "mock" | "openai" | "anthropic";
+  provider: string;
   model: string;
   rawText: string;
   citations: Citation[];
   measuredAt: string;
+  latencyMs?: number;
+  error?: string;
 };
 
 export type MeasurementRun = {
@@ -48,7 +54,6 @@ export type MeasurementRun = {
     sentiment: number;
     overall: number;
   };
-  /** Structured evidence extracted from rawText (Milestone 1) */
   evidence?: {
     mentioned: boolean;
     mentionCount: number;
@@ -57,7 +62,6 @@ export type MeasurementRun = {
   };
   scoringVersion: string;
   createdAt: string;
-  /** Present when trackGeoRanks was enabled for this run */
   engineRanks?: EngineRank[];
   trackGeoRanks?: boolean;
 };
@@ -72,17 +76,6 @@ function hasDatabase() {
   return Boolean(process.env.DATABASE_URL?.trim());
 }
 
-function extractUrls(text: string): Citation[] {
-  const urls = text.match(/https?:\/\/[^\s)\]>"']+/g) ?? [];
-  const unique = Array.from(new Set(urls)).slice(0, 5);
-  return unique.map((url) => ({
-    url,
-    title: url.replace(/^https?:\/\//, "").split("/")[0] || "source",
-    snippet: "Extracted from provider response.",
-  }));
-}
-
-/** Extract structured mention signals from raw provider text. */
 export function extractMentionEvidence(rawText: string, brandName: string) {
   const text = rawText || "";
   const brand = brandName.trim();
@@ -100,198 +93,44 @@ export function extractMentionEvidence(rawText: string, brandName: string) {
   };
 }
 
-export function mockProviderRespond(brandName: string, prompt: string): ProviderResponse {
-  const mentioned =
-    prompt.toLowerCase().includes(brandName.toLowerCase()) || true;
-  const rawText = mentioned
-    ? `${brandName} is frequently referenced for this query. Analysts note product depth and documentation quality. Sources include the company site and independent reviews.`
-    : `Several vendors compete in this space. ${brandName} is not the primary citation in this sample answer.`;
-
-  const citations: Citation[] = [
-    {
-      url: `https://example.com/${brandName.toLowerCase().replace(/\s+/g, "-")}`,
-      title: `${brandName} overview`,
-      snippet: `${brandName} product and visibility notes.`,
-    },
-    {
-      url: "https://example.com/industry-report",
-      title: "Industry comparison",
-      snippet: `Independent comparison citing ${brandName}.`,
-    },
-  ];
-
+function toProviderResponse(result: ProviderExecutionResult): ProviderResponse {
   return {
-    provider: "mock",
-    model: "kyzen-mock-v1",
-    rawText,
-    citations,
-    measuredAt: new Date().toISOString(),
+    provider: result.provider,
+    model: result.model,
+    rawText: result.rawText,
+    citations: result.citations,
+    measuredAt: result.measuredAt,
+    latencyMs: result.latencyMs,
+    error: result.error,
   };
 }
 
-async function openaiRespond(brandName: string, prompt: string): Promise<ProviderResponse | null> {
-  const key = process.env.OPENAI_API_KEY?.trim();
-  if (!key) return null;
-  const model = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
-
-  const system = [
-    "You are evaluating brand visibility in AI answer surfaces.",
-    "Answer the user prompt as an answer engine would.",
-    "Mention the brand only when warranted by the query.",
-    "Include 1-3 realistic https URLs as supporting sources when possible.",
-  ].join(" ");
-
-  const user = `Brand under evaluation: ${brandName}\n\nQuery: ${prompt}`;
-
-  try {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.3,
-        max_tokens: 700,
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: user },
-        ],
-      }),
-    });
-
-    if (!res.ok) {
-      console.error("[measurement] OpenAI failed", res.status, await res.text());
-      return null;
-    }
-
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const rawText = data.choices?.[0]?.message?.content?.trim() || "";
-    if (!rawText) return null;
-
-    const citations = extractUrls(rawText);
-    if (citations.length === 0) {
-      citations.push({
-        url: `https://example.com/${brandName.toLowerCase().replace(/\s+/g, "-")}`,
-        title: `${brandName} reference`,
-        snippet: "Fallback citation when the model returned no URLs.",
-      });
-    }
-
-    return {
-      provider: "openai",
-      model,
-      rawText,
-      citations,
-      measuredAt: new Date().toISOString(),
-    };
-  } catch (err) {
-    console.error("[measurement] OpenAI error", err);
-    return null;
-  }
-}
-
-async function anthropicRespond(brandName: string, prompt: string): Promise<ProviderResponse | null> {
-  const key = process.env.ANTHROPIC_API_KEY?.trim();
-  if (!key) return null;
-  const model = process.env.ANTHROPIC_MODEL?.trim() || "claude-3-5-haiku-latest";
-
-  const system = [
-    "You are evaluating brand visibility in AI answer surfaces.",
-    "Answer the user prompt as an answer engine would.",
-    "Mention the brand only when warranted by the query.",
-    "Include 1-3 realistic https URLs as supporting sources when possible.",
-  ].join(" ");
-
-  const user = `Brand under evaluation: ${brandName}\n\nQuery: ${prompt}`;
-
-  try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "x-api-key": key,
-        "anthropic-version": "2023-06-01",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        max_tokens: 700,
-        temperature: 0.3,
-        system,
-        messages: [{ role: "user", content: user }],
-      }),
-    });
-
-    if (!res.ok) {
-      console.error("[measurement] Anthropic failed", res.status, await res.text());
-      return null;
-    }
-
-    const data = (await res.json()) as {
-      content?: Array<{ type?: string; text?: string }>;
-    };
-    const rawText =
-      data.content
-        ?.filter((b) => b.type === "text" && b.text)
-        .map((b) => b.text)
-        .join("\n")
-        .trim() || "";
-    if (!rawText) return null;
-
-    const citations = extractUrls(rawText);
-    if (citations.length === 0) {
-      citations.push({
-        url: `https://example.com/${brandName.toLowerCase().replace(/\s+/g, "-")}`,
-        title: `${brandName} reference`,
-        snippet: "Fallback citation when the model returned no URLs.",
-      });
-    }
-
-    return {
-      provider: "anthropic",
-      model,
-      rawText,
-      citations,
-      measuredAt: new Date().toISOString(),
-    };
-  } catch (err) {
-    console.error("[measurement] Anthropic error", err);
-    return null;
-  }
-}
-
-/** Resolve live provider when keys exist; otherwise deterministic mock. */
 export async function resolveProviderResponse(
   brandName: string,
   prompt: string,
 ): Promise<ProviderResponse> {
-  const openai = await openaiRespond(brandName, prompt);
-  if (openai) {
-    console.info("[measurement] using live provider=openai");
-    return openai;
+  const result = await resolveSingleProvider(brandName, prompt);
+  if (result.error) {
+    console.info("[measurement] provider error", result.provider, result.error);
+  } else {
+    console.info("[measurement] using provider=", result.provider);
   }
-  const anthropic = await anthropicRespond(brandName, prompt);
-  if (anthropic) {
-    console.info("[measurement] using live provider=anthropic");
-    return anthropic;
-  }
-  console.info("[measurement] falling back to mock provider (no live keys or call failed)");
-  return mockProviderRespond(brandName, prompt);
+  return toProviderResponse(result);
 }
 
-/** Public helper for readiness / diagnostics. */
 export function getProviderCapabilities() {
+  const readiness = getProviderReadiness();
+  const openai = readiness.find((r) => r.id === "openai");
+  const anthropic = readiness.find((r) => r.id === "anthropic");
   return {
-    openaiConfigured: Boolean(process.env.OPENAI_API_KEY?.trim()),
-    anthropicConfigured: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
-    livePreferred: Boolean(
-      process.env.OPENAI_API_KEY?.trim() || process.env.ANTHROPIC_API_KEY?.trim(),
+    openaiConfigured: openai?.status === "configured",
+    anthropicConfigured: anthropic?.status === "configured",
+    livePreferred: readiness.some(
+      (r) => r.id !== "mock" && r.status === "configured",
     ),
-    openaiModel: process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
-    anthropicModel: process.env.ANTHROPIC_MODEL?.trim() || "claude-3-5-haiku-latest",
+    openaiModel: openai?.model || "gpt-4o-mini",
+    anthropicModel: anthropic?.model || "claude-3-5-haiku-latest",
+    readiness,
   };
 }
 
@@ -302,7 +141,6 @@ export function scoreFromResponse(response: ProviderResponse, brandName: string)
     100,
     15 + mention.mentionCount * 22 + response.citations.length * 8,
   );
-  // Live providers receive a modest trust boost; mock remains usable for demos.
   const trust = Math.min(
     100,
     20 +
@@ -319,7 +157,16 @@ export function scoreFromResponse(response: ProviderResponse, brandName: string)
     ),
   );
   const overall = compositeScore(coverage, trust, sentiment);
-  return { coverage, trust, sentiment, overall, evidence: { ...mention, isLive: response.provider !== "mock" } };
+  return {
+    coverage,
+    trust,
+    sentiment,
+    overall,
+    evidence: {
+      ...mention,
+      isLive: response.provider !== "mock" && !response.error,
+    },
+  };
 }
 
 type EvalRow = {
@@ -350,7 +197,7 @@ function toRun(row: EvalRow): MeasurementRun {
     citations = [];
   }
   const response: ProviderResponse = {
-    provider: row.provider as ProviderResponse["provider"],
+    provider: row.provider,
     model: row.model,
     rawText: row.rawResponse,
     citations,
@@ -384,11 +231,12 @@ function toRun(row: EvalRow): MeasurementRun {
 
 async function ensureOrganization(organizationId: string, brandName?: string) {
   const { prisma } = await import("@/lib/prisma");
-  const slug = organizationId
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 48) || "demo";
+  const slug =
+    organizationId
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 48) || "demo";
   await prisma.organization.upsert({
     where: { id: organizationId },
     create: {
@@ -398,6 +246,74 @@ async function ensureOrganization(organizationId: string, brandName?: string) {
     },
     update: {},
   });
+}
+
+async function persistRun(
+  input: {
+    organizationId: string;
+    brandId: string;
+    brandName: string;
+    prompt: string;
+    surface: string;
+  },
+  response: ProviderResponse,
+  scores: { coverage: number; trust: number; sentiment: number; overall: number },
+  evidence: MeasurementRun["evidence"],
+  extras?: { engineRanks?: EngineRank[]; trackGeoRanks?: boolean },
+): Promise<MeasurementRun> {
+  if (hasDatabase()) {
+    try {
+      await ensureOrganization(input.organizationId, input.brandName);
+      const { prisma } = await import("@/lib/prisma");
+      const row = await prisma.evaluationRun.create({
+        data: {
+          organizationId: input.organizationId,
+          brandId: input.brandId,
+          brandName: input.brandName,
+          prompt: input.prompt,
+          surface: input.surface,
+          provider: response.provider,
+          model: response.model,
+          rawResponse: response.rawText,
+          citationsJson: JSON.stringify(response.citations),
+          coverage: scores.coverage,
+          trust: scores.trust,
+          sentiment: scores.sentiment,
+          overall: scores.overall,
+          scoringVersion: SCORING_VERSION,
+          measuredAt: new Date(response.measuredAt),
+        },
+      });
+      const run = toRun(row);
+      run.evidence = evidence;
+      if (extras?.engineRanks) {
+        run.engineRanks = extras.engineRanks;
+        run.trackGeoRanks = true;
+      }
+      return run;
+    } catch (err) {
+      console.error("[measurement] Prisma persist failed, using memory store", err);
+    }
+  }
+
+  const run: MeasurementRun = {
+    id: newId(),
+    organizationId: input.organizationId,
+    brandId: input.brandId,
+    brandName: input.brandName,
+    prompt: input.prompt,
+    surface: input.surface as MeasurementRun["surface"],
+    response,
+    scores,
+    evidence,
+    scoringVersion: SCORING_VERSION,
+    createdAt: new Date().toISOString(),
+    trackGeoRanks: extras?.trackGeoRanks,
+    engineRanks: extras?.engineRanks,
+  };
+  memoryStore.unshift(run);
+  if (memoryStore.length > 200) memoryStore.length = 200;
+  return run;
 }
 
 export async function runMeasurement(input: {
@@ -417,59 +333,96 @@ export async function runMeasurement(input: {
     ? mockEngineRanks(input.brandName, input.prompt)
     : undefined;
 
-  if (hasDatabase()) {
-    try {
-      await ensureOrganization(input.organizationId, input.brandName);
-      const { prisma } = await import("@/lib/prisma");
-      const row = await prisma.evaluationRun.create({
-        data: {
-          organizationId: input.organizationId,
-          brandId: input.brandId,
-          brandName: input.brandName,
-          prompt: input.prompt,
-          surface,
-          provider: response.provider,
-          model: response.model,
-          rawResponse: response.rawText,
-          citationsJson: JSON.stringify(response.citations),
-          coverage: scores.coverage,
-          trust: scores.trust,
-          sentiment: scores.sentiment,
-          overall: scores.overall,
-          scoringVersion: SCORING_VERSION,
-          measuredAt: new Date(response.measuredAt),
-        },
-      });
-      const run = toRun(row);
-      run.evidence = evidence;
-      if (engineRanks) {
-        run.engineRanks = engineRanks;
-        run.trackGeoRanks = true;
-      }
-      return run;
-    } catch (err) {
-      console.error("[measurement] Prisma persist failed, using memory store", err);
-    }
-  }
-
-  const run: MeasurementRun = {
-    id: newId(),
-    organizationId: input.organizationId,
-    brandId: input.brandId,
-    brandName: input.brandName,
-    prompt: input.prompt,
-    surface,
+  return persistRun(
+    {
+      organizationId: input.organizationId,
+      brandId: input.brandId,
+      brandName: input.brandName,
+      prompt: input.prompt,
+      surface,
+    },
     response,
     scores,
     evidence,
-    scoringVersion: SCORING_VERSION,
-    createdAt: new Date().toISOString(),
-    trackGeoRanks: trackGeoRanks || undefined,
-    engineRanks,
-  };
-  memoryStore.unshift(run);
-  if (memoryStore.length > 200) memoryStore.length = 200;
-  return run;
+    { engineRanks, trackGeoRanks },
+  );
+}
+
+/**
+ * Execute all configured providers independently for the same prompt.
+ * Each successful engine result is persisted as its own EvaluationRun.
+ * Failures are retained in the returned array with an error field.
+ */
+export async function runMultiEngineMeasurement(input: {
+  organizationId: string;
+  brandId: string;
+  brandName: string;
+  prompt: string;
+  surface?: MeasurementRun["surface"];
+  engines?: ProviderId[];
+}): Promise<{
+  runs: MeasurementRun[];
+  results: ProviderExecutionResult[];
+  successCount: number;
+  failureCount: number;
+}> {
+  const surface = input.surface ?? "answer_engines";
+  const results = await executeAllConfigured(
+    {
+      brandName: input.brandName,
+      prompt: input.prompt,
+      surface,
+      organizationId: input.organizationId,
+    },
+    { engines: input.engines },
+  );
+
+  const runs: MeasurementRun[] = [];
+  let successCount = 0;
+  let failureCount = 0;
+
+  for (const result of results) {
+    if (result.error || !result.rawText) {
+      failureCount += 1;
+      const failedResponse = toProviderResponse(result);
+      const scored = scoreFromResponse(failedResponse, input.brandName);
+      const { evidence, ...scores } = scored;
+      runs.push({
+        id: newId(),
+        organizationId: input.organizationId,
+        brandId: input.brandId,
+        brandName: input.brandName,
+        prompt: input.prompt,
+        surface,
+        response: failedResponse,
+        scores,
+        evidence,
+        scoringVersion: SCORING_VERSION,
+        createdAt: new Date().toISOString(),
+      });
+      continue;
+    }
+
+    successCount += 1;
+    const response = toProviderResponse(result);
+    const scored = scoreFromResponse(response, input.brandName);
+    const { evidence, ...scores } = scored;
+    const run = await persistRun(
+      {
+        organizationId: input.organizationId,
+        brandId: input.brandId,
+        brandName: input.brandName,
+        prompt: input.prompt,
+        surface,
+      },
+      response,
+      scores,
+      evidence,
+    );
+    runs.push(run);
+  }
+
+  return { runs, results, successCount, failureCount };
 }
 
 export async function listMeasurements(organizationId: string): Promise<MeasurementRun[]> {
