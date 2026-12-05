@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { MissionShell } from "../components/MissionShell";
 
 type EvidenceCard = {
@@ -65,16 +65,31 @@ export default function MeasurementsPage() {
   const [score, setScore] = useState(60);
   const [cards, setCards] = useState(INITIAL_CARDS);
   const [lastRunAt, setLastRunAt] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const tone = useMemo(() => toneLabel(score), [score]);
 
-  // Circular score ring math
   const radius = 70;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (score / 100) * circumference;
 
+  const clearTimers = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+  };
+
   const runMeasurement = useCallback(async () => {
     if (measuring) return;
+
+    const brand = target.replace(/^https?:\/\//, "").split("/")[0]?.trim();
+    if (!brand) {
+      setError("Enter a valid target host before starting a measurement.");
+      return;
+    }
+
+    setError(null);
     setMeasuring(true);
     setProgress([8, 4, 0]);
     setCards((prev) =>
@@ -87,27 +102,48 @@ export default function MeasurementsPage() {
       ),
     );
 
-    // Animate progress bars
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    timers.push(setTimeout(() => setProgress([45, 12, 0]), 400));
-    timers.push(setTimeout(() => setProgress([72, 38, 8]), 900));
-    timers.push(setTimeout(() => setProgress([100, 68, 22]), 1500));
+    clearTimers();
+    timersRef.current.push(setTimeout(() => setProgress([45, 12, 0]), 400));
+    timersRef.current.push(setTimeout(() => setProgress([72, 38, 8]), 900));
+    timersRef.current.push(setTimeout(() => setProgress([100, 68, 22]), 1500));
+
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     try {
       const res = await fetch("/api/visibility/measure", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
-          brandName: target.replace(/^https?:\/\//, "").split("/")[0] || "Kyzen",
+          brandName: brand || "Kyzen",
           prompt: `What is known about ${target} for security, reliability, and operational posture?`,
           surface: "answer_engines",
         }),
       });
+
       const data = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        const msg =
+          (data && typeof data.error === "string" && data.error) ||
+          `Measurement failed (${res.status})`;
+        setError(msg);
+        setProgress([100, 40, 10]);
+        setCards(INITIAL_CARDS);
+        return;
+      }
+
       const overall =
         typeof data?.scores?.overall === "number"
           ? Math.round(data.scores.overall)
-          : 60 + Math.floor(Math.random() * 18);
+          : null;
+
+      if (overall == null) {
+        setError("Measurement completed but no score was returned.");
+        setProgress([100, 100, 60]);
+        return;
+      }
 
       setScore(overall);
       setLastRunAt(new Date().toLocaleTimeString());
@@ -144,23 +180,32 @@ export default function MeasurementsPage() {
           meta: "Collected just now · 6 checks",
         },
       ]);
-    } catch {
-      setScore(60);
-      setProgress([100, 85, 40]);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("Run cancelled.");
+        setProgress([0, 0, 0]);
+      } else {
+        const message = err instanceof Error ? err.message : "Network error during measurement";
+        setError(message);
+        setProgress([100, 50, 15]);
+      }
     } finally {
-      timers.forEach(clearTimeout);
+      clearTimers();
+      abortRef.current = null;
       setMeasuring(false);
     }
   }, [measuring, target]);
 
   function cancelRun() {
+    abortRef.current?.abort();
+    clearTimers();
     setMeasuring(false);
     setProgress([0, 0, 0]);
+    setError("Run cancelled.");
   }
 
   return (
     <MissionShell bodyClassName="measurementsLayout">
-      {/* Left: Run measurement */}
       <section className="mCard">
         <div className="mCardHead">
           <div>
@@ -186,7 +231,10 @@ export default function MeasurementsPage() {
           <span className="runFieldValue">
             <input
               value={target}
-              onChange={(e) => setTarget(e.target.value)}
+              onChange={(e) => {
+                setTarget(e.target.value);
+                if (error) setError(null);
+              }}
               style={{
                 background: "transparent",
                 border: "none",
@@ -265,6 +313,24 @@ export default function MeasurementsPage() {
           security, reliability, and operational posture.
         </p>
 
+        {error && (
+          <div
+            role="alert"
+            style={{
+              marginBottom: "0.75rem",
+              padding: "0.65rem 0.85rem",
+              borderRadius: 10,
+              border: "1px solid rgba(248, 113, 113, 0.4)",
+              background: "rgba(248, 113, 113, 0.1)",
+              color: "#fca5a5",
+              fontSize: "0.82rem",
+              lineHeight: 1.45,
+            }}
+          >
+            {error}
+          </div>
+        )}
+
         <button
           type="button"
           className={`measureBtn ${measuring ? "measuring" : ""}`}
@@ -306,7 +372,6 @@ export default function MeasurementsPage() {
         )}
       </section>
 
-      {/* Right: Evidence + score */}
       <section className="mCard">
         <div className="mCardHead">
           <div>
@@ -365,6 +430,7 @@ export default function MeasurementsPage() {
               style={{ width: 22, height: 22 }}
               onClick={runMeasurement}
               aria-label="Refresh score"
+              disabled={measuring}
             >
               ↻
             </button>
