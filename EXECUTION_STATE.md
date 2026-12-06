@@ -1,64 +1,111 @@
-# EXECUTION_STATE.md
+# EXECUTION_STATE.md — Kyzen autonomous execution journal
 
-> Single source of truth for autonomous agents.  
-> **Read at start of every cycle. Update at end of every cycle.**
+> Authoritative queue and cycle record. Read at the start of every cycle and update at the end of every completed or blocked cycle.
 
-Last updated: 2026-12-06T08:45:00Z  
-Autonomy level: **L1** (implement + PR; human merges)  
+Last updated: 2026-12-06 (UTC date; exact time not verified)
+Autonomy level: **L1** — implement and open PR; human merges
 Active product: **Kyzen** (`kmkirk83/kyzen`)
+Current working branch: `chore/kyzen-swarm-operating-contract`
+Latest recorded commit: `723c032df1c7581c333b1d1f8684d5da09fac29b`
 
 ---
 
 ## Current priority
 
-**Kyzen Gate B follow-through**
+**Complete Gate B verification and build Mission Control on the real AI visibility path.**
 
-1. ~~Land Sprint 1 E2E on main~~ **DONE** (direct land 2026-12-06)
-2. Mission Control UI vertical slice (`feat/new-ui-measurements`)
-3. Deploy verify: readiness + mock measure
-4. Live keys when available
-
----
-
-## Branch map
-
-| Branch | Status |
-|--------|--------|
-| `main` | **Sprint 1 providers + measurement + measure APIs + AGENTS.md landed** |
-| `feat/new-ui-measurements` | Next — Mission UI still on branch |
-| `feat/sprint1-e2e` | Superseded (content on main) |
-| `chore/agent-autonomy-control-plane` | Superseded (AGENTS + state on main) |
+1. Add regression tests for citation integrity and provider failure handling.
+2. Verify readiness and deterministic mock measurement end to end.
+3. Verify multi-engine execution, partial provider failure behavior, evidence persistence, and tenant isolation.
+4. Rebuild Mission Control from current `main` semantics; do not transplant the stale compliance dashboard.
+5. Verify CI and Vercel preview for each scoped PR; live-provider proof follows when credentials exist.
 
 ---
 
-## Last completed
+## Branch and PR map
 
-- Direct-landed to `main` (owner requested commit without PR form):
-  - `lib/providers/*`
-  - `lib/measurement.ts` (registry + `runMultiEngineMeasurement`)
-  - `app/api/visibility/measure` + batch (structured errors, `multi: true`)
-  - `AGENTS.md`
-  - `EXECUTION_STATE.md`
-
----
-
-## Next concrete action
-
-1. Land Mission UI from `feat/new-ui-measurements` onto `main` (same direct path or PR).
-2. Verify deploy: `GET /api/readiness`, `POST /api/visibility/measure` mock path.
-3. Optional: `level L2` for future merge-on-green.
+| Ref | Status |
+|---|---|
+| `main` | Baseline at `c7be29ebe771c9aa7cd24edc2f3906ac9c3fbcdf` when this cycle began; unchanged by this rules update |
+| `fix/honest-provider-citations` | PR #71 open; removes fabricated provider citations; review and checks still required |
+| `chore/kyzen-swarm-operating-contract` | Current branch; rewritten project rules and execution journal |
+| `feat/new-ui-measurements` | Stale candidate; do not merge or transplant without reviewing against current main and replacing compliance-oriented content |
+| `feat/sprint1-e2e` | Superseded; Sprint 1 content is on main |
+| `chore/agent-autonomy-control-plane` | Superseded; autonomy docs were landed on main |
 
 ---
 
-## Blockers
+## Last completed cycle
 
-| Blocker | Owner |
-|---------|-------|
-| Live provider proof needs keys in deploy env | Human |
-| Mission UI not yet on main | Agent on next `run` |
+### Project operating contract rewrite
+
+- Replaced `AGENTS.md` with the Kyzen Autonomous Engineering Swarm contract.
+- Defined Kyzen as an AI visibility / AI search execution product; explicitly prohibited importing the stale generic compliance dashboard.
+- Added coordinated swarm roles, serialized writes, vertical-slice execution, product and data invariants, evidence integrity, provider failure behavior, tenant isolation, Mission Control acceptance criteria, and nine verification gates.
+- Preserved L1 autonomy. No merge or direct push to `main`.
+- Committed on `chore/kyzen-swarm-operating-contract`:
+  - `723c032df1c7581c333b1d1f8684d5da09fac29b` — `docs: define Kyzen autonomous engineering swarm rules`
+- Updated this file in the same branch as the cycle closeout.
+
+### Existing citation-integrity PR status observed during this cycle
+
+- PR #71: `https://github.com/kmkirk83/kyzen/pull/71`
+- Head: `bb3ceee77a9adb6ecc90dbaf2779f7119f839e2a`
+- PR is open and mergeable; not merged.
+- GitHub Actions CI run `47660747914` completed with conclusion **failure**. Job-level cause has not yet been established.
+- Combined commit status reported Vercel pending.
+- Vercel deployment for `0f537203fd04cb44278a3ddfddba092706fbf466` was **BUILDING**.
+- Vercel deployment for `bb3ceee77a9adb6ecc90dbaf2779f7119f839e2a` was **QUEUED**.
+- These states are not successful preview verification. Recheck both deployment records and inspect build / CI logs before marking passed.
 
 ---
 
-## Session log
+## Gate B verification ledger
 
-- 2026-12-06: Sprint 1 + autonomy files committed directly to `main` after interactive PR forms blocked automation.
+| Gate | Status | Evidence / next proof |
+|---|---|---|
+| Readiness endpoint | NOT RUN | Exercise `GET /api/readiness` on preview; inspect payload and secret redaction |
+| Deterministic mock measurement | NOT RUN | Exercise mock path through `POST /api/visibility/measure`; confirm explicit mock provenance |
+| Multi-engine execution | NOT RUN | Verify per-engine outcomes and partial-failure preservation |
+| Evidence persistence | NOT RUN | Persist citation evidence and read it back in a fresh request with run/provider/tenant linkage |
+| Tenant isolation | NOT RUN | Run negative cross-tenant read/write tests for brands, prompts, runs, and evidence |
+| Citation integrity | IMPLEMENTED; REGRESSION TESTS PENDING | PR #71 removes synthetic `example.com` fallback; add tests for absent URLs and extracted URLs |
+| Provider failure handling | NOT RUN | Test missing key, timeout, rejection/non-2xx, malformed JSON, empty response, and mixed engine success/failure |
+| Mission Control | NOT STARTED | Rebuild from current main using AI visibility metrics and tenant-scoped APIs; no compliance figures |
+| CI and Vercel preview | FAIL / PENDING | PR #71 CI failed; preview deployments were building/queued at last observation; diagnose and recheck |
+
+A gate is not PASS based on source inspection alone. Record concrete test output, CI job, deployment SHA/state, or endpoint response.
+
+---
+
+## Next concrete actions
+
+1. Inspect PR #71 CI run `47660747914`: fetch jobs and logs, identify the failing step, and fix only the demonstrated cause.
+2. Add focused tests for OpenAI and Anthropic adapters:
+   - response with valid source URLs yields only those extracted URLs;
+   - response without URLs yields an empty citation array;
+   - provider rejection, timeout, malformed payload, and missing credentials produce normalized failures without fabricated evidence or secret leakage.
+3. Verify the existing Jest conventions and test seams before changing implementation. Keep tests deterministic; do not call paid live providers in CI.
+4. Inspect current-main measurement, Prisma schema, API authorization, and test coverage. Add tests for mock measurement, multi-engine partial failure, persisted evidence, and tenant isolation.
+5. Rebuild Mission Control as a separate, scoped vertical slice based on current main. Show AI visibility, engine coverage, tracked prompts, competitor results, persisted citations/evidence, historical trends, and evidence-linked actions. Keep operational readiness distinct from customer visibility scores.
+6. Deploy the branch preview and verify the exact commit SHA, Vercel build logs, readiness, and mock measurement route.
+7. Update this ledger after each completed cycle. Keep L1: open PRs; do not merge.
+
+---
+
+## Blockers and limits
+
+| Blocker | Impact | Owner / response |
+|---|---|---|
+| GitHub Actions run #47660747914 failed | CI cannot be treated as green until job logs identify and resolve cause | Agent: diagnose logs and repair code/config where agent-owned |
+| Vercel previews pending at last check | Preview build not yet verified | Agent: recheck deployment state and logs |
+| Live provider proof requires valid `OPENAI_API_KEY` and/or `ANTHROPIC_API_KEY` in the deployment environment | Real paid/live engine calls cannot be proven without credentials | Human supplies secrets through Vercel environment settings; never request or store secret values in chat or Git |
+| Database-backed end-to-end verification requires an accessible test/deployment database | Persistence and tenant isolation cannot be marked passed without running against a real test database | Agent: use configured test environment; human only if credentials/access are absent |
+
+Continue mock, unit, and static verification even when live keys are unavailable. Do not label unavailable verification as a pass.
+
+---
+
+## Cycle log
+
+- **2026-12-06:** Rewrote `AGENTS.md` into the Kyzen Autonomous Engineering Swarm contract; retained L1 autonomy; created branch `chore/kyzen-swarm-operating-contract`; committed `723c032df1c7581c333b1d1f8684d5da09fac29b`. Reviewed PR #71 status, GitHub CI run, and two Vercel deployment states. CI failure and pending previews remain unverified blockers. Next cycle begins with CI job-log diagnosis and citation/provider regression tests.
