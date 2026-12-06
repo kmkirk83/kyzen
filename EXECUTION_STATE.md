@@ -6,7 +6,7 @@ Last updated: 2026-12-06 (UTC date; exact time not verified)
 Autonomy level: **L1** — implement and open PR; human merges
 Active product: **Kyzen** (`kmkirk83/kyzen`)
 Current working branch: `chore/kyzen-swarm-operating-contract`
-Latest recorded commit: `0a847cb4a9de0bb2445a4e09e09c415849d5b7b0`
+Latest recorded commit before this state refresh: `625336c398e65ebac859715985c52955a719b532`
 
 ---
 
@@ -61,9 +61,9 @@ Latest recorded commit: `0a847cb4a9de0bb2445a4e09e09c415849d5b7b0`
 - PR is open and mergeable; not merged.
 - GitHub Actions CI run `47660747914` completed with conclusion **failure**. Job-level cause has not yet been established.
 - Combined commit status reported Vercel pending.
-- Vercel deployment for `0f537203fd04cb44278a3ddfddba092706fbf466` was **BUILDING**.
-- Vercel deployment for `bb3ceee77a9adb6ecc90dbaf2779f7119f839e2a` was **QUEUED**.
-- These states are not successful preview verification. Recheck both deployment records and inspect build / CI logs before marking passed.
+- Vercel deployment for `0f537203fd04cb44278a3ddfddba092706fbf466` subsequently reached **READY** (`dpl_72uvCEF8aJrmSeM39pp5a2xtRUVb`).
+- Vercel deployment for `bb3ceee77a9adb6ecc90dbaf2779f7119f839e2a` subsequently reached **READY** (`dpl_9Ruw7FyyfLYSb9a7QMLCgGi62uGY`).
+- Both deployments match PR #71's branch and expected commit SHAs. Runtime endpoint verification and build-log review remain outstanding.
 
 ---
 
@@ -79,7 +79,7 @@ Latest recorded commit: `0a847cb4a9de0bb2445a4e09e09c415849d5b7b0`
 | Citation integrity | IMPLEMENTED; REGRESSION TESTS PENDING | PR #71 removes synthetic `example.com` fallback; add tests for absent URLs and extracted URLs |
 | Provider failure handling | NOT RUN | Test missing key, timeout, rejection/non-2xx, malformed JSON, empty response, and mixed engine success/failure |
 | Mission Control | NOT STARTED | Rebuild from current main using AI visibility metrics and tenant-scoped APIs; no compliance figures |
-| CI and Vercel preview | FAIL / PENDING | PR #71 CI failed; preview deployments were building/queued at last observation; diagnose and recheck |
+| CI and Vercel preview | CI FAIL; VERCEL READY | Both PR #71 preview deployments now READY for the exact commits; GitHub Actions run failed and log retrieval returned a 404 BlobNotFound response; diagnose with another supported route |
 
 A gate is not PASS based on source inspection alone. Record concrete test output, CI job, deployment SHA/state, or endpoint response.
 
@@ -104,8 +104,8 @@ A gate is not PASS based on source inspection alone. Record concrete test output
 
 | Blocker | Impact | Owner / response |
 |---|---|---|
-| GitHub Actions run #47660747914 failed | CI cannot be treated as green until job logs identify and resolve cause | Agent: diagnose logs and repair code/config where agent-owned |
-| Vercel previews pending at last check | Preview build not yet verified | Agent: recheck deployment state and logs |
+| GitHub Actions run #47660747914 failed | CI cannot be treated as green; job-log retrieval via the available connector returned 404 BlobNotFound | Agent: retrieve logs through an alternate supported endpoint or rerun after identifying the failure source |
+| Vercel preview build logs not yet inspected | Both PR #71 preview deployments are READY, but runtime behavior is not yet verified | Agent: inspect deployment logs and exercise preview endpoints |
 | Live provider proof requires valid `OPENAI_API_KEY` and/or `ANTHROPIC_API_KEY` in the deployment environment | Real paid/live engine calls cannot be proven without credentials | Human supplies secrets through Vercel environment settings; never request or store secret values in chat or Git |
 | Database-backed end-to-end verification requires an accessible test/deployment database | Persistence and tenant isolation cannot be marked passed without running against a real test database | Agent: use configured test environment; human only if credentials/access are absent |
 
@@ -115,4 +115,4 @@ Continue mock, unit, and static verification even when live keys are unavailable
 
 ## Cycle log
 
-- **2026-12-06:** Rewrote `AGENTS.md` into the Kyzen Autonomous Engineering Swarm contract; retained L1 autonomy; created branch `chore/kyzen-swarm-operating-contract`; opened PR #72. Documentation commits: `723c032df1c7581c333b1d1f8684d5da09fac29b` and `0a847cb4a9de0bb2445a4e09e09c415849d5b7b0`. Reviewed PR #71 status, GitHub CI run, and two Vercel deployment states. CI failure and pending previews remain unverified blockers. Next cycle begins with CI job-log diagnosis and citation/provider regression tests.
+- **2026-12-06:** Rewrote `AGENTS.md` into the Kyzen Autonomous Engineering Swarm contract; retained L1 autonomy; created branch `chore/kyzen-swarm-operating-contract`; opened PR #72. Documentation commits: `723c032df1c7581c333b1d1f8684d5da09fac29b` and `0a847cb4a9de0bb2445a4e09e09c415849d5b7b0`. Reviewed PR #71 status, GitHub CI run, and two Vercel deployment states. Both Vercel previews subsequently reached READY; CI remains failed and its logs were not retrievable through the available job-log action (404 BlobNotFound). Next cycle begins with CI job-log diagnosis and citation/provider regression tests.
