@@ -104,10 +104,10 @@ Screenshots produced in agent artifacts this run. Automated captioned MP4 remain
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-04 22:14 PST / executor)
+## Latest verification (2026-12-05 22:13 PST / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1796451190`, brandName Kyzen Executor Verify 2026-12-04) returned 201 and new run id `cmxa0nm2k0003kz07qh8erwnl`; subsequent GET with same `x-organization-id` returned aggregate count **1**, providers: ["mock"], first run brand matching. Default GET returns 74 runs, persisted: true.
-- Dashboard Evidence panel loads the contract in real browser (banner: MEASUREMENTS (MOCK PROVIDER) Evidence and aggregates from 74 run(s) on default org_acme_demo; 12 cards visible; persisted noted).
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1796537579642`, brandName Kyzen Executor Verify 2026-12-05) returned 201 and new run id `cmxbg38ch0001jn07ddlhwtx0`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 74 runs, persisted: true.
+- Dashboard Evidence panel loads the contract in real browser (banner: MEASUREMENTS (MOCK PROVIDER) Evidence and aggregates from 74 run(s) on default org_acme_demo; persisted noted).
 - Onboarding wizard present and starts cleanly (Welcome → Environment Check).
 - Mock provider is labeled in UI banner, Evidence cards, and API responses.
 - `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
