@@ -91,7 +91,7 @@ Readiness endpoint (`GET /api/readiness`) already surfaces whether any AI provid
 - `/dashboard` (dashboard.png)
 - `/onboarding` (onboarding.png)
 
-Screenshots produced in agent artifacts this run. Automated captioned MP4 remains blocked by missing drawtext filter in environment ffmpeg (static build). HUMAN: record 60s from the script below or upload stills + prior MP4 to Loom/listing; attach URL to README when hosted.
+Silent caption-free MP4 assembled from the three stills (65s) produced in agent artifacts this run: `kyzen-buyer-walkthrough.mp4`. Captioned version remains blocked by missing drawtext/subtitles filters in environment ffmpeg (static build). HUMAN: record 60s voiceover from the script below or upload stills + this MP4 to Loom/listing; attach URL to README when hosted.
 
 ## 60-second script (HUMAN: record 60s)
 
@@ -104,9 +104,9 @@ Screenshots produced in agent artifacts this run. Automated captioned MP4 remain
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-05 22:13 PST / executor)
+## Latest verification (2026-12-06 22:15 PST / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1796537579642`, brandName Kyzen Executor Verify 2026-12-05) returned 201 and new run id `cmxbg38ch0001jn07ddlhwtx0`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 74 runs, persisted: true.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_verify_1796624068`, brandName Kyzen Executor Verify 2026-12-06) returned 201 and new run id `cmxcvkz7o0003jv08v0xmexwx`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 74 runs, persisted: true.
 - Dashboard Evidence panel loads the contract in real browser (banner: MEASUREMENTS (MOCK PROVIDER) Evidence and aggregates from 74 run(s) on default org_acme_demo; persisted noted).
 - Onboarding wizard present and starts cleanly (Welcome → Environment Check).
 - Mock provider is labeled in UI banner, Evidence cards, and API responses.
@@ -115,7 +115,7 @@ Record at 1080p; link the video URL in README when uploaded.
 - Production Vercel deployment READY. PWA assets present (manifest.webmanifest, sw.js, icons).
 - Dependabot major-version freeze configured in .github/dependabot.yml.
 - **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Vercel deploys independent of CI. Use `npm run local:ci` as offline gate.
-- Walkthrough assets: exact click path and 60s script in this file. Fresh stills (start.png, dashboard.png, onboarding.png) captured this run. Automated MP4 blocked by missing drawtext filter in environment ffmpeg; HUMAN: record 60s from the script above or upload prior caption-burned MP4.
+- Walkthrough assets: exact click path and 60s script in this file. Fresh stills (start.png, dashboard.png, onboarding.png) and silent 65s MP4 (`kyzen-buyer-walkthrough.mp4`) captured/assembled this run. Captioned MP4 blocked by missing drawtext/subtitles in environment ffmpeg; HUMAN: record 60s from the script above or upload the MP4 + stills to Loom/listing.
 
 ## Seeded live demo note
 
