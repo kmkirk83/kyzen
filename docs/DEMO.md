@@ -104,18 +104,17 @@ Silent caption-free MP4 assembled from the three stills (65s) produced in agent 
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-06 22:15 PST / executor)
+## Latest verification (2026-12-07 22:12 PST / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_verify_1796624068`, brandName Kyzen Executor Verify 2026-12-06) returned 201 and new run id `cmxcvkz7o0003jv08v0xmexwx`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 74 runs, persisted: true.
-- Dashboard Evidence panel loads the contract in real browser (banner: MEASUREMENTS (MOCK PROVIDER) Evidence and aggregates from 74 run(s) on default org_acme_demo; persisted noted).
-- Onboarding wizard present and starts cleanly (Welcome → Environment Check).
-- Mock provider is labeled in UI banner, Evidence cards, and API responses.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1796710341`, brandName Kyzen Executor Verify 2026-12-07) returned full run object id `cmxeay6cv0001l208ewlz8ozz`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 74 runs, persisted: true.
+- Dashboard Evidence panel loads (Evidence section present; Sample/Seeded modes independent). Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready).
+- Mock provider is labeled in readiness endpoint ("measurements will use the deterministic mock provider") and API responses.
 - `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
 - Readiness: database + authentication configured; AI providers not set (mock fallback intentional and documented).
 - Production Vercel deployment READY. PWA assets present (manifest.webmanifest, sw.js, icons).
 - Dependabot major-version freeze configured in .github/dependabot.yml.
 - **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Vercel deploys independent of CI. Use `npm run local:ci` as offline gate.
-- Walkthrough assets: exact click path and 60s script in this file. Fresh stills (start.png, dashboard.png, onboarding.png) and silent 65s MP4 (`kyzen-buyer-walkthrough.mp4`) captured/assembled this run. Captioned MP4 blocked by missing drawtext/subtitles in environment ffmpeg; HUMAN: record 60s from the script above or upload the MP4 + stills to Loom/listing.
+- Walkthrough assets: exact click path and 60s script in this file. HUMAN: record 60s from the script above or upload stills + prior MP4 to Loom/listing; attach URL to README when hosted.
 
 ## Seeded live demo note
 
