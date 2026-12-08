@@ -55,6 +55,7 @@ export const openaiProvider: AIVisibilityProvider = {
     try {
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
+        signal: AbortSignal.timeout(30_000),
         headers: {
           Authorization: `Bearer ${key}`,
           "Content-Type": "application/json",
@@ -71,7 +72,6 @@ export const openaiProvider: AIVisibilityProvider = {
       });
 
       if (!res.ok) {
-        const body = await res.text();
         return {
           provider: "openai",
           model,
@@ -79,7 +79,7 @@ export const openaiProvider: AIVisibilityProvider = {
           citations: [],
           measuredAt: new Date().toISOString(),
           latencyMs: Date.now() - started,
-          error: `OpenAI HTTP ${res.status}: ${body.slice(0, 200)}`,
+          error: `OpenAI HTTP ${res.status}`,
         };
       }
 
@@ -123,7 +123,8 @@ export const openaiProvider: AIVisibilityProvider = {
         citations: [],
         measuredAt: new Date().toISOString(),
         latencyMs: Date.now() - started,
-        error: err instanceof Error ? err.message : "OpenAI request failed",
+        // Provider/network exceptions can contain credentials or request details.
+        error: "OpenAI request failed",
       };
     }
   },
