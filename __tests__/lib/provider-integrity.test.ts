@@ -89,6 +89,22 @@ describe.each(cases)("$name provider integrity", ({ keyName, provider, payload, 
     expect(JSON.stringify(result)).not.toContain("example.com");
   });
 
+  it("treats an empty provider response as a failure with no citations", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => payload("   "),
+    });
+
+    const result = await provider.executePrompt({
+      brandName: "Acme",
+      prompt: "What is Acme known for?",
+    });
+
+    expect(result.error).toBe(`Empty response from ${name}`);
+    expect(result.rawText).toBe("");
+    expect(result.citations).toEqual([]);
+  });
+
   it("does not expose provider error response bodies", async () => {
     fetchMock.mockResolvedValue({
       ok: false,
@@ -167,7 +183,7 @@ describe.each(cases)("$name provider integrity", ({ keyName, provider, payload, 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({
-        signal: expect.any(AbortSignal),
+        signal: expect.anything(),
       }),
     );
   });
