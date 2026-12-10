@@ -104,18 +104,18 @@ Silent caption-free MP4 assembled from the three stills (65s) produced in agent 
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-09 06:15 PST / executor)
+## Latest verification (2026-12-09 22:15 PST / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_2026_12_09`, brandName Kyzen Executor Verify 2026-12-09) returned 201 and new run id `cmxfqeo500001l20856awgt5k`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 74 runs, persisted: true.
-- Dashboard Evidence panel loads (Evidence section present showing 74 runs; Sample/Seeded modes independent). Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready).
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1796883203`, brandName Kyzen Executor Verify 2026-12-09) returned 201 and new run id `cmxh5v6ry0001kz077c8s7ue8`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 75 runs for org_acme_demo, persisted: true.
+- Dashboard Evidence panel loads client-side (Evidence section shows 75 run(s) (0 live) stored for this workspace; Sample/Seeded modes independent). Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready).
 - Mock provider is labeled in readiness endpoint ("measurements will use the deterministic mock provider") and API responses.
 - `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
 - Readiness: database + authentication configured; AI providers not set (mock fallback intentional and documented).
 - Production Vercel deployment READY. PWA assets present (manifest.webmanifest, sw.js, icons).
 - Dependabot major-version freeze configured in .github/dependabot.yml.
 - **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Vercel deploys independent of CI. Use `npm run local:ci` as offline gate.
-- Walkthrough assets: exact click path and 60s script in this file. HUMAN: record 60s from the script above or upload stills + prior MP4 to Loom/listing; attach URL to README when hosted. Captioned MP4 generation blocked by missing drawtext filter in environment ffmpeg.
+- Walkthrough assets: exact click path and 60s script in this file. Automated MP4 generation blocked this run by chromium requiring --no-sandbox when running as root (headless screenshot fails). HUMAN: record 60s from the script above or upload stills + prior MP4 to Loom/listing; attach URL to README when hosted.
 
 ## Seeded live demo note
 
-Public demo org `org_acme_demo` has 74+ persisted evaluation runs. Dashboard Evidence shows them without authentication. Sample/Seeded modes remain independent of the live Evidence panel.
+Public demo org `org_acme_demo` has 75+ persisted evaluation runs. Dashboard Evidence shows them without authentication. Sample/Seeded modes remain independent of the live Evidence panel.
