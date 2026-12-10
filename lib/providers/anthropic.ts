@@ -105,17 +105,8 @@ export const anthropicProvider: AIVisibilityProvider = {
         };
       }
 
-      let citations = extractUrls(rawText);
-      if (citations.length === 0) {
-        const slug = input.brandName.toLowerCase().replace(/\s+/g, "-");
-        citations = [
-          {
-            url: `https://example.com/${slug}`,
-            title: `${input.brandName} reference`,
-            snippet: "Fallback citation when the model returned no URLs.",
-          },
-        ];
-      }
+      // Never manufacture a citation; missing source URLs remain missing.
+      const citations = extractUrls(rawText);
 
       return {
         provider: "anthropic",
