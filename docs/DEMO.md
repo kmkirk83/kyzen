@@ -104,9 +104,9 @@ Silent caption-free MP4 assembled from the three stills (65s) produced in agent 
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-09 22:15 PST / executor)
+## Latest verification (2026-12-10 22:15 PST / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_executor_test_1796883203`, brandName Kyzen Executor Verify 2026-12-09) returned 201 and new run id `cmxh5v6ry0001kz077c8s7ue8`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 75 runs for org_acme_demo, persisted: true.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1796969564`, brandName Kyzen Executor Verify 2026-12-10) returned 201 and new run id `cmxila5sv0001jp08nih24kki`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 75 runs for org_acme_demo, persisted: true.
 - Dashboard Evidence panel loads client-side (Evidence section shows 75 run(s) (0 live) stored for this workspace; Sample/Seeded modes independent). Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready).
 - Mock provider is labeled in readiness endpoint ("measurements will use the deterministic mock provider") and API responses.
 - `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
