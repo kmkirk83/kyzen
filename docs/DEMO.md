@@ -91,7 +91,7 @@ Readiness endpoint (`GET /api/readiness`) already surfaces whether any AI provid
 - `/dashboard` (dashboard.png)
 - `/onboarding` (onboarding.png)
 
-Silent caption-free MP4 assembled from the three stills (65s) produced in agent artifacts this run: `kyzen-buyer-walkthrough.mp4`. Captioned version remains blocked by missing drawtext/subtitles filters in environment ffmpeg (static build). HUMAN: record 60s voiceover from the script below or upload stills + this MP4 to Loom/listing; attach URL to README when hosted.
+Stills produced in agent artifacts this run. Automated captioned MP4 remains blocked: ffmpeg static build lacks `drawtext`/`subtitles` filters (title/close cards fail). HUMAN: record 60s voiceover from the script below or upload stills + prior MP4 to Loom/listing; attach URL to README when hosted.
 
 ## 60-second script (HUMAN: record 60s)
 
@@ -104,9 +104,9 @@ Silent caption-free MP4 assembled from the three stills (65s) produced in agent 
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-10 22:15 PST / executor)
+## Latest verification (2026-12-11 22:13 PST / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1796969564`, brandName Kyzen Executor Verify 2026-12-10) returned 201 and new run id `cmxila5sv0001jp08nih24kki`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 75 runs for org_acme_demo, persisted: true.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797055973945`, brandName Kyzen Executor Verify 2026-12-11) returned 201 and new run id `cmxk0q8pm0001l708abm4iopw`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET returns 75 runs for org_acme_demo, persisted: true.
 - Dashboard Evidence panel loads client-side (Evidence section shows 75 run(s) (0 live) stored for this workspace; Sample/Seeded modes independent). Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready).
 - Mock provider is labeled in readiness endpoint ("measurements will use the deterministic mock provider") and API responses.
 - `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
@@ -114,7 +114,7 @@ Record at 1080p; link the video URL in README when uploaded.
 - Production Vercel deployment READY. PWA assets present (manifest.webmanifest, sw.js, icons).
 - Dependabot major-version freeze configured in .github/dependabot.yml.
 - **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Vercel deploys independent of CI. Use `npm run local:ci` as offline gate.
-- Walkthrough assets: exact click path and 60s script in this file. Automated MP4 generation blocked this run by chromium requiring --no-sandbox when running as root (headless screenshot fails). HUMAN: record 60s from the script above or upload stills + prior MP4 to Loom/listing; attach URL to README when hosted.
+- Walkthrough assets: exact click path and 60s script in this file. Automated captioned MP4 blocked by missing drawtext filter in environment ffmpeg. Stills captured. HUMAN: record 60s from the script above or upload stills to Loom/listing; attach URL to README when hosted.
 
 ## Seeded live demo note
 
