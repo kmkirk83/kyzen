@@ -283,8 +283,10 @@ async function persistRun(
         run.trackGeoRanks = true;
       }
       return run;
-    } catch (err) {
-      console.error("[measurement] Prisma persist failed, using memory store", err);
+    } catch {
+      // A configured database is the source of truth; never report an in-memory
+      // fallback as if the evidence had been durably persisted.
+      throw new Error("Measurement persistence failed; database write was not confirmed.");
     }
   }
 
@@ -372,8 +374,15 @@ export async function runMultiEngineMeasurement(input: {
     if (result.error || !result.rawText) {
       failureCount += 1;
       const failedResponse = toProviderResponse(result);
-      const scored = scoreFromResponse(failedResponse, input.brandName);
-      const { evidence, ...scores } = scored;
+      // Failed engines have no visibility score. Zero is a sentinel, not a
+      // measured result; the error field and per-engine status remain explicit.
+      const scores = { coverage: 0, trust: 0, sentiment: 0, overall: 0 };
+      const evidence = {
+        mentioned: false,
+        mentionCount: 0,
+        firstMentionOffset: null,
+        isLive: false,
+      };
       runs.push({
         id: newId(),
         organizationId: input.organizationId,
@@ -422,8 +431,8 @@ export async function listMeasurements(organizationId: string): Promise<Measurem
         take: 100,
       });
       return rows.map(toRun);
-    } catch (err) {
-      console.error("[measurement] Prisma list failed", err);
+    } catch {
+      throw new Error("Measurement read failed; database results were not confirmed.");
     }
   }
   return memoryStore.filter((r) => r.organizationId === organizationId);
@@ -436,7 +445,7 @@ export async function getMeasurement(id: string, organizationId: string) {
       const row = await prisma.evaluationRun.findFirst({ where: { id, organizationId } });
       return row ? toRun(row) : null;
     } catch {
-      /* fall through */
+      throw new Error("Measurement read failed; database results were not confirmed.");
     }
   }
   const run = memoryStore.find((r) => r.id === id);
