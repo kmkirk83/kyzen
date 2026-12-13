@@ -5,7 +5,7 @@
   "description": "Commercial SaaS foundation for monitoring and improving AI visibility across generative platforms.",
   "packageManager": "npm@11.16.0",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22 <25"
   },
   "scripts": {
     "dev": "next dev",
@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.16.3",
-    "next": "16.2.12",
+    "next": "16.5.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "zod": "^4.4.3"
@@ -36,7 +36,7 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "eslint": "^9.39.5",
-    "eslint-config-next": "16.2.12",
+    "eslint-config-next": "16.5.1",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.1",
     "prisma": "^6.16.3",
