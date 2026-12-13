@@ -2,80 +2,93 @@
 
 > Durable record of the active Kyzen engineering cycle. Read before work and update after each cycle.
 
-Last updated: 2026-12-08T02:56:00Z
+Last updated: 2026-12-13T08:40:00Z
 Autonomy level: **L1** — implement, commit, push, and open PRs; human merges.
 Repository: `kmkirk83/kyzen`
 Product: **Kyzen AI Visibility Intelligence** — multi-engine brand visibility measurement, evidence, competitor tracking, trends, and action execution.
 
 ## Current objective
 
-Complete provider citation integrity and failure-path verification before starting the Mission Control UI rebuild.
+Finish citation integrity and failure-path correctness, establish executable test evidence, then rebuild Mission Control from current Kyzen measurement data contracts.
 
 ## Current main baseline
 
 - Branch: `main`
-- HEAD: `31e842d1ab37059b6631e155eed2029c0ffc33e4`
-- Latest observed main commit: documentation update to `DEMO.md`.
+- HEAD last observed: `31e842d1ab37059b6631e155eed2029c0ffc33e4`
 - Do not push directly to main or merge autonomously at L1.
 
 ## Active pull requests
 
-| PR | Branch | Head | Purpose | Current status |
+| PR | Branch | Latest recorded head | Purpose | Current status |
 |---|---|---|---|---|
-| [#71](https://github.com/kmkirk83/kyzen/pull/71) | `fix/honest-provider-citations` | `bb3ceee77a9adb6ecc90dbaf2779f7119f839e2a` | Remove fabricated OpenAI/Anthropic citation fallbacks | Open; mergeable; Vercel preview READY; CI runner failure unresolved |
-| [#72](https://github.com/kmkirk83/kyzen/pull/72) | `chore/kyzen-swarm-operating-contract` | `8508fe64713b5872065525385a0c59723dedb376` | Binding Kyzen swarm rules and product boundary | Open; mergeable; exact-head Vercel preview READY |
-| [#73](https://github.com/kmkirk83/kyzen/pull/73) | `test/provider-integrity-regressions` | `c95a41bc77e9d09285aa4263951da4bf44bf6e1a` | Provider timeout, safe errors, citation and failure regression tests | Open; mergeable; Vercel preview QUEUED at last check; CI runner failure unresolved |
+| [#71](https://github.com/kmkirk83/kyzen/pull/71) | `fix/honest-provider-citations` | `bb3ceee77a9adb6ecc90dbaf2779f7119f839e2a` | Remove fabricated live-provider citation fallbacks | Open; preview READY; CI runner failure unresolved |
+| [#72](https://github.com/kmkirk83/kyzen/pull/72) | `chore/kyzen-swarm-operating-contract` | `8508fe64713b5872065525385a0c59723dedb376` | Kyzen swarm operating contract and product boundary | Open; preview READY |
+| [#73](https://github.com/kmkirk83/kyzen/pull/73) | `test/provider-integrity-regressions` | `af565021d41e4530e07fea69bb40d39dd09a2b56` | Provider hardening, mock provenance, measurement failure semantics, regression tests | Open; latest preview queued at last check; CI runner failure unresolved |
 
-PR #73 is based on PR #71's citation fix and is one commit behind current main (main received a later DEMO.md documentation commit). Compare status: 6 commits ahead, 1 behind; three changed files. Rebase/refresh only if needed to resolve a real conflict or satisfy checks; do not rewrite unrelated changes.
+PR #73 builds on PR #71's citation correction. It includes the later provider hardening and regression commits plus this execution-state update. Refresh against current main if a real conflict or required check demands it; do not rewrite unrelated history.
 
 ## Completed this cycle
 
-- Rechecked PR #71 and PR #72 metadata and exact-head Vercel deployment records.
-- Confirmed PR #71 preview for `bb3ceee...` is READY.
-- Confirmed PR #72 preview for `8508fe6...` is READY.
-- Diagnosed GitHub Actions failure shape for PR #71 and PR #73:
-  - Workflow run #47660747914 / job #146117460319 and workflow run #47974490703 / job #147168414615 both report completed failure.
-  - Both jobs report no steps; job records show no runner assignment (runner ID 0).
-  - GitHub log archive is empty; the connector's job-log download returned a 404.
-  - This is consistent with a runner/dispatch-level failure, but the underlying cause is **unconfirmed**. Do not claim billing or code failure without logs.
-- Opened PR #73 with provider regression tests and provider failure hardening.
-- Provider adapters now:
-  - retain only citations extracted from actual response text; no fabricated fallback URL;
-  - use a finite 30-second request timeout;
-  - return status-only HTTP errors and generic network/parse errors rather than echoing response bodies or exception messages.
-- Added `__tests__/lib/provider-integrity.test.ts` coverage for URL extraction/deduplication, empty citations, empty provider responses, missing credentials, HTTP failures, malformed JSON, rejected requests, and timeout signal configuration.
-- Read back the three changed files from the PR branch and verified no synthetic citation fallback or raw provider error-body echo remains.
+- Verified PR #73's earlier exact-head deployment `536e579...` reached Vercel READY at `https://kyzen-demo-h1y7lkg43-kmkirk83s-projects.vercel.app`.
+- Added a mock-provider integrity correction:
+  - deterministic sample output explicitly labels itself `[MOCK SIMULATION]`;
+  - states it is not a live engine result;
+  - supplies no fabricated citations;
+  - declares `supportsCitations: false`.
+- Hardened provider registry rejection handling: rejected provider promises now return a generic error rather than exposing raw exception details.
+- Hardened measurement persistence:
+  - when `DATABASE_URL` is configured, failed database writes now fail closed instead of silently storing in memory;
+  - failed database reads no longer silently fall back to process memory;
+  - this prevents API responses from implying database-backed evidence exists when it was not confirmed.
+- Corrected multi-engine failure semantics:
+  - failed engines retain their provider error/status;
+  - failed engines receive zero sentinel scores and explicit non-live/no-mention evidence, not a synthetic visibility score;
+  - failed engines are not persisted into the successful-measurement aggregate.
+- Added `__tests__/lib/measurement-integrity.test.ts` coverage for:
+  - deterministic mock provenance and zero mock citations;
+  - partial multi-engine success with failed-engine score exclusion;
+  - database evidence create/readback and organization-scoped lookup;
+  - fail-closed behavior on a configured database write error.
+- Added `__tests__/lib/provider-integrity.test.ts` in the preceding cycle for URL extraction, empty citations/responses, missing credentials, HTTP errors, malformed JSON, rejected requests, and timeout configuration.
+- Read back changed files from GitHub. Source inspection is not equivalent to executed tests.
+
+## CI and deployment observations
+
+- GitHub Actions runs #47660747914 and #47974490703 completed as failures. Their job records reported no steps and runner ID 0; the available job-log archive was empty / unavailable. This is consistent with a runner dispatch issue, but the exact cause is **unconfirmed**.
+- Vercel deployment for PR #73 head `536e579...` reached READY. Later commits are separately queued/building; do not extend the earlier READY claim to newer SHAs.
+- No runtime endpoint response or successful test execution has yet been captured.
 
 ## Gate B verification ledger
 
 | Gate | Status | Evidence / limitation |
 |---|---|---|
-| Readiness endpoint and secret redaction | NOT RUN | No endpoint response captured this cycle |
-| Deterministic mock measurement | NOT RUN | Existing measurement tests use mock flow, but no current run evidence captured |
-| Multi-engine independent outcomes / partial failure | NOT RUN | Requires targeted test execution and result evidence |
-| Evidence persistence and fresh readback | NOT RUN | Database-backed verification not run |
-| Cross-tenant API and persistence denial | PARTIAL | Existing unit test covers organization-scoped in-memory measurement and access assertion; broader API/persistence negative tests remain |
-| Citation integrity | IMPLEMENTED; TESTS ADDED, NOT RUN | PR #71 plus PR #73 |
-| Provider failure handling | IMPLEMENTED; TESTS ADDED, NOT RUN | Missing key, HTTP, malformed JSON, rejected request, empty response, timeout signal |
-| Mission Control | NOT STARTED | Must be rebuilt from current Kyzen APIs and measurement semantics; do not import stale compliance dashboard |
-| Exact-SHA Vercel build and runtime verification | PARTIAL | PR #71 and #72 previews READY; PR #73 preview queued; runtime endpoints not exercised |
-| GitHub CI | BLOCKED | Jobs fail with zero steps and runner ID 0; no usable log archive |
+| Readiness endpoint and secret redaction | NOT RUN | Must capture actual HTTP response |
+| Deterministic mock measurement | CODE + TEST ADDED; NOT EXECUTED | Mock response is explicitly labeled and citation-free |
+| Multi-engine independent outcomes / partial failure | CODE + TEST ADDED; NOT EXECUTED | Failed engines no longer receive fabricated score/evidence |
+| Evidence persistence and fresh readback | TEST ADDED; NOT EXECUTED | Prisma adapter mocked; no real test database run |
+| Cross-tenant isolation | PARTIAL | In-memory and DB query scoping tests exist; route-level auth tests and real DB negative test remain |
+| Citation integrity | CODE + TEST ADDED; NOT EXECUTED | PR #71 and provider tests in PR #73 |
+| Provider failure handling | CODE + TEST ADDED; NOT EXECUTED | Missing key, HTTP, malformed JSON, rejection, empty response, timeout |
+| Mission Control | NOT STARTED | Must consume actual tenant-scoped visibility APIs; no compliance-dashboard transplant |
+| Exact-SHA Vercel build | PARTIAL | Earlier PR #73 head READY; later head `af565021...` queued at last check |
+| Runtime endpoint verification | NOT RUN | No HTTP status/payload evidence |
+| GitHub CI | BLOCKED | Workflow jobs fail before steps; no usable logs |
 
 ## Next execution queue
 
-1. Recheck PR #73's exact-SHA Vercel deployment and inspect full build logs if it starts.
-2. Investigate GitHub Actions runner/dispatch failure through available run/check details; keep the cause unconfirmed until evidence exists. Do not repeatedly rerun identical jobs without a new diagnostic signal.
-3. Obtain executable test evidence for the provider suite. If GitHub-hosted runners remain unavailable, use an available authorized execution environment; do not mark tests passed from source inspection.
-4. Inspect current `main` measurement, readiness, provider registry, API authorization, Prisma schema, and Mission Control route structure.
-5. Add targeted mock/multi-engine partial-failure, evidence persistence/readback, and cross-tenant API regression tests.
-6. Rebuild Mission Control only after its data contracts and tenant scoping are verified. Use real Kyzen visibility data, explicit mock/live states, engine coverage, evidence, competitor movement, trends, and recommendations.
-7. Exercise `GET /api/readiness` and mock measurement endpoints against a known preview. Record status codes and response payload evidence.
+1. Recheck Vercel deployment for exact latest PR #73 head `af565021...`; inspect build events and record READY or failure accurately.
+2. Find an authorized executable environment for `npm test -- --runTestsByPath __tests__/lib/provider-integrity.test.ts __tests__/lib/measurement-integrity.test.ts`, then run lint and typecheck. Do not mark tests passed based on source readback or Vercel build alone.
+3. If CI remains unable to allocate a runner, diagnose runner/dispatch configuration through available GitHub check/workflow metadata; do not assume billing.
+4. Exercise `GET /api/readiness` and deterministic mock `POST /api/visibility/measure` against an authorized preview. Record response codes and redacted payload evidence.
+5. Add route-level authorization tests for tenant override rejection, viewer write denial, and cross-tenant read isolation.
+6. Inspect current dashboard components and build Mission Control as a Kyzen visibility surface: brand visibility, engine coverage, prompts/mentions, evidence links, competitor movement, trends, evidence-linked actions, freshness, and clearly separated operational readiness.
+7. Verify evidence persistence against a dedicated test database and tenant-isolation negative cases before claiming persistence/tenant gates passed.
 8. Update this file after each completed or blocked cycle.
 
 ## Human-only blockers
 
 - Live provider verification requires valid `OPENAI_API_KEY` and/or `ANTHROPIC_API_KEY` in the target environment.
-- Database-backed production-like verification requires an authorized test database. Never use production data for destructive test setup.
+- Real persistence verification requires an authorized test database. Never use production data for destructive test setup.
 - PR merges and any autonomy-level increase remain human-controlled at L1.
 
 ## Safety invariants
