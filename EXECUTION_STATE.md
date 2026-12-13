@@ -66,11 +66,11 @@ Finish citation integrity, mock provenance, multi-engine failure semantics, and 
 | Mission UI | CODE ON MAIN; RUNTIME NOT REVERIFIED | Historical 2026-12-10 production smoke returned 404 for /mission routes despite code being on main |
 | Exact-SHA Vercel build | PENDING | Latest PR #75 deployment status must be rechecked after latest commits |
 | Runtime endpoint verification | NOT RUN THIS CYCLE | Must capture HTTP codes and response evidence |
-| GitHub CI | BLOCKED / UNDIAGNOSED | Previous workflow jobs failed before reporting steps, with runner ID 0 and no usable logs; exact cause remains unknown |
+| GitHub CI | BLOCKED / UNDIAGNOSED | Latest run #49096322524 failed; job record has no steps and no logs URL. Prior jobs showed runner ID 0. Exact cause remains unconfirmed. |
 
 ## Next execution queue
 
-1. Keep PR #75 based on current main and review its checks; PR #73 is closed and superseded.
+1. Recheck latest exact-head Vercel deployment after the override commit; smoke test readiness, health, and Mission routes again.\n2. Synchronize and commit package-lock so GitHub Actions `npm ci` works; the current lockfile mismatch remains.\n3. Plan a controlled Prisma 7 migration to eliminate the remaining high-severity Prisma config dependencies; do not force-upgrade in this PR.\n4. Diagnose GitHub Actions runner/dispatch failure; no steps/logs are available yet.\n5. Continue Gate B route-level tenant authorization, real test database persistence, and Mission UI evidence tests.
 2. Verify the exact-head Vercel deployment and inspect its build events.
 3. Obtain an authorized executable environment for the provider and measurement Jest suites. Run lint and typecheck too; Vercel build readiness is not a substitute for test execution.
 4. Diagnose GitHub Actions runner/dispatch failure through check/workflow metadata. Do not assume billing or code failure without evidence.
