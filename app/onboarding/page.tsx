@@ -69,6 +69,8 @@ export default function OnboardingPage() {
   const [measureMessage, setMeasureMessage] = useState<string | null>(null);
   const [measureCount, setMeasureCount] = useState(0);
 
+  // Intentional post-mount hydration from browser-only localStorage.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -89,6 +91,7 @@ export default function OnboardingPage() {
       // ignore corrupt draft
     }
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     try {
