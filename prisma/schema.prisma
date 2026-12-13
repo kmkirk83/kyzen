@@ -173,6 +173,8 @@ model EvaluationRun {
   sentiment        Float
   overall          Float
   scoringVersion   String
+  status           String   @default("SUCCEEDED")
+  error            String?
   measuredAt       DateTime
   createdAt        DateTime @default(now())
   organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
