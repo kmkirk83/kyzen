@@ -2,7 +2,7 @@
 
 > Single source of truth for Kyzen's autonomous engineering work. Read before every cycle and update after each cycle.
 
-Last updated: 2026-12-13T08:50:00Z
+Last updated: 2026-12-13T08:52:00Z
 Autonomy level: **L1** — implement, commit, push branches, open PRs; human merges.
 Repository: `kmkirk83/kyzen`
 Product: **Kyzen AI Visibility Intelligence** — multi-engine brand visibility measurement, evidence, competitor tracking, trends, and action execution.
@@ -25,8 +25,9 @@ Finish citation integrity, mock provenance, multi-engine failure semantics, and 
 |---|---|---|---|
 | [#71](https://github.com/kmkirk83/kyzen/pull/71) | `fix/honest-provider-citations` | Remove synthetic citations from live OpenAI/Anthropic results | Open; preview previously READY; CI failure unresolved |
 | [#72](https://github.com/kmkirk83/kyzen/pull/72) | `chore/kyzen-swarm-operating-contract` | Kyzen swarm operating contract and product boundary | Open; preview previously READY |
-| [#73](https://github.com/kmkirk83/kyzen/pull/73) | `test/provider-integrity-regressions` | Initial integrity branch based on stale history | Stale/diverged; superseded by current-main branch |
-| Current branch | `fix/kyzen-integrity-current-main` | Rebased integrity fixes and tests on current main | Work in progress; PR to be opened after final verification |
+| [#73](https://github.com/kmkirk83/kyzen/pull/73) | `test/provider-integrity-regressions` | Initial integrity branch based on stale history | Closed; superseded by PR #75, not merged |
+| [#74](https://github.com/kmkirk83/kyzen/pull/74) | `main` → `design/kyzen-shell-v2` | Existing design-shell PR | Open; separate from this integrity work |
+| [#75](https://github.com/kmkirk83/kyzen/pull/75) | `fix/kyzen-integrity-current-main` | Integrity fixes rebased on current main | Open; mergeable; exact-head Vercel deployment queued |
 
 ## Changes carried forward on current-main branch
 
@@ -63,13 +64,13 @@ Finish citation integrity, mock provenance, multi-engine failure semantics, and 
 | Citation integrity | CODE + TEST ADDED; NOT EXECUTED | Live provider citations come only from actual response URLs |
 | Provider failure handling | CODE + TEST ADDED; NOT EXECUTED | Missing keys, HTTP errors, malformed JSON, rejection, empty response, timeout |
 | Mission UI | CODE ON MAIN; RUNTIME NOT REVERIFIED | Historical 2026-12-10 production smoke returned 404 for /mission routes despite code being on main |
-| Exact-SHA Vercel build | PENDING | Current branch deployment must reach READY |
+| Exact-SHA Vercel build | PENDING | PR #75 exact-head deployment is queued |
 | Runtime endpoint verification | NOT RUN THIS CYCLE | Must capture HTTP codes and response evidence |
 | GitHub CI | BLOCKED / UNDIAGNOSED | Previous workflow jobs failed before reporting steps, with runner ID 0 and no usable logs; exact cause remains unknown |
 
 ## Next execution queue
 
-1. Finish this current-main branch, inspect diffs, open a fresh PR, and retire the stale PR #73.
+1. Keep PR #75 based on current main and review its checks; PR #73 is closed and superseded.
 2. Verify the exact-head Vercel deployment and inspect its build events.
 3. Obtain an authorized executable environment for the provider and measurement Jest suites. Run lint and typecheck too; Vercel build readiness is not a substitute for test execution.
 4. Diagnose GitHub Actions runner/dispatch failure through check/workflow metadata. Do not assume billing or code failure without evidence.
