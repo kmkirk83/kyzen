@@ -86,6 +86,8 @@ function persistedRow(overrides: Record<string, unknown> = {}) {
     scoringVersion: "v1.2.1",
     measuredAt: new Date("2026-12-08T00:00:00.000Z"),
     createdAt: new Date("2026-12-08T00:00:01.000Z"),
+    status: "SUCCEEDED",
+    error: null,
     ...overrides,
   };
 }
@@ -157,9 +159,67 @@ describe("measurement integrity", () => {
       firstMentionOffset: null,
       isLive: false,
     });
-    expect(await listMeasurements("org_acme")).toHaveLength(1);
+    expect(await listMeasurements("org_acme")).toHaveLength(2);
+    expect((await listMeasurements("org_acme"))[1].status).toBe("failed");
     expect(await aggregateOrgScores("org_acme")).toMatchObject({
       count: 1,
+      providers: ["openai"],
+    });
+  });
+
+  it("durably stores failed engine attempts and excludes them from tenant aggregates", async () => {
+    process.env.DATABASE_URL = "postgresql://test:test@localhost:5432/kyzen_test";
+    const success = persistedRow();
+    const failure = persistedRow({
+      id: "eval_failed",
+      provider: "anthropic",
+      rawResponse: "",
+      citationsJson: "[]",
+      coverage: 0,
+      trust: 0,
+      sentiment: 0,
+      overall: 0,
+      status: "FAILED",
+      error: "Anthropic HTTP 503",
+    });
+    executeAllConfiguredMock.mockResolvedValue([
+      providerResult(),
+      providerResult({ provider: "anthropic", model: "claude-test", rawText: "", citations: [], error: "Anthropic HTTP 503" }),
+    ]);
+    prismaMock.evaluationRun.create
+      .mockResolvedValueOnce(success)
+      .mockResolvedValueOnce(failure);
+    prismaMock.evaluationRun.findMany.mockResolvedValue([success, failure]);
+
+    const result = await runMultiEngineMeasurement({
+      organizationId: "org_acme",
+      brandId: "brand_acme",
+      brandName: "Acme",
+      prompt: "What is Acme?",
+    });
+    const rows = await listMeasurements("org_acme");
+    const aggregate = await aggregateOrgScores("org_acme");
+
+    expect(result.successCount).toBe(1);
+    expect(result.failureCount).toBe(1);
+    expect(prismaMock.evaluationRun.create).toHaveBeenCalledTimes(2);
+    expect(prismaMock.evaluationRun.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          status: "FAILED",
+          error: "Anthropic HTTP 503",
+        }),
+      }),
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toMatchObject({
+      status: "failed",
+      response: { error: "Anthropic HTTP 503" },
+      evidence: { isLive: false },
+    });
+    expect(aggregate).toMatchObject({
+      count: 1,
+      failedCount: 1,
       providers: ["openai"],
     });
   });
