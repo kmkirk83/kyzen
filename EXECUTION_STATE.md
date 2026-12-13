@@ -57,14 +57,14 @@ Finish citation integrity, mock provenance, multi-engine failure semantics, and 
 | Gate | Status | Evidence / limitation |
 |---|---|---|
 | Readiness endpoint and secret redaction | NOT RECHECKED | Historical 2026-12-10 production smoke returned 200; must re-run on current deployment |
-| Deterministic mock measurement | CODE + TEST ADDED; NOT EXECUTED | Explicit mock label and no citations |
-| Multi-engine partial failure | CODE + TEST ADDED; NOT EXECUTED | Failed engines have zero sentinel scores and are excluded from successful aggregate |
-| Evidence persistence/readback | CODE + MOCKED TEST ADDED; NOT EXECUTED | Actual dedicated test DB verification remains necessary |
+| Deterministic mock measurement | PASS | Full Jest suite verifies explicit mock provenance and zero citations |
+| Multi-engine partial failure | PASS | Full Jest suite verifies partial success, failed-engine sentinel scores, and aggregate exclusion |
+| Evidence persistence/readback | PARTIAL PASS | Mocked Prisma create/readback and tenant-scoped lookup tests pass; dedicated real test DB still required |
 | Tenant isolation | PARTIAL | Existing organization-scoped query logic and negative tests; route-level auth and real DB cross-tenant tests remain |
-| Citation integrity | CODE + TEST ADDED; NOT EXECUTED | Live provider citations come only from actual response URLs |
-| Provider failure handling | CODE + TEST ADDED; NOT EXECUTED | Missing keys, HTTP errors, malformed JSON, rejection, empty response, timeout |
+| Citation integrity | PASS | Full Jest suite verifies URL extraction/deduplication and no synthetic fallback |
+| Provider failure handling | PASS | Full Jest suite verifies missing keys, HTTP errors, malformed JSON, rejection, empty response, and timeout |
 | Mission UI | CODE ON MAIN; RUNTIME NOT REVERIFIED | Historical 2026-12-10 production smoke returned 404 for /mission routes despite code being on main |
-| Exact-SHA Vercel build | PENDING | PR #75 exact-head deployment is queued |
+| Exact-SHA Vercel build | PENDING | Latest PR #75 deployment status must be rechecked after latest commits |
 | Runtime endpoint verification | NOT RUN THIS CYCLE | Must capture HTTP codes and response evidence |
 | GitHub CI | BLOCKED / UNDIAGNOSED | Previous workflow jobs failed before reporting steps, with runner ID 0 and no usable logs; exact cause remains unknown |
 
