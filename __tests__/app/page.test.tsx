@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import Home from "./@/app/page".replace("./@/app/page", "@/app/page");
+import Home from "@/app/page";
 
 describe("Home", () => {
   it("renders kyzen commercialization messaging", () => {
