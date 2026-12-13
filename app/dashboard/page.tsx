@@ -136,6 +136,8 @@ export default function DashboardPage() {
   } | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(true);
 
+  // Intentional post-mount hydration from browser-only localStorage.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
       const m = localStorage.getItem(MODE_KEY) as DataMode | null;
@@ -148,9 +150,9 @@ export default function DashboardPage() {
       /* ignore */
     }
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
-    setEvidenceLoading(true);
     fetch("/api/visibility/measure")
       .then((r) => r.json())
       .then((data) => {
