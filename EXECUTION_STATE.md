@@ -23,11 +23,11 @@ Finish citation integrity, mock provenance, multi-engine failure semantics, and 
 
 | PR | Branch | Purpose | Status |
 |---|---|---|---|
-| [#71](https://github.com/kmkirk83/kyzen/pull/71) | `fix/honest-provider-citations` | Remove synthetic citations from live OpenAI/Anthropic results | Open; preview previously READY; CI failure unresolved |
+| [#71](https://github.com/kmkirk83/kyzen/pull/71) | `fix/honest-provider-citations` | Remove synthetic citations from live OpenAI/Anthropic results | Closed as superseded by #75; not merged |
 | [#72](https://github.com/kmkirk83/kyzen/pull/72) | `chore/kyzen-swarm-operating-contract` | Kyzen swarm operating contract and product boundary | Open; preview previously READY |
 | [#73](https://github.com/kmkirk83/kyzen/pull/73) | `test/provider-integrity-regressions` | Initial integrity branch based on stale history | Closed; superseded by PR #75, not merged |
 | [#74](https://github.com/kmkirk83/kyzen/pull/74) | `main` → `design/kyzen-shell-v2` | Existing design-shell PR | Open; separate from this integrity work |
-| [#75](https://github.com/kmkirk83/kyzen/pull/75) | `fix/kyzen-integrity-current-main` | Integrity fixes rebased on current main | Open; mergeable; exact-head Vercel deployment queued |
+| [#75](https://github.com/kmkirk83/kyzen/pull/75) | `fix/kyzen-integrity-current-main` | Integrity fixes rebased on current main | Open; mergeable; latest exact-head Vercel deployment BUILDING |
 
 ## Changes carried forward on current-main branch
 
