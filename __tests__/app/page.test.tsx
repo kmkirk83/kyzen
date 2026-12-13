@@ -14,7 +14,6 @@ describe("Home", () => {
 
     expect(screen.getByText(/kyzen measures brand presence/i)).toBeInTheDocument();
     expect(screen.getByText(/What you can do today/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /View live Evidence/i })).
-      .toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View live Evidence/i })).toBeInTheDocument();
   });
 });
