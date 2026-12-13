@@ -120,7 +120,7 @@ export const anthropicProvider: AIVisibilityProvider = {
           outputTokens: data.usage?.output_tokens,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         provider: "anthropic",
         model,
