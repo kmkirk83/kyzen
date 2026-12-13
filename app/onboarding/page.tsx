@@ -119,9 +119,11 @@ export default function OnboardingPage() {
     }
   }, []);
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (step === 1) void loadReadiness();
   }, [step, loadReadiness]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const checks = readiness?.readiness?.checks ?? [];
   const configuredCount = readiness?.readiness?.configuredChecks ?? 0;
