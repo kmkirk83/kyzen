@@ -54,6 +54,7 @@ export type MeasurementRun = {
   };
   scoringVersion: string;
   createdAt: string;
+  status?: "succeeded" | "failed";
   engineRanks?: EngineRank[];
   trackGeoRanks?: boolean;
 };
@@ -179,6 +180,8 @@ type EvalRow = {
   scoringVersion: string;
   measuredAt: Date;
   createdAt: Date;
+  status?: string;
+  error?: string | null;
 };
 
 function toRun(row: EvalRow): MeasurementRun {
@@ -194,6 +197,7 @@ function toRun(row: EvalRow): MeasurementRun {
     rawText: row.rawResponse,
     citations,
     measuredAt: row.measuredAt.toISOString(),
+    error: row.error ?? undefined,
   };
   const mention = extractMentionEvidence(row.rawResponse, row.brandName);
   return {
@@ -214,10 +218,11 @@ function toRun(row: EvalRow): MeasurementRun {
       mentioned: mention.mentioned,
       mentionCount: mention.mentionCount,
       firstMentionOffset: mention.firstMentionOffset,
-      isLive: row.provider !== "mock",
+      isLive: row.provider !== "mock" && !row.error,
     },
     scoringVersion: row.scoringVersion,
     createdAt: row.createdAt.toISOString(),
+    status: row.status === "FAILED" ? "failed" : "succeeded",
   };
 }
 
@@ -266,6 +271,8 @@ async function persistRun(
           surface: input.surface,
           provider: response.provider,
           model: response.model,
+          status: response.error ? "FAILED" : "SUCCEEDED",
+          error: response.error ?? null,
           rawResponse: response.rawText,
           citationsJson: JSON.stringify(response.citations),
           coverage: scores.coverage,
@@ -300,6 +307,7 @@ async function persistRun(
     response,
     scores,
     evidence,
+    status: response.error ? "failed" : "succeeded",
     scoringVersion: SCORING_VERSION,
     createdAt: new Date().toISOString(),
     trackGeoRanks: extras?.trackGeoRanks,
@@ -383,19 +391,19 @@ export async function runMultiEngineMeasurement(input: {
         firstMentionOffset: null,
         isLive: false,
       };
-      runs.push({
-        id: newId(),
-        organizationId: input.organizationId,
-        brandId: input.brandId,
-        brandName: input.brandName,
-        prompt: input.prompt,
-        surface,
-        response: failedResponse,
+      const failedRun = await persistRun(
+        {
+          organizationId: input.organizationId,
+          brandId: input.brandId,
+          brandName: input.brandName,
+          prompt: input.prompt,
+          surface,
+        },
+        failedResponse,
         scores,
         evidence,
-        scoringVersion: SCORING_VERSION,
-        createdAt: new Date().toISOString(),
-      });
+      );
+      runs.push(failedRun);
       continue;
     }
 
@@ -454,15 +462,17 @@ export async function getMeasurement(id: string, organizationId: string) {
 }
 
 export async function aggregateOrgScores(organizationId: string) {
-  const runs = await listMeasurements(organizationId);
+  const allRuns = await listMeasurements(organizationId);
+  const runs = allRuns.filter((run) => run.status !== "failed" && !run.response.error && Boolean(run.response.rawText));
   if (runs.length === 0) return null;
   const coverage = Math.round(runs.reduce((t, r) => t + r.scores.coverage, 0) / runs.length);
   const trust = Math.round(runs.reduce((t, r) => t + r.scores.trust, 0) / runs.length);
   const sentiment = Math.round(runs.reduce((t, r) => t + r.scores.sentiment, 0) / runs.length);
   const providers = Array.from(new Set(runs.map((r) => r.response.provider)));
-  const liveCount = runs.filter((r) => r.response.provider !== "mock").length;
+  const liveCount = runs.filter((r) => r.response.provider !== "mock" && r.evidence?.isLive !== false).length;
   return {
     count: runs.length,
+    failedCount: allRuns.length - runs.length,
     liveCount,
     coverage,
     trust,
