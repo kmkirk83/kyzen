@@ -18,7 +18,7 @@ const baseEnv: AppEnv = {
   CLARION_API_BASE_URL: undefined,
   TELEGRAM_BOT_TOKEN: "telegram-token",
   TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
-  TELEGRAM_ALLOWED_CHAT_IDS: undefined,
+  TELEGRAM_ALLOWED_CHAT_IDS: "123",
   TELEGRAM_COPILOT_SYSTEM_PROMPT: undefined,
 };
 
