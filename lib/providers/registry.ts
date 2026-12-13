@@ -96,10 +96,8 @@ export async function executeAllConfigured(
       citations: [],
       measuredAt: new Date().toISOString(),
       latencyMs: 0,
-      error:
-        result.reason instanceof Error
-          ? result.reason.message
-          : "Provider execution rejected",
+      // Rejected provider promises may carry secrets or request diagnostics.
+      error: "Provider execution failed",
     };
   });
 }
