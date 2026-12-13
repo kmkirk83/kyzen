@@ -15,7 +15,6 @@ const baseEnv: AppEnv = {
   STRIPE_SECRET_KEY: undefined,
   STRIPE_WEBHOOK_SECRET: undefined,
   SENTRY_DSN: undefined,
-  CLARION_API_BASE_URL: undefined,
   TELEGRAM_BOT_TOKEN: "telegram-token",
   TELEGRAM_WEBHOOK_SECRET: "webhook-secret",
   TELEGRAM_ALLOWED_CHAT_IDS: "123",
