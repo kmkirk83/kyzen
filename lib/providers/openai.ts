@@ -115,7 +115,7 @@ export const openaiProvider: AIVisibilityProvider = {
           outputTokens: data.usage?.completion_tokens,
         },
       };
-    } catch (err) {
+    } catch {
       return {
         provider: "openai",
         model,
