@@ -1,6 +1,6 @@
 # EXECUTION_STATE.md
 
-Last updated: 2026-12-14T11:18:00Z
+Last updated: 2026-12-14T11:15:00Z
 Autonomy: L1 — implement, commit, push feature branches, open PRs; human merges.
 Product: Kyzen AI Visibility Intelligence.
 Repository: kmkirk83/kyzen.
@@ -69,21 +69,23 @@ Patterns reviewed in Peec AI, Profound, and Otterly: visibility score, engine co
 - Fixed in-memory multi-engine ordering so failed-engine status follows provider execution order; regression test passes.
 - Dashboard surface scores now aggregate successful tenant measurement runs by surface; recommendations derive from measured tenant pillars and surface scores. Sample-only surface recommendations and sample engine-rank fallback are removed from tenant intelligence.
 - CI test isolation now clears DATABASE_URL for unit tests; a PostgreSQL 16 service is configured for the Prisma db-push build step.
-- Mobile viewport screenshot QA remains pending; browser installation was unavailable in the original desktop environment, and a Puppeteer Chrome install is being attempted separately.
-- Competitor share-of-voice, citation-domain intelligence, prompt-level tracking, and trend/action workflows still need tenant-scoped aggregation endpoints and UI wiring; not yet claimed complete.
-- Full local `npm run build` not rerun because it performs `prisma db push`; Vercel preview build is the external build verification path.
+- Mobile viewport QA is complete on the latest preview: 390px viewport, 390px document width, four intelligence cards in a two-column grid, menu available, and no horizontal overflow.
+- Competitor share-of-voice, citation-domain intelligence, prompt-level tracking, 30-day trend history, and optimization workflows are implemented through a tenant-scoped endpoint and dashboard panels. Actual comparison values require configured competitors, active prompts, and live provider runs.
+- GitHub CI now passes the full build using a PostgreSQL 16 service; the latest Vercel preview also reached READY and generated all 29 static pages.
 
 
 ## Latest QA findings (2026-12-14)
 - Mobile viewport QA at 390px exposed horizontal overflow from the off-canvas menu and help popovers; mobile-only overflow clipping and right-aligned tooltip bounds were added in `a66b859`.
-- CI test isolation required unsetting `DATABASE_URL` rather than setting it to an empty string, because the environment schema correctly rejects an explicitly empty value. The workflow test command is being corrected to `unset DATABASE_URL && npm run test`.
-- Preview `dpl_3UXGG1qcZFjz5Bi2daGaam3XyW9w` for commit `a61207b` reached READY. Actual mobile viewport capture confirmed the dashboard loads and stacks the signal cards at narrow width; final no-overflow verification awaits the CSS-fix preview.
+- CI test isolation uses `unset DATABASE_URL && npm run test`; PostgreSQL 16 is available for Prisma db-push during build.
+- Latest exact preview: deployment `dpl_FowqgbAGU4mfGmgKAv5p2JKsznE6`, commit `13b4252c0c827fb2519ef20e7801957e7ce4fb59`, state READY. Mobile viewport automation verified `documentWidth=390` at `viewport=390`.
 
 
 ## Intelligence data services (2026-12-14)
 - Added tenant-scoped `GET /api/intelligence` aggregations for live-provider competitor share of voice, citation-domain frequency, tracked prompt mention rates, 30-day trend points, and evidence-backed optimization actions.
 - Mock-provider runs remain visible in the prompt run counts but are excluded from competitor share-of-voice, citation-domain claims, and live trend history. The API returns explicit empty states when live evidence or competitor configuration is missing.
 - Added dashboard panels for competitor comparison, citation domains, prompt tracking, trend history, and action workflows. Raw provider responses are not returned by the intelligence endpoint.
-- Pending CI and preview verification for the new intelligence route and dashboard panels.
+- CI run `49271595795` passed install, Prisma generation/validation, lint, typecheck, all 12 Jest suites / 47 tests, build, and artifact upload. Latest preview for commit `13b4252` is READY.
 
 - Added a route regression test that proves tenant scoping and that mock runs cannot inflate competitor share-of-voice, citation domains, or live prompt/trend metrics.
+
+- Live preview API check returned HTTP 200 for demo tenant `org_acme_demo` with `authenticated:false`, 0 live runs, 78 mock runs, 0 competitor mentions, 0 citation domains, and 0 trend points. Empty states and the live-provider setup action appeared as intended; no mock data was presented as real competitive intelligence.
