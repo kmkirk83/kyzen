@@ -1,6 +1,6 @@
 # EXECUTION_STATE.md
 
-Last updated: 2026-12-14T10:50:00Z
+Last updated: 2026-12-14T11:18:00Z
 Autonomy: L1 — implement, commit, push feature branches, open PRs; human merges.
 Product: Kyzen AI Visibility Intelligence.
 Repository: kmkirk83/kyzen.
@@ -59,3 +59,16 @@ Patterns reviewed in Peec AI, Profound, and Otterly: visibility score, engine co
 - Provider failures are not zero-visibility successes.
 - Never expose keys, response bodies, auth headers, stack traces, or sensitive provider diagnostics.
 - Kyzen remains an AI visibility intelligence product, not a compliance dashboard.
+
+
+## Verification and follow-on work (2026-12-14)
+- Exact UI-reconciliation head `65bee3edce95350516c5e03a79be7e60a8bec6bc` reached Vercel READY. Its production build compiled, passed TypeScript, generated all 29 static pages, and listed the dashboard, measurement APIs, and legacy mission redirects.
+- GitHub Actions failure was traced to `npm ci`: package-lock belonged to an older Clarion package/version and had missing/incompatible dependency records.
+- GitHub Actions regenerated and committed the synchronized lockfile as `b45ee076d76426d3b87bdb4002212e685d12deb1`; clean `npm ci`, Prisma generation, and Prisma validation passed.
+- Local validation: ESLint passed; TypeScript passed; Jest 11 suites / 46 tests passed; Prisma schema validation and client generation passed with a non-production placeholder DATABASE_URL.
+- Fixed in-memory multi-engine ordering so failed-engine status follows provider execution order; regression test passes.
+- Dashboard surface scores now aggregate successful tenant measurement runs by surface; recommendations derive from measured tenant pillars and surface scores. Sample-only surface recommendations and sample engine-rank fallback are removed from tenant intelligence.
+- CI test isolation now clears DATABASE_URL for unit tests; a PostgreSQL 16 service is configured for the Prisma db-push build step.
+- Mobile viewport screenshot QA remains pending; browser installation was unavailable in the original desktop environment, and a Puppeteer Chrome install is being attempted separately.
+- Competitor share-of-voice, citation-domain intelligence, prompt-level tracking, and trend/action workflows still need tenant-scoped aggregation endpoints and UI wiring; not yet claimed complete.
+- Full local `npm run build` not rerun because it performs `prisma db push`; Vercel preview build is the external build verification path.
