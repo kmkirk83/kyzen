@@ -85,3 +85,5 @@ Patterns reviewed in Peec AI, Profound, and Otterly: visibility score, engine co
 - Mock-provider runs remain visible in the prompt run counts but are excluded from competitor share-of-voice, citation-domain claims, and live trend history. The API returns explicit empty states when live evidence or competitor configuration is missing.
 - Added dashboard panels for competitor comparison, citation domains, prompt tracking, trend history, and action workflows. Raw provider responses are not returned by the intelligence endpoint.
 - Pending CI and preview verification for the new intelligence route and dashboard panels.
+
+- Added a route regression test that proves tenant scoping and that mock runs cannot inflate competitor share-of-voice, citation domains, or live prompt/trend metrics.
