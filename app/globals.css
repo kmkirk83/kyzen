@@ -827,3 +827,20 @@ a:hover { text-decoration: underline; }
 .evidenceFoot a {
   font-weight: 500;
 }
+
+
+/* Keep off-canvas navigation and contextual help from widening mobile pages. */
+@media (max-width: 600px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .pillarCard .infoPanel,
+  .surfaceCard .infoPanel,
+  .metricList .infoPanel {
+    left: auto;
+    right: 0;
+    width: min(260px, calc(100vw - 2rem));
+  }
+}
