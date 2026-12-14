@@ -9,8 +9,199 @@
   padding-bottom: 3rem;
 }
 
+/* When Advanced sidebar is present, shift main content */
+[data-ui="advanced"] .dashShell {
+  display: flex;
+  min-height: calc(100vh - 56px);
+}
+
+[data-ui="advanced"] .advSidebar {
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  flex-shrink: 0;
+  padding: 1rem 0.75rem 1.25rem;
+  border-right: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.95), rgba(11, 15, 20, 0.98));
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+[data-ui="advanced"] .advSidebarBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem 1.1rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+[data-ui="advanced"] .advSidebarLogo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2DD4BF, #0D9488);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #0B0F14;
+  letter-spacing: -0.03em;
+}
+
+[data-ui="advanced"] .advSidebarTitle {
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+}
+
+[data-ui="advanced"] .advSidebarSub {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+
+[data-ui="advanced"] .advNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+}
+
+[data-ui="advanced"] .advNav a,
+[data-ui="advanced"] .advNav button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+  width: 100%;
+}
+
+[data-ui="advanced"] .advNav a:hover,
+[data-ui="advanced"] .advNav button:hover {
+  background: var(--accent-soft);
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+[data-ui="advanced"] .advNav a.active,
+[data-ui="advanced"] .advNav button.active {
+  background: rgba(45, 212, 191, 0.14);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-ui="advanced"] .advNavIcon {
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+[data-ui="advanced"] .advDemoBadge {
+  margin: 0.75rem 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  background: rgba(45, 212, 191, 0.08);
+  font-size: 0.75rem;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+[data-ui="advanced"] .advDemoDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(45, 212, 191, 0.55);
+  flex-shrink: 0;
+}
+
+[data-ui="advanced"] .advUser {
+  margin-top: auto;
+  padding: 0.65rem 0.5rem 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+[data-ui="advanced"] .advAvatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+[data-ui="advanced"] .advUserMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+[data-ui="advanced"] .advUserName {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-ui="advanced"] .advUserRole {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+[data-ui="advanced"] .dashContent {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.5rem;
+}
+
 [data-ui="advanced"] .dashTop {
   padding: 0.65rem 1rem;
+}
+
+/* Hide hamburger in Advanced on desktop — sidebar replaces it */
+@media (min-width: 900px) {
+  [data-ui="advanced"] .hamburger {
+    display: none;
+  }
+}
+
+/* Collapse sidebar on narrow screens; keep hamburger */
+@media (max-width: 899px) {
+  [data-ui="advanced"] .advSidebar {
+    display: none;
+  }
+  [data-ui="advanced"] .dashShell {
+    display: block;
+  }
 }
 
 [data-ui="advanced"] .modeToggle button {
