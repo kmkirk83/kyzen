@@ -313,7 +313,7 @@ async function persistRun(
     trackGeoRanks: extras?.trackGeoRanks,
     engineRanks: extras?.engineRanks,
   };
-  memoryStore.push(run);
+  memoryStore.unshift(run);
   if (memoryStore.length > 200) memoryStore.length = 200;
   return run;
 }
