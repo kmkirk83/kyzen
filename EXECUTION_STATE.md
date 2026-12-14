@@ -72,3 +72,9 @@ Patterns reviewed in Peec AI, Profound, and Otterly: visibility score, engine co
 - Mobile viewport screenshot QA remains pending; browser installation was unavailable in the original desktop environment, and a Puppeteer Chrome install is being attempted separately.
 - Competitor share-of-voice, citation-domain intelligence, prompt-level tracking, and trend/action workflows still need tenant-scoped aggregation endpoints and UI wiring; not yet claimed complete.
 - Full local `npm run build` not rerun because it performs `prisma db push`; Vercel preview build is the external build verification path.
+
+
+## Latest QA findings (2026-12-14)
+- Mobile viewport QA at 390px exposed horizontal overflow from the off-canvas menu and help popovers; mobile-only overflow clipping and right-aligned tooltip bounds were added in `a66b859`.
+- CI test isolation required unsetting `DATABASE_URL` rather than setting it to an empty string, because the environment schema correctly rejects an explicitly empty value. The workflow test command is being corrected to `unset DATABASE_URL && npm run test`.
+- Preview `dpl_3UXGG1qcZFjz5Bi2daGaam3XyW9w` for commit `a61207b` reached READY. Actual mobile viewport capture confirmed the dashboard loads and stacks the signal cards at narrow width; final no-overflow verification awaits the CSS-fix preview.
