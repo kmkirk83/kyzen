@@ -133,6 +133,10 @@ export default function DashboardPage() {
   const [liveAgg, setLiveAgg] = useState<{
     overall: number;
     count: number;
+    failedCount?: number;
+    coverage?: number;
+    trust?: number;
+    sentiment?: number;
     liveCount?: number;
     persisted?: boolean;
     providers?: string[];
@@ -217,6 +221,8 @@ export default function DashboardPage() {
   const engineRanks =
     evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ??
     SAMPLE_ENGINE_RANKS;
+  const recentCitationRuns = evidence.filter((run) => (run.response.citations?.length ?? 0) > 0).length;
+  const activeEngineCount = liveAgg?.providers?.length ?? 0;
 
   return (
     <div className="dashRoot" data-ui={uiMode}>
@@ -461,8 +467,16 @@ export default function DashboardPage() {
               </div>
             </section>
 
+            <section className="signalGrid" aria-label="Measurement signals">
+              <article className="signalCard"><span>Successful responses</span><strong>{hasMeasurements ? liveAgg!.count : "—"}</strong><small>{hasMeasurements ? "Tenant-scoped measurement runs" : "Run a measurement to populate"}</small></article>
+              <article className="signalCard"><span>Active engines</span><strong>{hasMeasurements ? activeEngineCount : "—"}</strong><small>{hasMeasurements ? (providers.join(" · ") || "Configured providers") : "No engine data yet"}</small></article>
+              <article className="signalCard"><span>Recent runs with citations</span><strong>{hasMeasurements ? recentCitationRuns : "—"}</strong><small>{hasMeasurements ? "Among the latest evidence records loaded" : "Citation evidence appears here"}</small></article>
+              <article className="signalCard"><span>Failed engine runs</span><strong>{hasMeasurements ? (liveAgg!.failedCount ?? 0) : "—"}</strong><small>{hasMeasurements ? "Excluded from successful visibility score" : "Failure tracking is enabled"}</small></article>
+            </section>
+
             <section id="adv-measurements" className="surfaceSection">
-              <h2>By surface</h2>
+              <h2>{hasMeasurements ? "Reference catalog by surface" : "By surface"}</h2>
+              {hasMeasurements && <p className="sectionNote">These surface comparisons are sample reference scores; live per-surface history is not yet available in this workspace.</p>}
               <div className="surfaceGrid">
                 {summary.surfaces.map((s) => {
                   const weakest = Math.min(...summary.surfaces.map((x) => x.score));
@@ -513,9 +527,9 @@ export default function DashboardPage() {
 
             <section className="improveSection plane" aria-labelledby="improve-heading">
               <div className="improveHead">
-                <h2 id="improve-heading">Recommended improvements</h2>
+                <h2 id="improve-heading">{hasMeasurements ? "Suggested optimization actions" : "Recommended improvements"}</h2>
                 <p className="improveLede">
-                  Ranked from the scores above. Mark items done to track progress ({completedCount} /{" "}
+                  Ranked from the current reference score model. Mark items done to track progress ({completedCount} /{" "}
                   {summary.improvements.length} complete).
                 </p>
               </div>
