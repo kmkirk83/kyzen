@@ -11,7 +11,7 @@
 2. Sample and Seeded catalog modes are switchable and honest about being fixtures.
 3. Live measurement runs (mock or real provider) persist when `DATABASE_URL` is set and appear in Evidence with provider provenance.
 4. Onboarding wizard can create an org, brand, and batch measure end-to-end.
-5. Classic and Advanced UI modes are user-switchable; preference persists in localStorage.
+5. Classic and Advanced UI modes are user-switchable; preference persists in localStorage. Advanced includes a persistent left sidebar (Overview / Measurements / Evidence / Settings).
 6. `npm run local:ci` (or `bash scripts/local-ci.sh`) passes: install → prisma generate/validate → lint → typecheck → test → build.
 
 **Out of scope for this foundation**
@@ -24,4 +24,4 @@ Digital asset, revenue $0, asking band $4k–$9k. Transfer via Escrow. Demo is t
 
 **Design modes**
 - **Classic (default):** Spacious, buyer-facing, marketing-friendly hierarchy.
-- **Advanced:** Density and motion language aligned to the enterprise measurement mockups (circular score treatment, tighter cards, multi-column Evidence). Not a product pivot to compliance tooling.
+- **Advanced:** Density and motion language aligned to the enterprise measurement mockups (circular score treatment, tighter cards, multi-column Evidence, persistent left sidebar). Not a product pivot to compliance tooling.
