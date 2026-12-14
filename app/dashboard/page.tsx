@@ -440,9 +440,9 @@ export default function DashboardPage() {
               <div className="pillarRow">
                 {(
                   [
-                    ["Coverage", summary.pillars.coverage, "coverage"] as const,
-                    ["Trust", summary.pillars.trust, "trust"] as const,
-                    ["Sentiment", summary.pillars.sentiment, "sentiment"] as const,
+                    ["Coverage", headlinePillars.coverage, "coverage"] as const,
+                    ["Trust", headlinePillars.trust, "trust"] as const,
+                    ["Sentiment", headlinePillars.sentiment, "sentiment"] as const,
                   ] as const
                 ).map(([label, value, key]) => (
                   <div key={key} className="pillarCard">
