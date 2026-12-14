@@ -844,3 +844,23 @@ a:hover { text-decoration: underline; }
     width: min(260px, calc(100vw - 2rem));
   }
 }
+
+
+@media (max-width: 600px) {
+  .dashRoot .infoPanel {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    top: auto;
+    bottom: 1rem;
+    width: auto;
+    max-width: calc(100vw - 2rem);
+    transform: translateY(4px);
+  }
+
+  .dashRoot .infoWrap.open .infoPanel,
+  .dashRoot .infoWrap:hover .infoPanel,
+  .dashRoot .infoWrap:focus-within .infoPanel {
+    transform: translateY(0);
+  }
+}
