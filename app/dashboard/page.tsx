@@ -123,7 +123,7 @@ type EvidenceRun = {
 export default function DashboardPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<DataMode>("sample");
-  const [uiMode, setUiMode] = useState<UiMode>("classic");
+  const [uiMode, setUiMode] = useState<UiMode>("advanced");
   const [activeSection, setActiveSection] = useState<
     "overview" | "measurements" | "evidence" | "settings"
   >("overview");
@@ -165,7 +165,7 @@ export default function DashboardPage() {
   }, []);
 
   const summary = useMemo(
-    () => buildVisibilitySummary("2026-10-22T00:00:00.000Z", mode),
+    () => buildVisibilitySummary(new Date().toISOString(), mode),
     [mode],
   );
 
@@ -200,6 +200,11 @@ export default function DashboardPage() {
   }
 
   const completedCount = summary.improvements.filter((i) => done[i.id]).length;
+  const hasMeasurements = Boolean(liveAgg && liveAgg.count > 0);
+  const headlineScore = hasMeasurements ? liveAgg!.overall : summary.overallScore;
+  const headlinePillars = hasMeasurements
+    ? { coverage: liveAgg!.coverage ?? summary.pillars.coverage, trust: liveAgg!.trust ?? summary.pillars.trust, sentiment: liveAgg!.sentiment ?? summary.pillars.sentiment }
+    : summary.pillars;
 
   const hasLive = Boolean(liveAgg?.liveCount && liveAgg.liveCount > 0);
   const providers = liveAgg?.providers ?? [];
@@ -374,13 +379,13 @@ export default function DashboardPage() {
             </nav>
             <div className="advDemoBadge">
               <span className="advDemoDot" />
-              DEMO MODE · Data resets daily
+              {hasLive ? "LIVE MEASUREMENTS" : hasMeasurements ? "MEASURED DATA · MOCK" : "SAMPLE DATA · NOT LIVE"}
             </div>
             <div className="advUser">
-              <div className="advAvatar">AD</div>
+              <div className="advAvatar">K</div>
               <div className="advUserMeta">
-                <span className="advUserName">Alex Demo</span>
-                <span className="advUserRole">Admin</span>
+                <span className="advUserName">{summary.organization}</span>
+                <span className="advUserRole">Workspace</span>
               </div>
             </div>
           </aside>
@@ -424,12 +429,12 @@ export default function DashboardPage() {
                 <p className="chip">
                   <LabelWithInfo infoKey="visibility">Visibility score</LabelWithInfo>
                 </p>
-                <h1 className={`bigScore tone-${scoreTone(summary.overallScore)}`}>
-                  {summary.overallScore}
+                <h1 className={`bigScore tone-${scoreTone(headlineScore)}`}>
+                  {headlineScore}
                 </h1>
                 <p className="scoreSub">
                   Weighted from coverage, trust, and sentiment. Mode:{" "}
-                  <strong>{summary.source}</strong>. Trend: <strong>{summary.trend}</strong>
+                  <strong>{hasMeasurements ? (hasLive ? "live" : "measured mock") : summary.source}</strong>. Trend: <strong>{hasMeasurements ? "awaiting history" : summary.trend}</strong>
                 </p>
               </div>
               <div className="pillarRow">
