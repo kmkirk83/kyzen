@@ -101,6 +101,17 @@ function LabelWithInfo({
   );
 }
 
+type TenantIntelligence = {
+  liveRunCount: number;
+  mockRunCount: number;
+  comparisonReady: boolean;
+  shareOfVoice: Array<{ name: string; kind: "brand" | "competitor"; mentionCount: number; sharePct: number | null }>;
+  citationDomains: Array<{ domain: string; citationCount: number; runCount: number }>;
+  promptTracking: Array<{ id: string; text: string; surface: string; runCount: number; liveRunCount: number; mockRunCount: number; mentionRate: number | null; averageScore: number | null; lastMeasuredAt: string | null }>;
+  trend: Array<{ day: string; overall: number; count: number }>;
+  recommendations: Array<{ id: string; priority: "high" | "medium"; title: string; detail: string; href: string; action: string }>;
+};
+
 type EvidenceRun = {
   id: string;
   prompt: string;
@@ -147,6 +158,8 @@ export default function DashboardPage() {
     providers?: string[];
   } | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(true);
+  const [intelligence, setIntelligence] = useState<TenantIntelligence | null>(null);
+  const [intelligenceLoading, setIntelligenceLoading] = useState(true);
 
   useEffect(() => {
     try {
@@ -172,6 +185,17 @@ export default function DashboardPage() {
       })
       .catch(() => {})
       .finally(() => setEvidenceLoading(false));
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/intelligence")
+      .then((response) => {
+        if (!response.ok) throw new Error("Tenant intelligence request failed");
+        return response.json() as Promise<TenantIntelligence>;
+      })
+      .then(setIntelligence)
+      .catch(() => setIntelligence(null))
+      .finally(() => setIntelligenceLoading(false));
   }, []);
 
   const summary = useMemo(
@@ -491,6 +515,49 @@ export default function DashboardPage() {
               <article className="signalCard"><span>Active engines</span><strong>{hasMeasurements ? activeEngineCount : "—"}</strong><small>{hasMeasurements ? (providers.join(" · ") || "Configured providers") : "No engine data yet"}</small></article>
               <article className="signalCard"><span>Recent runs with citations</span><strong>{hasMeasurements ? recentCitationRuns : "—"}</strong><small>{hasMeasurements ? "Among the latest evidence records loaded" : "Citation evidence appears here"}</small></article>
               <article className="signalCard"><span>Failed engine runs</span><strong>{hasMeasurements ? (liveAgg!.failedCount ?? 0) : "—"}</strong><small>{hasMeasurements ? "Excluded from successful visibility score" : "Failure tracking is enabled"}</small></article>
+            </section>
+
+            <section className="signalGrid intelligenceGrid" aria-label="Tenant intelligence">
+              <article className="signalCard">
+                <span>Competitor share of voice</span>
+                {intelligenceLoading ? <small>Loading live comparison evidence…</small> : intelligence?.comparisonReady && intelligence.shareOfVoice.length > 0 ? (
+                  <ol className="intelligenceList">{intelligence.shareOfVoice.slice(0, 5).map((item) => <li key={item.name}><strong>{item.name}</strong><span>{item.sharePct === null ? "—" : item.sharePct + "%"}</span></li>)}</ol>
+                ) : <small>No live competitor comparison yet. Configure competitors and run a live provider measurement.</small>}
+              </article>
+              <article className="signalCard" id="citation-intelligence">
+                <span>Citation domains</span>
+                {intelligenceLoading ? <small>Loading citation evidence…</small> : intelligence?.citationDomains.length ? (
+                  <ol className="intelligenceList">{intelligence.citationDomains.slice(0, 5).map((item) => <li key={item.domain}><strong>{item.domain}</strong><span>{item.citationCount} · {item.runCount} runs</span></li>)}</ol>
+                ) : <small>No live citation URLs recorded yet. Mock citations are excluded.</small>}
+              </article>
+              <article className="signalCard" id="prompt-tracking">
+                <span>Prompt-level tracking</span>
+                {intelligenceLoading ? <small>Loading tracked prompts…</small> : intelligence?.promptTracking.length ? (
+                  <ol className="intelligenceList">{intelligence.promptTracking.slice(0, 5).map((item) => <li key={item.id}><strong>{item.text}</strong><span>{item.mentionRate === null ? "No live run" : item.mentionRate + "% mention rate"} · {item.liveRunCount} live</span></li>)}</ol>
+                ) : <small>No active tracked prompts are configured for this tenant.</small>}
+              </article>
+              <article className="signalCard" id="trend-history">
+                <span>30-day trend history</span>
+                {intelligenceLoading ? <small>Loading trend history…</small> : intelligence?.trend.length ? (
+                  <ol className="intelligenceList">{intelligence.trend.slice(-5).map((item) => <li key={item.day}><strong>{item.day}</strong><span>{item.overall} · {item.count} runs</span></li>)}</ol>
+                ) : <small>No live history yet. Measurements on multiple days create trend points.</small>}
+              </article>
+            </section>
+
+            <section className="improveSection plane" id="optimization-workflows">
+              <div className="improveHead">
+                <h2>Evidence-backed optimization workflow</h2>
+                <p className="improveLede">Actions are generated from live provider evidence. Mock measurements never create competitor or citation claims.</p>
+              </div>
+              {intelligenceLoading ? <p className="emptyEvidence">Loading optimization actions…</p> : intelligence?.recommendations.length ? (
+                <ul className="improveList">{intelligence.recommendations.map((item) => (
+                  <li key={item.id} className={"improveCard priority-" + item.priority}>
+                    <div className="improveTop"><span className={"priorityPill priority-" + item.priority}>{item.priority}</span></div>
+                    <h3>{item.title}</h3><p className="improveWhy">{item.detail}</p>
+                    <div className="improveActions"><a className="improveCta" href={item.href}>{item.action}<span aria-hidden="true">→</span></a></div>
+                  </li>
+                ))}</ul>
+              ) : <p className="emptyEvidence">No optimization actions are available yet.</p>}
             </section>
 
             <section id="adv-measurements" className="surfaceSection">

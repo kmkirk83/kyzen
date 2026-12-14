@@ -78,3 +78,10 @@ Patterns reviewed in Peec AI, Profound, and Otterly: visibility score, engine co
 - Mobile viewport QA at 390px exposed horizontal overflow from the off-canvas menu and help popovers; mobile-only overflow clipping and right-aligned tooltip bounds were added in `a66b859`.
 - CI test isolation required unsetting `DATABASE_URL` rather than setting it to an empty string, because the environment schema correctly rejects an explicitly empty value. The workflow test command is being corrected to `unset DATABASE_URL && npm run test`.
 - Preview `dpl_3UXGG1qcZFjz5Bi2daGaam3XyW9w` for commit `a61207b` reached READY. Actual mobile viewport capture confirmed the dashboard loads and stacks the signal cards at narrow width; final no-overflow verification awaits the CSS-fix preview.
+
+
+## Intelligence data services (2026-12-14)
+- Added tenant-scoped `GET /api/intelligence` aggregations for live-provider competitor share of voice, citation-domain frequency, tracked prompt mention rates, 30-day trend points, and evidence-backed optimization actions.
+- Mock-provider runs remain visible in the prompt run counts but are excluded from competitor share-of-voice, citation-domain claims, and live trend history. The API returns explicit empty states when live evidence or competitor configuration is missing.
+- Added dashboard panels for competitor comparison, citation domains, prompt tracking, trend history, and action workflows. Raw provider responses are not returned by the intelligence endpoint.
+- Pending CI and preview verification for the new intelligence route and dashboard panels.
