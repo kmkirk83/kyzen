@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 
 import {
+  buildImprovements,
   buildVisibilitySummary,
   type DataMode,
   type Improvement,
+  type SurfaceScore,
 } from "@/lib/visibility-summary";
-import { SAMPLE_ENGINE_RANKS } from "@/lib/geo-rank";
+import type { EngineRank } from "@/packages/geo-rank-tracking/types/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
 
 const CATEGORY_INFO = {
@@ -103,6 +105,8 @@ type EvidenceRun = {
   id: string;
   prompt: string;
   brandName: string;
+  surface?: "answer_engines" | "assistants" | "search_overviews";
+  status?: "succeeded" | "failed";
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: {
     measuredAt: string;
@@ -110,6 +114,7 @@ type EvidenceRun = {
     provider?: string;
     model?: string;
     rawText?: string;
+    error?: string;
   };
   evidence?: {
     mentioned: boolean;
@@ -117,7 +122,7 @@ type EvidenceRun = {
     firstMentionOffset: number | null;
     isLive: boolean;
   };
-  engineRanks?: typeof SAMPLE_ENGINE_RANKS;
+  engineRanks?: EngineRank[];
 };
 
 export default function DashboardPage() {
@@ -146,18 +151,19 @@ export default function DashboardPage() {
   useEffect(() => {
     try {
       const m = localStorage.getItem(MODE_KEY) as DataMode | null;
-      if (m === "sample" || m === "seeded") setMode(m);
       const ui = localStorage.getItem(UI_MODE_KEY) as UiMode | null;
-      if (ui === "classic" || ui === "advanced") setUiMode(ui);
       const raw = localStorage.getItem(CHECKLIST_KEY);
-      if (raw) setDone(JSON.parse(raw) as Record<string, boolean>);
-    } catch {
-      /* ignore */
-    }
+      queueMicrotask(() => {
+        if (m === "sample" || m === "seeded") setMode(m);
+        if (ui === "classic" || ui === "advanced") setUiMode(ui);
+        if (raw) {
+          try { setDone(JSON.parse(raw) as Record<string, boolean>); } catch { /* ignore malformed preferences */ }
+        }
+      });
+    } catch { /* ignore */ }
   }, []);
 
   useEffect(() => {
-    setEvidenceLoading(true);
     fetch("/api/visibility/measure")
       .then((r) => r.json())
       .then((data) => {
@@ -203,7 +209,6 @@ export default function DashboardPage() {
     });
   }
 
-  const completedCount = summary.improvements.filter((i) => done[i.id]).length;
   const hasMeasurements = Boolean(liveAgg && liveAgg.count > 0);
   const headlineScore = hasMeasurements ? liveAgg!.overall : summary.overallScore;
   const headlinePillars = hasMeasurements
@@ -219,10 +224,24 @@ export default function DashboardPage() {
       : "";
 
   const engineRanks =
-    evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ??
-    SAMPLE_ENGINE_RANKS;
+    evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ?? [];
   const recentCitationRuns = evidence.filter((run) => (run.response.citations?.length ?? 0) > 0).length;
   const activeEngineCount = liveAgg?.providers?.length ?? 0;
+  const labels = { answer_engines: "Answer engines", assistants: "Assistants", search_overviews: "Search overviews" } as const;
+  const buckets = new Map<string, { coverage: number; trust: number; sentiment: number; count: number }>();
+  for (const run of evidence) {
+    if (run.status === "failed" || run.response.error) continue;
+    const key = run.surface ?? "answer_engines";
+    const b = buckets.get(key) ?? { coverage: 0, trust: 0, sentiment: 0, count: 0 };
+    b.coverage += run.scores.coverage ?? 0; b.trust += run.scores.trust ?? 0;
+    b.sentiment += run.scores.sentiment ?? 0; b.count += 1; buckets.set(key, b);
+  }
+  const measuredSurfaces: SurfaceScore[] = [...buckets.entries()].map(([key, b]) => {
+    const coverage = Math.round(b.coverage / b.count), trust = Math.round(b.trust / b.count), sentiment = Math.round(b.sentiment / b.count);
+    return { key: key as SurfaceScore["key"], label: labels[key as keyof typeof labels] ?? key, coverage, trust, sentiment, score: Math.round(coverage * .4 + trust * .4 + sentiment * .2) };
+  });
+  const tenantRecommendations = hasMeasurements ? buildImprovements(headlinePillars, measuredSurfaces) : [];
+  const completedCount = tenantRecommendations.filter((item) => done[item.id]).length;
 
   return (
     <div className="dashRoot" data-ui={uiMode}>
@@ -475,12 +494,13 @@ export default function DashboardPage() {
             </section>
 
             <section id="adv-measurements" className="surfaceSection">
-              <h2>{hasMeasurements ? "Reference catalog by surface" : "By surface"}</h2>
-              {hasMeasurements && <p className="sectionNote">These surface comparisons are sample reference scores; live per-surface history is not yet available in this workspace.</p>}
+              <h2>Measured visibility by surface</h2>
+              <p className="sectionNote">Scores use successful, tenant-scoped measurement runs only. Sample surface scores are not displayed.</p>
+              {measuredSurfaces.length === 0 ? <p className="emptyEvidence">No successful tenant measurements are available by surface yet.</p> : (
               <div className="surfaceGrid">
-                {summary.surfaces.map((s) => {
-                  const weakest = Math.min(...summary.surfaces.map((x) => x.score));
-                  const strongest = Math.max(...summary.surfaces.map((x) => x.score));
+                {measuredSurfaces.map((s) => {
+                  const weakest = Math.min(...measuredSurfaces.map((x) => x.score));
+                  const strongest = Math.max(...measuredSurfaces.map((x) => x.score));
                   const priorityClass =
                     s.score === weakest && weakest < strongest
                       ? "priority-weak"
@@ -523,18 +543,20 @@ export default function DashboardPage() {
                   );
                 })}
               </div>
+              )}
             </section>
 
             <section className="improveSection plane" aria-labelledby="improve-heading">
               <div className="improveHead">
                 <h2 id="improve-heading">{hasMeasurements ? "Suggested optimization actions" : "Recommended improvements"}</h2>
                 <p className="improveLede">
-                  Ranked from the current reference score model. Mark items done to track progress ({completedCount} /{" "}
-                  {summary.improvements.length} complete).
+                  {hasMeasurements ? "Prioritized from measured tenant visibility gaps." : "Recommendations appear after the first successful tenant measurement."}
+                  {tenantRecommendations.length > 0 ? ` (${completedCount} / ${tenantRecommendations.length} complete).` : ""}
                 </p>
               </div>
+              {tenantRecommendations.length === 0 ? <p className="emptyEvidence">No tenant-backed recommendations yet. Run a successful measurement to generate evidence-based actions.</p> : (
               <ul className="improveList">
-                {summary.improvements.map((item) => {
+                {tenantRecommendations.map((item) => {
                   const isDone = Boolean(done[item.id]);
                   return (
                     <li
@@ -571,6 +593,7 @@ export default function DashboardPage() {
                   );
                 })}
               </ul>
+              )}
             </section>
 
             <section className="improveSection plane" aria-labelledby="evidence-heading">
@@ -664,11 +687,7 @@ export default function DashboardPage() {
               )}
 
               <div className="mt-6">
-                <GeoRankSection
-                  ranks={engineRanks}
-                  isLoading={evidenceLoading}
-                  trackGeoRanksEnabled={true}
-                />
+                {engineRanks.length > 0 ? <GeoRankSection ranks={engineRanks} isLoading={evidenceLoading} trackGeoRanksEnabled={true} /> : <p className="emptyEvidence">Engine rankings appear when measured rank evidence is available. No sample rankings are displayed.</p>}
               </div>
             </section>
 

@@ -1,6 +1,6 @@
 # EXECUTION_STATE.md
 
-Last updated: 2026-12-14T10:50:00Z
+Last updated: 2026-12-14T11:10:00Z
 Autonomy: L1 — implement, commit, push feature branches, open PRs; human merges.
 Product: Kyzen AI Visibility Intelligence.
 Repository: kmkirk83/kyzen.
@@ -59,3 +59,15 @@ Patterns reviewed in Peec AI, Profound, and Otterly: visibility score, engine co
 - Provider failures are not zero-visibility successes.
 - Never expose keys, response bodies, auth headers, stack traces, or sensitive provider diagnostics.
 - Kyzen remains an AI visibility intelligence product, not a compliance dashboard.
+
+
+## Verification and follow-on work (2026-12-14)
+- Exact UI-reconciliation head `65bee3edce95350516c5e03a79be7e60a8bec6bc` reached Vercel READY. Its production build compiled, passed TypeScript, generated all 29 static pages, and listed the dashboard, measurement APIs, and legacy mission redirects.
+- GitHub Actions failure was traced to `npm ci`: package-lock belonged to an older Clarion package/version and had missing/incompatible dependency records.
+- Regenerated the lockfile in an isolated Node 24 / npm 11.19.1 environment; clean `npm ci` completed successfully. CI workflow below now regenerates and persists the lock before installing, preventing recurrence.
+- Local validation: ESLint passed; TypeScript passed; Jest 11 suites / 46 tests passed; Prisma schema validation and client generation passed with a non-production placeholder DATABASE_URL.
+- Fixed in-memory multi-engine ordering so failed-engine status follows provider execution order; regression test passes.
+- Dashboard surface scores now aggregate successful tenant measurement runs by surface; recommendations derive from measured tenant pillars and surface scores. Sample-only surface recommendations and sample engine-rank fallback are no longer shown as tenant intelligence.
+- Exact mobile viewport visual QA and screenshot remain pending; desktop browser binary was unavailable during this validation pass.
+- Competitor share-of-voice and citation-domain intelligence still require dedicated tenant-scoped aggregation endpoints; prompt-level tracking and trends need their persisted prompt/run history wired into UI. These are not claimed complete.
+- Full local `npm run build` not rerun because its script performs `prisma db push`; exact-head Vercel build above is the verified production build.
