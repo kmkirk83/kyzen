@@ -104,10 +104,10 @@ Stills produced in agent artifacts this run. Automated captioned MP4 remains blo
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-13 22:15 PST / executor)
+## Latest verification (2026-12-15 06:15 UTC / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797228936229`, brandName Kyzen Executor Verify 2026-12-13) returned 201 and new run id `cmxmvpeii0003l808xhld7zl9`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET for org_acme_demo returns 75 runs, persisted: true.
-- Dashboard Evidence panel loads client-side and displays 75 runs with mock provider labeling. Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready). `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797315311`, brandName Kyzen Executor Verify 2026-12-15) returned new run id `cmxob4pyw0001kr07l57581i1`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET for org_acme_demo continues to return 75+ runs, persisted: true.
+- Dashboard Evidence panel loads client-side and displays runs with mock provider labeling. Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready). `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
 - Mock provider is labeled in readiness endpoint ("measurements will use the deterministic mock provider") and API responses.
 - Readiness: database + authentication configured; AI providers not set (mock fallback intentional and documented).
 - Production Vercel deployment READY (health/readiness 200). PWA assets present (manifest.webmanifest, sw.js, icons).
