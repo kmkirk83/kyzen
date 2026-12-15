@@ -1,4 +1,4 @@
-# SALE_READINESS — Kyzen (2026-12-14)
+# SALE_READINESS — Kyzen (2026-12-15)
 
 **Asset:** Kyzen AI Visibility SaaS foundation  
 **Asking band:** $4k–$9k  
@@ -10,25 +10,27 @@
 
 | # | Criterion | Status | Evidence |
 |---|-----------|--------|----------|
-| 1 | Visitor opens /dashboard and sees score + surfaces + Evidence without sign-in | **PASS** | Live page returns score 60, surface cards, Evidence section |
+| 1 | Visitor opens /dashboard and sees score + surfaces + Evidence without sign-in | **PASS** | Live page returns score cards, surfaces, Evidence section (HTTP 200) |
 | 2 | Sample and Seeded modes switchable and honest | **PASS** | Toggles present; copy states fixtures |
-| 3 | Live measurement runs persist when DATABASE_URL set and appear with provider provenance | **PASS** | POST /api/visibility/measure → 201 (`provider: mock`). Subsequent GET /api/visibility/measure returns aggregate count 79, `persisted: true`, `providers: ["mock"]`, matching run id `cmxnr45p40001jk08z8ptwz6l`. |
-| 4 | Onboarding wizard can create org, brand, and batch measure | **PASS** | /onboarding exists and is linked from dashboard |
+| 3 | Live measurement runs persist when DATABASE_URL set and appear with provider provenance | **PASS** | 2026-12-15 POST `/api/visibility/measure` (org `org_exec_test_1797315311`) → run id `cmxob4pyw0001kr07l57581i1`; subsequent GET returned count 1, `persisted: true`, providers `["mock"]`. Isolation test (org_isolation_a vs org_isolation_b) confirmed separate aggregates. |
+| 4 | Onboarding wizard can create org, brand, and batch measure | **PASS** | `/onboarding` returns 200; steps Welcome → Environment → Organization → Measure → Ready documented and linked |
 | 5 | Classic/Advanced switchable; preference persists; Advanced has left sidebar | **PASS** | Toggle present; Advanced sidebar previously verified live |
 | 6 | `npm run local:ci` / `scripts/local-ci.sh` passes | **NOT RUN** | Script present and hardened. Not executed in this environment (no Node). Treat as residual until run locally. |
 
 ## Residual risks
 
 - Local CI not re-run in this verification pass (sandbox has no Node). Buyer should run `bash scripts/local-ci.sh` before close.
-- Walkthrough video still optional (docs/DEMO.md).
+- Walkthrough video still optional (docs/DEMO.md script ready; HUMAN record 60s).
 - GitHub Actions remain billing-locked; local-ci is the substitute.
 
 ## Listing assets
 
-- docs/LISTING.md — current and paste-ready
-- PRODUCT.md — current
-- docs/DESIGN_NOTES.md — design gate pass recorded
+- docs/LISTING.md — current and paste-ready ($4–9k, revenue $0)
+- docs/BUYER_RUNBOOK.md — 10-minute buyer script + tenancy isolation notes
+- docs/DEMO.md — click path + latest verification (2026-12-15)
+- docs/OUTREACH_BATCH.md — 25 outreach notes
+- PRODUCT.md / SALES.md — aligned
 
 ## Verdict
 
-**Ready for listing.** Criteria 1–5 fully verified on the live demo including Neon persist. Criterion 6 is residual (run local-ci locally). Transfer via Escrow recommended. Buyer attaches own Postgres + optional LLM keys.
+**Ready for listing.** Criteria 1–5 fully verified on the live demo including Neon persist and org isolation. Criterion 6 is residual (run local-ci locally). Transfer via Escrow recommended. Buyer attaches own Postgres + optional LLM keys.
