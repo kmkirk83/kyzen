@@ -104,10 +104,11 @@ Stills produced in agent artifacts this run. Automated captioned MP4 remains blo
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-15 06:15 UTC / executor)
+## Latest verification (2026-12-16 06:15 UTC / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797315311`, brandName Kyzen Executor Verify 2026-12-15) returned new run id `cmxob4pyw0001kr07l57581i1`; subsequent GET with same `x-organization-id` returned aggregate count **1**, persisted: true, providers: ["mock"], first run brand matching. Default GET for org_acme_demo continues to return 75+ runs, persisted: true.
-- Dashboard Evidence panel loads client-side and displays runs with mock provider labeling. Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready). `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797401597`, brandName Kyzen Executor Verify 2026-12-15) returned 201 and new run ids; subsequent GET with same `x-organization-id` returned aggregate count **2**, persisted: true, providers: ["mock"], runs matching brand. Default GET for org_acme_demo returns 79 runs, persisted: true.
+- Batch measure endpoint verified: POST `/api/visibility/measure/batch` created 2 runs for a new org.
+- Dashboard Evidence panel loads client-side from GET /api/visibility/measure (placeholder "No measurements yet" in static HTML before JS; live data for org_acme_demo present). Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready). `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
 - Mock provider is labeled in readiness endpoint ("measurements will use the deterministic mock provider") and API responses.
 - Readiness: database + authentication configured; AI providers not set (mock fallback intentional and documented).
 - Production Vercel deployment READY (health/readiness 200). PWA assets present (manifest.webmanifest, sw.js, icons).
@@ -117,4 +118,4 @@ Record at 1080p; link the video URL in README when uploaded.
 
 ## Seeded live demo note
 
-Public demo org `org_acme_demo` has 75+ persisted evaluation runs. Dashboard Evidence shows them without authentication. Sample/Seeded modes remain independent of the live Evidence panel.
+Public demo org `org_acme_demo` has 79+ persisted evaluation runs. Dashboard Evidence shows them without authentication. Sample/Seeded modes remain independent of the live Evidence panel.
