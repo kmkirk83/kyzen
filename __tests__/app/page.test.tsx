@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import Home from "./@/app/page".replace("./@/app/page", "@/app/page");
+import Home from "@/app/page";
 
 describe("Home", () => {
   it("renders kyzen commercialization messaging", () => {
@@ -14,7 +14,6 @@ describe("Home", () => {
 
     expect(screen.getByText(/kyzen measures brand presence/i)).toBeInTheDocument();
     expect(screen.getByText(/What you can do today/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /View live Evidence/i })).
-      .toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View live Evidence/i })).toBeInTheDocument();
   });
 });

@@ -827,3 +827,65 @@ a:hover { text-decoration: underline; }
 .evidenceFoot a {
   font-weight: 500;
 }
+
+
+/* Keep off-canvas navigation and contextual help from widening mobile pages. */
+@media (max-width: 600px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .pillarCard .infoPanel,
+  .surfaceCard .infoPanel,
+  .metricList .infoPanel {
+    left: auto;
+    right: 0;
+    width: min(260px, calc(100vw - 2rem));
+  }
+}
+
+
+@media (max-width: 600px) {
+  .dashRoot .infoPanel {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    top: auto;
+    bottom: 1rem;
+    width: auto;
+    max-width: calc(100vw - 2rem);
+    transform: translateY(4px);
+  }
+
+  .dashRoot .infoWrap.open .infoPanel,
+  .dashRoot .infoWrap:hover .infoPanel,
+  .dashRoot .infoWrap:focus-within .infoPanel {
+    transform: translateY(0);
+  }
+}
+
+
+.intelligenceList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.65rem 0 0;
+  padding-left: 1rem;
+}
+.intelligenceList li {
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.intelligenceList strong {
+  display: block;
+  color: var(--foreground);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.intelligenceList span {
+  display: block;
+  margin-top: 0.12rem;
+  font-variant-numeric: tabular-nums;
+}

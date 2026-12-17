@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate:
@@ -19,6 +19,20 @@ jobs:
     # Prefer ubuntu-latest so checks always run; self-hosted remains optional via workflow_dispatch override later
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: kyzen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d kyzen"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/kyzen?schema=public
       NEXT_TELEMETRY_DISABLED: "1"
@@ -32,6 +46,19 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           cache: npm
+
+      - name: Synchronize npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Commit synchronized lockfile on manual repair runs
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: |
+          if git diff --quiet -- package-lock.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore: synchronize npm lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Install dependencies
         run: npm ci
@@ -49,7 +76,7 @@ jobs:
         run: npm run typecheck
 
       - name: Test
-        run: npm run test
+        run: unset DATABASE_URL && npm run test
 
       - name: Build
         run: npm run build

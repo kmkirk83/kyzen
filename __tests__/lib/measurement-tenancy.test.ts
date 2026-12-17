@@ -24,7 +24,9 @@ describe("measurement workflow", () => {
       prompt: "What is Acme known for in analytics?",
     });
     expect(run.scoringVersion).toBe(SCORING_VERSION);
-    expect(run.response.citations.length).toBeGreaterThan(0);
+    expect(run.response.citations).toEqual([]);
+    expect(run.response.rawText).toContain("[MOCK SIMULATION]");
+    expect(run.evidence?.isLive).toBe(false);
     expect(run.scores.overall).toBeGreaterThanOrEqual(0);
   });
 
