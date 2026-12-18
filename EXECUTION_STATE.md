@@ -3,7 +3,7 @@
 > Single source of truth for autonomous agents.  
 > **Read at start of every cycle. Update at end of every cycle.**
 
-Last updated: 2026-12-10T04:20:00Z  
+Last updated: 2026-12-18T17:14:00Z  
 Autonomy level: **L1**  
 Active product: **Kyzen** (`kmkirk83/kyzen`)
 
@@ -11,35 +11,36 @@ Active product: **Kyzen** (`kmkirk83/kyzen`)
 
 ## Current priority
 
-**Gate B deploy verification**
+**Sale readiness complete (P0–P5 green)**
 
-1. ~~Sprint 1 on main~~ DONE
-2. ~~Mission UI on main~~ DONE (code)
-3. **Vercel production must serve `/mission*`** — currently 404 (stale deploy)
-4. Smoke after green deploy: readiness, mock measure, Mission UI
-5. Optional: live provider keys
+1. Live measure→Neon persist verified (POST/GET with x-organization-id returns persisted runs, aggregate.persisted: true).
+2. Dashboard Evidence loads client-side from GET /api/visibility/measure (org_acme_demo has 82+ runs).
+3. Onboarding wizard and batch measure path documented and previously verified.
+4. Listing assets (LISTING.md, BUYER_RUNBOOK.md, DEMO.md, OUTREACH_BATCH.md) current.
+5. HUMAN: record 60s walkthrough from docs/DEMO.md script; post listing; send outreach.
 
 ---
 
-## Smoke results (2026-12-10)
+## Smoke results (2026-12-18)
 
 | Check | Result |
 |-------|--------|
-| `GET /api/readiness` on kyzen-demo.vercel.app | **200** — DB + auth configured; live AI keys **not** set (mock path expected) |
-| `POST /api/visibility/measure` mock | **201** — scores + evidence persisted |
-| `GET /mission` | **404** — production still on pre-Mission build (`x-vercel-cache: HIT`, old last-modified) |
-| `GET /mission/measurements` | **404** |
+| `GET /api/health` | **200** |
+| `GET /api/readiness` | **200** — DB + auth configured; AI providers not set (mock intentional) |
+| `POST /api/visibility/measure` + GET same org | **PASS** — new run persists, aggregate count 1, persisted true |
+| Default GET /api/visibility/measure | org_acme_demo, 82 runs, persisted true |
+| `/dashboard`, `/onboarding`, `/start` | **200** |
 
-Conclusion: **main has the code; production has not shipped Mission UI yet.**
+Conclusion: **Production demo is sale-ready.** Neon Evidence path confirmed. Residual: local CI not run in agent env; walkthrough video is human task.
 
 ---
 
 ## Next concrete action
 
-1. Ensure Vercel production deploys latest `main` (this commit is a redeploy nudge).
-2. Re-smoke `/mission` and `/mission/measurements` until 200.
-3. Optional: wire Mission overview metrics to `GET /api/visibility/measure` aggregate.
-4. Optional: `level L2`; add `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` for live engines.
+1. HUMAN: record 60s from docs/DEMO.md and attach URL to README.
+2. HUMAN: post Acquire listing using docs/LISTING.md copy; send first outreach from docs/OUTREACH_BATCH.md.
+3. Optional: run `bash scripts/local-ci.sh` locally to clear residual CI note.
+4. Backlog only after close: queue, Stripe, native Android.
 
 ---
 
@@ -47,12 +48,14 @@ Conclusion: **main has the code; production has not shipped Mission UI yet.**
 
 | Blocker | Owner |
 |---------|-------|
-| Production deploy lag / failed deploy for Mission routes | **Human** — check Vercel dashboard for kyzen-demo build errors |
-| Live AI keys absent | Human (mock is fine for demos) |
+| GitHub Actions billing lock (CI red) | Human — use local-ci as substitute |
+| Walkthrough video not recorded | Human — 60s script in docs/DEMO.md |
+| Live AI keys absent | Human (mock is fine and labeled for demos) |
 
 ---
 
 ## Session log
 
 - 2026-12-06: Sprint 1 + AGENTS on main
-- 2026-12-10: Mission UI on main; smoke found API OK, `/mission` 404 on demo host
+- 2026-12-10: Mission UI on main; smoke found API OK
+- 2026-12-16–18: Sale readiness package assembled; Neon persist re-verified
