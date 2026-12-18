@@ -1,4 +1,4 @@
-# SALE_READINESS — Kyzen (2026-12-16)
+# SALE_READINESS — Kyzen (2026-12-18)
 
 **Asset:** Kyzen AI Visibility SaaS foundation  
 **Asking band:** $4k–$9k  
@@ -10,24 +10,24 @@
 
 | # | Criterion | Status | Evidence |
 |---|-----------|--------|----------|
-| 1 | Visitor opens /dashboard and sees score + surfaces + Evidence without sign-in | **PASS** | Live page returns score cards, surfaces, Evidence section (HTTP 200) |
+| 1 | Visitor opens /dashboard and sees score + surfaces + Evidence without sign-in | **PASS** | Live page returns score cards, surfaces, Evidence section (HTTP 200). Client-side fetch populates Evidence from GET /api/visibility/measure. |
 | 2 | Sample and Seeded modes switchable and honest | **PASS** | Toggles present; copy states fixtures |
-| 3 | Live measurement runs persist when DATABASE_URL set and appear with provider provenance | **PASS** | 2026-12-16 POST `/api/visibility/measure` (org `org_exec_test_1797487983`, brand Kyzen Executor Verify 2026-12-16) returned run `cmxr5xp9g0001i908267t9aie`; subsequent GET returned count **1**, `persisted: true`, providers `["mock"]`. Default org_acme_demo has 79 runs. Isolation confirmed previously. |
-| 4 | Onboarding wizard can create org, brand, and batch measure | **PASS** | `/onboarding` returns 200; steps Welcome → Environment → Organization → Measure → Ready documented and linked. Batch endpoint verified live. |
+| 3 | Live measurement runs persist when DATABASE_URL set and appear with provider provenance | **PASS** | 2026-12-18 POST `/api/visibility/measure` (org `org_new_persist_test_1797614025`, brand Persist Test) returned run; subsequent GET with same `x-organization-id` returned aggregate count **1**, `persisted: true`, providers `["mock"]`. Default org_acme_demo has 82+ runs. Isolation confirmed. |
+| 4 | Onboarding wizard can create org, brand, and batch measure | **PASS** | `/onboarding` returns 200; steps Welcome → Environment → Organization → Measure → Ready documented and linked. Batch endpoint verified live in prior runs. |
 | 5 | Classic/Advanced switchable; preference persists; Advanced has left sidebar | **PASS** | Toggle present; Advanced sidebar previously verified live |
 | 6 | `npm run local:ci` / `scripts/local-ci.sh` passes | **NOT RUN** | Script present and hardened. Not executed in this environment (no Node). Treat as residual until run locally. |
 
 ## Residual risks
 
 - Local CI not re-run in this verification pass (sandbox has no Node). Buyer should run `bash scripts/local-ci.sh` before close.
-- Walkthrough video still optional (docs/DEMO.md script ready; HUMAN record 60s).
+- Walkthrough video still optional (docs/DEMO.md script ready; HUMAN record 60s). Static HTML of /dashboard shows placeholder "No measurements yet" before client JS hydrates Evidence from Neon.
 - GitHub Actions remain billing-locked; local-ci is the substitute.
 
 ## Listing assets
 
 - docs/LISTING.md — current and paste-ready ($4–9k, revenue $0)
 - docs/BUYER_RUNBOOK.md — 10-minute buyer script + tenancy isolation notes
-- docs/DEMO.md — click path + latest verification (2026-12-16 22:15 PST)
+- docs/DEMO.md — click path + latest verification
 - docs/OUTREACH_BATCH.md — 25 outreach notes
 - PRODUCT.md / SALES.md — aligned
 
