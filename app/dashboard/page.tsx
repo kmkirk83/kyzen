@@ -137,6 +137,7 @@ export default function DashboardPage() {
   useEffect(() => {
     try {
       const ui = localStorage.getItem(UI_MODE_KEY) as UiMode | null;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore persisted interface preference after hydration.
       if (ui === "classic" || ui === "advanced") setUiMode(ui);
     } catch {
       /* ignore */
@@ -392,7 +393,7 @@ export default function DashboardPage() {
 
             <section id="adv-measurements" className="surfaceSection">
               <h2>Performance by surface</h2>
-              <p className="improveLede">Averages calculated from this workspace's recorded measurements.</p>
+              <p className="improveLede">Averages calculated from this workspace&apos;s recorded measurements.</p>
               {surfaceSummaries.length ? (
                 <div className="surfaceGrid">
                   {surfaceSummaries.map((surface) => (
