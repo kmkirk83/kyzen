@@ -125,6 +125,7 @@ export default function DashboardPage() {
   >("overview");
 
   const [evidence, setEvidence] = useState<EvidenceRun[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [sessionUser, setSessionUser] = useState<{ name?: string; email: string; role: string } | null>(null);
   const [liveAgg, setLiveAgg] = useState<{
     overall: number;
@@ -182,6 +183,22 @@ export default function DashboardPage() {
       .catch(() => {});
   }, []);
 
+  const visibleEvidence = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return evidence;
+    return evidence.filter((run) => {
+      const searchable = [
+        run.brandName,
+        run.prompt,
+        run.response.provider,
+        run.response.model,
+        run.response.rawText,
+        ...(run.response.citations ?? []).flatMap((citation) => [citation.title, citation.url]),
+      ].filter(Boolean).join(" ").toLowerCase();
+      return searchable.includes(query);
+    });
+  }, [evidence, searchQuery]);
+
   const surfaceSummaries = useMemo(() => {
     const definitions = [
       ["answer_engines", "Answer engines"],
@@ -189,7 +206,7 @@ export default function DashboardPage() {
       ["search_overviews", "Search overviews"],
     ] as const;
     return definitions.flatMap(([key, label]) => {
-      const runs = evidence.filter((run) => run.surface === key);
+      const runs = visibleEvidence.filter((run) => run.surface === key);
       if (!runs.length) return [];
       const average = (field: "coverage" | "trust" | "sentiment") =>
         Math.round(runs.reduce((total, run) => total + run.scores[field], 0) / runs.length);
@@ -198,7 +215,7 @@ export default function DashboardPage() {
       const sentiment = average("sentiment");
       return [{ key, label, coverage, trust, sentiment, score: compositeScore(coverage, trust, sentiment), count: runs.length }];
     });
-  }, [evidence]);
+  }, [visibleEvidence]);
 
   const providers = liveAgg?.providers ?? [];
   const providerLabel = hasLive
@@ -207,7 +224,7 @@ export default function DashboardPage() {
       ? " (mock provider)"
       : "";
 
-  const engineRanks = evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ?? [];
+  const engineRanks = visibleEvidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ?? [];
 
   return (
     <div className="dashRoot" data-ui={uiMode}>
@@ -215,9 +232,20 @@ export default function DashboardPage() {
         <div className="dashBrand">
           <span className="dashLogo">kyzen</span>
           <span className="dashMeta">
-            {evidence[0]?.brandName ?? "Workspace"}
+            {visibleEvidence[0]?.brandName ?? "Workspace"}
           </span>
         </div>
+        <label className="dashSearch">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            aria-label="Search prompts, topics, or competitors"
+            placeholder="Search prompts, topics, or competitors..."
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+          {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search">×</button>}
+        </label>
         <div className="dashTopActions">
           <div className="modeToggle" role="group" aria-label="Interface density">
             <button
@@ -386,11 +414,11 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <ReferenceOverview runs={evidence} />
+            <ReferenceOverview runs={visibleEvidence} />
 
 
 
-            <AnalyticsChart runs={evidence} />
+            <AnalyticsChart runs={visibleEvidence} />
 
             <section id="adv-measurements" className="surfaceSection">
               <h2>Performance by surface</h2>
@@ -436,9 +464,9 @@ export default function DashboardPage() {
                   <div className="skeletonCard" />
                   <div className="skeletonCard" />
                 </div>
-              ) : evidence.length > 0 ? (
+              ) : visibleEvidence.length > 0 ? (
                 <ul className="evidenceList">
-                  {evidence.slice(0, 12).map((run) => {
+                  {visibleEvidence.slice(0, 12).map((run) => {
                     const isLive = run.evidence?.isLive ?? run.response.provider !== "mock";
                     const mentioned = run.evidence?.mentioned;
                     const mentionCount = run.evidence?.mentionCount;
