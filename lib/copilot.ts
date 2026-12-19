@@ -68,21 +68,27 @@ async function createOpenAiReply({
 }): Promise<CopilotReply> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
-    signal: controller.signal,
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: prompt },
-        { role: "user", content: message },
-      ],
-    }),
-  });
+  let response: Response;
+
+  try {
+    response = await fetch("https://api.openai.com/v1/chat/completions", {
+      signal: controller.signal,
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: prompt },
+          { role: "user", content: message },
+        ],
+      }),
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 
   const payload = (await response.json().catch(() => null)) as OpenAiChatCompletionResponse | null;
 
