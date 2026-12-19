@@ -856,7 +856,7 @@ a:hover { text-decoration: underline; }
 .analyticsGridLine { stroke:rgba(132,157,188,.15); stroke-width:1; }
 .analyticsAxisText { fill:#7f94ad; font-size:11px; }
 .analyticsLine { fill:none; stroke:#18d5b4; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px rgba(24,213,180,.22)); }
-.analyticsArea { fill:url(#analyticsGradient); opacity:.2; }
+.analyticsArea { fill:#18d5b4; opacity:.16; }
 .analyticsPoint { fill:#20dfba; stroke:#082238; stroke-width:2; }
 .analyticsBar { fill:#18c9b2; opacity:.82; }
 .analyticsEmpty { min-height:205px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.5rem; text-align:center; padding:1.5rem; }
