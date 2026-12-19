@@ -1,4 +1,4 @@
-import { generateApiKey, hashApiKey, hasScope, issueApiKey, verifyApiKey } from "@/lib/api-keys";
+import { hashApiKey, hasScope, issueApiKey, verifyApiKey } from "@/lib/api-keys";
 import { buildTrend } from "@/lib/trends";
 import type { MeasurementRun } from "@/lib/measurement";
 
