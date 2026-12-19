@@ -26,7 +26,7 @@ export function AnalyticsChart({ runs }: { runs: Run[] }) {
 
   const points = useMemo(() => {
     const valid = runs
-      .filter((run) => Number.isFinite(run.scores[metric]) && Number.isFinite(Date.parse(run.response.measuredAt)))
+      .filter((run) => typeof run.scores[metric] === "number" && Number.isFinite(Date.parse(run.response.measuredAt)))
       .map((run) => ({ id: run.id, date: new Date(run.response.measuredAt), value: run.scores[metric] as number }))
       .sort((a, b) => a.date.getTime() - b.date.getTime());
     if (range === "all" || valid.length === 0) return valid;
