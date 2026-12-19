@@ -1,0 +1,124 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+type Run = {
+  id: string;
+  scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
+  response: { measuredAt: string };
+};
+
+type Metric = "overall" | "coverage" | "trust" | "sentiment";
+type View = "line" | "area" | "bar";
+type Range = "7d" | "30d" | "90d" | "all";
+
+const metrics: { key: Metric; label: string }[] = [
+  { key: "overall", label: "Visibility" },
+  { key: "coverage", label: "Coverage" },
+  { key: "trust", label: "Trust" },
+  { key: "sentiment", label: "Sentiment" },
+];
+
+export function AnalyticsChart({ runs }: { runs: Run[] }) {
+  const [metric, setMetric] = useState<Metric>("overall");
+  const [view, setView] = useState<View>("line");
+  const [range, setRange] = useState<Range>("30d");
+
+  const points = useMemo(() => {
+    const valid = runs
+      .filter((run) => Number.isFinite(run.scores[metric]) && Number.isFinite(Date.parse(run.response.measuredAt)))
+      .map((run) => ({ id: run.id, date: new Date(run.response.measuredAt), value: run.scores[metric] as number }))
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+    if (range === "all" || valid.length === 0) return valid;
+    const days = Number.parseInt(range, 10);
+    const latest = valid[valid.length - 1].date.getTime();
+    const cutoff = latest - days * 24 * 60 * 60 * 1000;
+    return valid.filter((point) => point.date.getTime() >= cutoff);
+  }, [runs, metric, range]);
+
+  const width = 760;
+  const height = 250;
+  const left = 42;
+  const right = 14;
+  const top = 14;
+  const bottom = 34;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const x = (index: number) => left + (points.length < 2 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
+  const y = (value: number) => top + (100 - Math.max(0, Math.min(100, value))) / 100 * plotHeight;
+  const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${x(index)} ${y(point.value)}`).join(" ");
+  const areaPath = points.length ? `${linePath} L ${x(points.length - 1)} ${top + plotHeight} L ${x(0)} ${top + plotHeight} Z` : "";
+  const latest = points[points.length - 1];
+  const first = points[0];
+  const delta = latest && first && points.length > 1 ? latest.value - first.value : null;
+
+  return (
+    <section className="analyticsPanel" aria-labelledby="analytics-heading">
+      <div className="analyticsHead">
+        <div>
+          <p className="analyticsEyebrow">Performance intelligence</p>
+          <h2 id="analytics-heading">Visibility trend</h2>
+          <p className="analyticsSub">Explore measured performance by metric, time window, and chart style.</p>
+        </div>
+        <div className="analyticsLatest">
+          <strong>{latest ? `${latest.value.toFixed(1)}%` : "—"}</strong>
+          <span>{delta === null ? "Change unavailable" : `${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pts in range`}</span>
+        </div>
+      </div>
+
+      <div className="analyticsToolbar">
+        <div className="analyticsTabs" role="group" aria-label="Chart metric">
+          {metrics.map((item) => (
+            <button key={item.key} type="button" className={metric === item.key ? "active" : ""} aria-pressed={metric === item.key} onClick={() => setMetric(item.key)}>{item.label}</button>
+          ))}
+        </div>
+        <div className="analyticsTabs analyticsRange" role="group" aria-label="Date range">
+          {(["7d", "30d", "90d", "all"] as Range[]).map((item) => (
+            <button key={item} type="button" className={range === item ? "active" : ""} aria-pressed={range === item} onClick={() => setRange(item)}>{item === "all" ? "All" : item.toUpperCase()}</button>
+          ))}
+        </div>
+      </div>
+
+      <div className="analyticsChartWrap">
+        <div className="analyticsViewSwitch" role="group" aria-label="Chart type">
+          <button type="button" className={view === "line" ? "active" : ""} aria-label="Line chart" aria-pressed={view === "line"} onClick={() => setView("line")}>↗ Line</button>
+          <button type="button" className={view === "area" ? "active" : ""} aria-label="Area chart" aria-pressed={view === "area"} onClick={() => setView("area")}>▰ Area</button>
+          <button type="button" className={view === "bar" ? "active" : ""} aria-label="Bar chart" aria-pressed={view === "bar"} onClick={() => setView("bar")}>▥ Bars</button>
+        </div>
+        {points.length === 0 ? (
+          <div className="analyticsEmpty">
+            <strong>No historical measurements in this range</strong>
+            <span>Run additional live measurements to populate this chart. Kyzen will not invent trend data.</span>
+          </div>
+        ) : (
+          <svg className="analyticsSvg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${metric} score history, ${points.length} measurements, ${view} chart`}>
+            {[0, 25, 50, 75, 100].map((tick) => (
+              <g key={tick}>
+                <line x1={left} x2={width - right} y1={y(tick)} y2={y(tick)} className="analyticsGridLine" />
+                <text x={left - 10} y={y(tick) + 4} textAnchor="end" className="analyticsAxisText">{tick}</text>
+              </g>
+            ))}
+            {view === "bar" ? points.map((point, index) => {
+              const slot = plotWidth / points.length;
+              const barWidth = Math.max(3, Math.min(24, slot * 0.62));
+              return <rect key={point.id} x={left + index * slot + (slot - barWidth) / 2} y={y(point.value)} width={barWidth} height={top + plotHeight - y(point.value)} rx="3" className="analyticsBar"><title>{point.date.toLocaleString()}: {point.value}%</title></rect>;
+            }) : (
+              <>
+                {view === "area" && <path d={areaPath} className="analyticsArea" />}
+                <path d={linePath} className="analyticsLine" />
+                {points.map((point, index) => <circle key={point.id} cx={x(index)} cy={y(point.value)} r={points.length > 36 ? 2.5 : 4} className="analyticsPoint"><title>{point.date.toLocaleString()}: {point.value}%</title></circle>)}
+              </>
+            )}
+            <text x={left} y={height - 8} className="analyticsAxisText">{first?.date.toLocaleDateString()}</text>
+            <text x={width - right} y={height - 8} textAnchor="end" className="analyticsAxisText">{latest?.date.toLocaleDateString()}</text>
+          </svg>
+        )}
+      </div>
+      <div className="analyticsFoot">
+        <span>{points.length} recorded measurement{points.length === 1 ? "" : "s"}</span>
+        <span>Scale: 0–100</span>
+        <span>Source: workspace evidence</span>
+      </div>
+    </section>
+  );
+}
