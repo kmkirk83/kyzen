@@ -80,6 +80,7 @@ export default function OnboardingPage() {
         brandName?: string;
         prompts?: string;
       };
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore the saved onboarding draft after client hydration.
       if (parsed.org) setOrg(parsed.org);
       if (typeof parsed.step === "number") setStep(Math.min(parsed.step, STEPS.length - 1));
       if (parsed.orgPersisted) setOrgPersisted(true);
@@ -117,6 +118,7 @@ export default function OnboardingPage() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Entering the readiness step initiates its required data fetch.
     if (step === 1) void loadReadiness();
   }, [step, loadReadiness]);
 
