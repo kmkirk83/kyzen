@@ -10,6 +10,7 @@ import {
 } from "@/lib/visibility-summary";
 import { SAMPLE_ENGINE_RANKS } from "@/lib/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
+import { AnalyticsChart } from "@/components/dashboard/AnalyticsChart";
 
 const CATEGORY_INFO = {
   visibility: {
@@ -455,6 +456,8 @@ export default function DashboardPage() {
                 ))}
               </div>
             </section>
+
+            <AnalyticsChart runs={evidence} />
 
             <section id="adv-measurements" className="surfaceSection">
               <h2>By surface</h2>
