@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 
 import { compositeScore } from "@/lib/visibility-summary";
+import type { EngineRank } from "@/lib/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
 import { AnalyticsChart } from "@/components/dashboard/AnalyticsChart";
 import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
@@ -99,7 +100,7 @@ type EvidenceRun = {
   prompt: string;
   brandName: string;
   surface: "answer_engines" | "assistants" | "search_overviews";
-  scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
+  scores: { overall: number; coverage: number; trust: number; sentiment: number };
   response: {
     measuredAt: string;
     citations: Array<{ title: string; url?: string }>;
@@ -113,7 +114,7 @@ type EvidenceRun = {
     firstMentionOffset: number | null;
     isLive: boolean;
   };
-  engineRanks?: typeof SAMPLE_ENGINE_RANKS;
+  engineRanks?: EngineRank[];
 };
 
 export default function DashboardPage() {
@@ -277,7 +278,7 @@ export default function DashboardPage() {
           </Link>
         </nav>
         <p className="sideNote">
-          Interface: <strong>{uiMode}</strong> · Data: {mode}
+          Interface: <strong>{uiMode}</strong>
         </p>
       </aside>
 
