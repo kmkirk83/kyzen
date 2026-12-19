@@ -873,3 +873,65 @@ a:hover { text-decoration: underline; }
   .analyticsSvg { min-height:145px; }
   .analyticsFoot { font-size:.66rem; }
 }
+
+
+/* Evidence-driven Kyzen command center */
+.referenceOverview { display:grid; gap:1rem; min-width:0; }
+.referenceOverviewHead { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; padding:.25rem 0 .35rem; }
+.referenceEyebrow { margin:0 0 .35rem; color:#21d5b2; font-size:.68rem; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.referenceOverviewHead h1 { margin:0; color:#f1f6ff; font-size:clamp(1.5rem,2.6vw,2.15rem); line-height:1.12; letter-spacing:-.035em; }
+.referenceOverviewHead p:not(.referenceEyebrow) { margin:.45rem 0 0; color:#93a7bf; font-size:.9rem; }
+.referenceLive { display:flex; align-items:center; gap:.45rem; color:#b6c4d5; font-size:.78rem; white-space:nowrap; padding:.5rem .75rem; border:1px solid rgba(122,146,176,.22); border-radius:999px; background:rgba(10,23,39,.7); }
+.referenceLive > span { width:8px; height:8px; border-radius:50%; background:#8294a8; }
+.referenceLive.isLive > span { background:#20d9a8; box-shadow:0 0 12px rgba(32,217,168,.7); }
+.referenceLive small { color:#8499b2; font-size:.68rem; }
+.referenceMetricGrid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.85rem; }
+.referenceMetricCard { position:relative; display:flex; flex-direction:column; gap:.35rem; min-width:0; min-height:142px; padding:1rem 1.05rem; overflow:hidden; border:1px solid rgba(87,112,143,.32); border-radius:15px; background:linear-gradient(145deg,rgba(17,35,57,.97),rgba(9,20,36,.98)); box-shadow:0 12px 28px rgba(0,0,0,.13); }
+.referenceMetricCard::after { content:""; position:absolute; width:110px; height:110px; right:-38px; bottom:-62px; border-radius:50%; background:radial-gradient(circle,rgba(25,211,183,.13),transparent 68%); pointer-events:none; }
+.referenceMetricPrimary { border-color:rgba(31,211,180,.42); }
+.referenceMetricIcon { color:#22d5b5; font-size:1.1rem; line-height:1; }
+.referenceMetricLabel { color:#a5b6ca; font-size:.77rem; font-weight:650; }
+.referenceMetricCard strong { color:#f3f7ff; font-size:clamp(1.55rem,2.5vw,2rem); line-height:1.1; font-variant-numeric:tabular-nums; letter-spacing:-.04em; }
+.referenceMetricPrimary strong { color:#27dfb9; }
+.referenceMetricCard small { color:#8095af; font-size:.68rem; line-height:1.35; }
+.referenceInsightGrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.85rem; }
+.referenceInsightCard { min-width:0; padding:1.05rem; border:1px solid rgba(87,112,143,.32); border-radius:15px; background:linear-gradient(145deg,rgba(15,30,49,.97),rgba(8,18,32,.98)); }
+.referenceCardHead { display:flex; align-items:flex-start; justify-content:space-between; gap:.75rem; margin-bottom:.85rem; }
+.referenceCardHead h2 { margin:0; color:#edf4ff; font-size:1rem; letter-spacing:-.015em; }
+.referenceCardHead p { margin:.28rem 0 0; color:#8398b1; font-size:.72rem; }
+.referenceCardHead a,.referenceRecommendation a { color:#36c9ef; font-size:.73rem; font-weight:650; text-decoration:none; white-space:nowrap; }
+.referenceCardHead a:hover,.referenceRecommendation a:hover { color:#72e6ff; text-decoration:underline; }
+.referenceDomainList { display:grid; gap:.78rem; }
+.referenceDomainRow { display:grid; grid-template-columns:27px minmax(0,1fr) minmax(60px,.8fr) 48px; align-items:center; gap:.6rem; }
+.referenceDomainGlyph { display:grid; place-items:center; width:25px; height:25px; border-radius:8px; background:rgba(44,119,173,.2); color:#70c9ef; font-size:.72rem; font-weight:800; }
+.referenceDomainName { overflow:hidden; color:#d8e4f2; font-size:.76rem; text-overflow:ellipsis; white-space:nowrap; }
+.referenceDomainBar { height:6px; overflow:hidden; border-radius:999px; background:rgba(123,148,178,.17); }
+.referenceDomainBar i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#16bfae,#36a6ee); }
+.referenceDomainRow strong { color:#dbe7f5; font-size:.73rem; text-align:right; font-variant-numeric:tabular-nums; }
+.referenceEmpty { display:flex; min-height:145px; flex-direction:column; justify-content:center; align-items:center; gap:.45rem; padding:1rem; text-align:center; }
+.referenceEmpty strong { color:#e2edf9; font-size:.85rem; }
+.referenceEmpty span { max-width:48ch; color:#8499b2; font-size:.74rem; line-height:1.5; }
+.referenceCompetitorEmpty { min-height:175px; }
+.referenceEmptyIcon { color:#2bcfb7 !important; font-size:1.5rem !important; }
+.referenceCompetitorEmpty a { margin-top:.25rem; color:#32c8ec; font-size:.75rem; font-weight:700; text-decoration:none; }
+.referenceRecommendations { padding-bottom:.65rem; }
+.referenceRecommendationList { display:grid; }
+.referenceRecommendation { display:grid; grid-template-columns:32px minmax(0,1fr) auto; align-items:center; gap:.7rem; padding:.72rem 0; border-top:1px solid rgba(112,137,167,.14); }
+.referenceRecommendation:first-child { border-top:0; }
+.referenceRecommendationMark { display:grid; place-items:center; width:29px; height:29px; border:1px solid rgba(30,208,180,.32); border-radius:10px; background:rgba(19,190,163,.1); color:#2bd8b9; }
+.referenceRecommendation > div { display:grid; gap:.2rem; min-width:0; }
+.referenceRecommendation strong { color:#e4eefb; font-size:.78rem; }
+.referenceRecommendation span { color:#8297b1; font-size:.7rem; line-height:1.4; }
+@media (max-width:980px) {
+  .referenceMetricGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:680px) {
+  .referenceOverviewHead { flex-direction:column; }
+  .referenceLive { flex-wrap:wrap; white-space:normal; }
+  .referenceInsightGrid { grid-template-columns:1fr; }
+  .referenceMetricCard { min-height:126px; padding:.85rem; }
+  .referenceDomainRow { grid-template-columns:25px minmax(0,1fr) 48px; }
+  .referenceDomainBar { display:none; }
+  .referenceRecommendation { grid-template-columns:30px minmax(0,1fr); }
+  .referenceRecommendation a { grid-column:2; }
+}
