@@ -105,6 +105,7 @@ type EvidenceRun = {
   id: string;
   prompt: string;
   brandName: string;
+  surface: "answer_engines" | "assistants" | "search_overviews";
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: {
     measuredAt: string;
