@@ -3,12 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 
-import {
-  buildVisibilitySummary,
-  type DataMode,
-  type Improvement,
-} from "@/lib/visibility-summary";
-import { SAMPLE_ENGINE_RANKS } from "@/lib/geo-rank";
+import { compositeScore } from "@/lib/visibility-summary";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
 import { AnalyticsChart } from "@/components/dashboard/AnalyticsChart";
 import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
@@ -47,8 +42,6 @@ const CATEGORY_INFO = {
 type InfoKey = keyof typeof CATEGORY_INFO;
 type UiMode = "classic" | "advanced";
 
-const CHECKLIST_KEY = "kyzen-improvement-checklist";
-const MODE_KEY = "kyzen-data-mode";
 const UI_MODE_KEY = "kyzen-ui-mode";
 
 function scoreTone(n: number) {
@@ -125,14 +118,13 @@ type EvidenceRun = {
 
 export default function DashboardPage() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [mode, setMode] = useState<DataMode>("sample");
-  const [uiMode, setUiMode] = useState<UiMode>("classic");
+  const [uiMode, setUiMode] = useState<UiMode>("advanced");
   const [activeSection, setActiveSection] = useState<
     "overview" | "measurements" | "evidence" | "settings"
   >("overview");
-  const [done, setDone] = useState<Record<string, boolean>>({});
 
   const [evidence, setEvidence] = useState<EvidenceRun[]>([]);
+  const [sessionUser, setSessionUser] = useState<{ name?: string; email: string; role: string } | null>(null);
   const [liveAgg, setLiveAgg] = useState<{
     overall: number;
     count: number;
@@ -144,13 +136,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     try {
-      const m = localStorage.getItem(MODE_KEY) as DataMode | null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore persisted client preferences after hydration.
-      if (m === "sample" || m === "seeded") setMode(m);
       const ui = localStorage.getItem(UI_MODE_KEY) as UiMode | null;
       if (ui === "classic" || ui === "advanced") setUiMode(ui);
-      const raw = localStorage.getItem(CHECKLIST_KEY);
-      if (raw) setDone(JSON.parse(raw) as Record<string, boolean>);
     } catch {
       /* ignore */
     }
@@ -167,20 +154,6 @@ export default function DashboardPage() {
       .finally(() => setEvidenceLoading(false));
   }, []);
 
-  const summary = useMemo(
-    () => buildVisibilitySummary("2026-10-22T00:00:00.000Z", mode),
-    [mode],
-  );
-
-  function setModePersist(next: DataMode) {
-    setMode(next);
-    try {
-      localStorage.setItem(MODE_KEY, next);
-    } catch {
-      /* ignore */
-    }
-  }
-
   function setUiModePersist(next: UiMode) {
     setUiMode(next);
     try {
@@ -190,21 +163,41 @@ export default function DashboardPage() {
     }
   }
 
-  function toggleDone(item: Improvement) {
-    setDone((prev) => {
-      const next = { ...prev, [item.id]: !prev[item.id] };
-      try {
-        localStorage.setItem(CHECKLIST_KEY, JSON.stringify(next));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }
-
-  const completedCount = summary.improvements.filter((i) => done[i.id]).length;
 
   const hasLive = Boolean(liveAgg?.liveCount && liveAgg.liveCount > 0);
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (data?.authenticated && data.session) {
+          setSessionUser({
+            name: data.session.name,
+            email: data.session.email,
+            role: data.session.role,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const surfaceSummaries = useMemo(() => {
+    const definitions = [
+      ["answer_engines", "Answer engines"],
+      ["assistants", "Assistants"],
+      ["search_overviews", "Search overviews"],
+    ] as const;
+    return definitions.flatMap(([key, label]) => {
+      const runs = evidence.filter((run) => run.surface === key);
+      if (!runs.length) return [];
+      const average = (field: "coverage" | "trust" | "sentiment") =>
+        Math.round(runs.reduce((total, run) => total + run.scores[field], 0) / runs.length);
+      const coverage = average("coverage");
+      const trust = average("trust");
+      const sentiment = average("sentiment");
+      return [{ key, label, coverage, trust, sentiment, score: compositeScore(coverage, trust, sentiment), count: runs.length }];
+    });
+  }, [evidence]);
+
   const providers = liveAgg?.providers ?? [];
   const providerLabel = hasLive
     ? ` (live: ${providers.filter((p) => p !== "mock").join(", ") || "provider"})`
@@ -212,9 +205,7 @@ export default function DashboardPage() {
       ? " (mock provider)"
       : "";
 
-  const engineRanks =
-    evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ??
-    SAMPLE_ENGINE_RANKS;
+  const engineRanks = evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ?? [];
 
   return (
     <div className="dashRoot" data-ui={uiMode}>
@@ -222,7 +213,7 @@ export default function DashboardPage() {
         <div className="dashBrand">
           <span className="dashLogo">kyzen</span>
           <span className="dashMeta">
-            {summary.organization} · {summary.brand}
+            {evidence[0]?.brandName ?? "Workspace"}
           </span>
         </div>
         <div className="dashTopActions">
@@ -242,22 +233,6 @@ export default function DashboardPage() {
               title="Dense power-user layout"
             >
               Advanced
-            </button>
-          </div>
-          <div className="modeToggle" role="group" aria-label="Data mode">
-            <button
-              type="button"
-              className={mode === "sample" ? "active" : ""}
-              onClick={() => setModePersist("sample")}
-            >
-              Sample
-            </button>
-            <button
-              type="button"
-              className={mode === "seeded" ? "active" : ""}
-              onClick={() => setModePersist("seeded")}
-            >
-              Seeded
             </button>
           </div>
           <button
@@ -377,13 +352,13 @@ export default function DashboardPage() {
             </nav>
             <div className="advDemoBadge">
               <span className="advDemoDot" />
-              DEMO MODE · Data resets daily
+              {liveAgg?.liveCount ? `LIVE EVIDENCE · ${liveAgg.liveCount} runs` : evidenceLoading ? "LOADING EVIDENCE" : "AWAITING MEASUREMENTS"}
             </div>
             <div className="advUser">
-              <div className="advAvatar">AD</div>
+              <div className="advAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0, 2).toUpperCase()}</div>
               <div className="advUserMeta">
-                <span className="advUserName">Alex Demo</span>
-                <span className="advUserRole">Admin</span>
+                <span className="advUserName">{sessionUser?.name ?? sessionUser?.email ?? "Workspace user"}</span>
+                <span className="advUserRole">{sessionUser?.role ?? "Not signed in"}</span>
               </div>
             </div>
           </aside>
@@ -429,102 +404,31 @@ export default function DashboardPage() {
             <AnalyticsChart runs={evidence} />
 
             <section id="adv-measurements" className="surfaceSection">
-              <h2>By surface</h2>
-              <div className="surfaceGrid">
-                {summary.surfaces.map((s) => {
-                  const weakest = Math.min(...summary.surfaces.map((x) => x.score));
-                  const strongest = Math.max(...summary.surfaces.map((x) => x.score));
-                  const priorityClass =
-                    s.score === weakest && weakest < strongest
-                      ? "priority-weak"
-                      : s.score === strongest
-                        ? "priority-strong"
-                        : "";
-                  return (
-                    <article
-                      key={s.key}
-                      id={`surface-${s.key}`}
-                      className={`surfaceCard ${priorityClass}`.trim()}
-                    >
+              <h2>Performance by surface</h2>
+              <p className="improveLede">Averages calculated from this workspace's recorded measurements.</p>
+              {surfaceSummaries.length ? (
+                <div className="surfaceGrid">
+                  {surfaceSummaries.map((surface) => (
+                    <article key={surface.key} id={`surface-${surface.key}`} className="surfaceCard">
                       <header>
-                        <h3>
-                          <LabelWithInfo infoKey={s.key}>{s.label}</LabelWithInfo>
-                        </h3>
-                        <span className={`surfaceScore tone-${scoreTone(s.score)}`}>{s.score}</span>
+                        <h3><LabelWithInfo infoKey={surface.key}>{surface.label}</LabelWithInfo></h3>
+                        <span className={`surfaceScore tone-${scoreTone(surface.score)}`}>{surface.score}</span>
                       </header>
                       <ul className="metricList">
-                        <li>
-                          <span>
-                            <LabelWithInfo infoKey="coverage">Coverage</LabelWithInfo>
-                          </span>
-                          <strong>{s.coverage}</strong>
-                        </li>
-                        <li>
-                          <span>
-                            <LabelWithInfo infoKey="trust">Trust</LabelWithInfo>
-                          </span>
-                          <strong>{s.trust}</strong>
-                        </li>
-                        <li>
-                          <span>
-                            <LabelWithInfo infoKey="sentiment">Sentiment</LabelWithInfo>
-                          </span>
-                          <strong>{s.sentiment}</strong>
-                        </li>
+                        <li><span><LabelWithInfo infoKey="coverage">Coverage</LabelWithInfo></span><strong>{surface.coverage}</strong></li>
+                        <li><span><LabelWithInfo infoKey="trust">Trust</LabelWithInfo></span><strong>{surface.trust}</strong></li>
+                        <li><span><LabelWithInfo infoKey="sentiment">Sentiment</LabelWithInfo></span><strong>{surface.sentiment}</strong></li>
                       </ul>
+                      <p className="improveWhy">{surface.count} measured run(s)</p>
                     </article>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="emptyEvidence"><p className="improveWhy">Surface metrics will appear after the first tenant measurement.</p></div>
+              )}
             </section>
 
-            <section className="improveSection plane" aria-labelledby="improve-heading">
-              <div className="improveHead">
-                <h2 id="improve-heading">Recommended improvements</h2>
-                <p className="improveLede">
-                  Ranked from the scores above. Mark items done to track progress ({completedCount} /{" "}
-                  {summary.improvements.length} complete).
-                </p>
-              </div>
-              <ul className="improveList">
-                {summary.improvements.map((item) => {
-                  const isDone = Boolean(done[item.id]);
-                  return (
-                    <li
-                      key={item.id}
-                      className={`improveCard priority-${item.priority} ${isDone ? "isDone" : ""}`}
-                    >
-                      <div className="improveTop">
-                        <span className={`priorityPill priority-${item.priority}`}>{item.priority}</span>
-                        <span className="impactTag">{item.impact}</span>
-                      </div>
-                      <h3>{item.title}</h3>
-                      <p className="improveWhy">{item.why}</p>
-                      <div className="improveActions">
-                        <button
-                          type="button"
-                          className={`checkBtn ${isDone ? "checked" : ""}`}
-                          aria-pressed={isDone}
-                          onClick={() => toggleDone(item)}
-                        >
-                          {isDone ? "Done" : "Mark done"}
-                        </button>
-                        <a
-                          className="improveCta"
-                          href={item.href}
-                          {...(item.href.startsWith("http")
-                            ? { target: "_blank", rel: "noopener noreferrer" }
-                            : {})}
-                        >
-                          {item.cta}
-                          <span aria-hidden="true">→</span>
-                        </a>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+
 
             <section className="improveSection plane" aria-labelledby="evidence-heading">
               <div className="improveHead">
@@ -628,17 +532,9 @@ export default function DashboardPage() {
             <section className="howSection">
               <h2>How scoring works</h2>
               <p>
-                Each surface scores <code>coverage × 40% + trust × 40% + sentiment × 20%</code>. Sample
-                and Seeded modes provide comparable catalogs; live Evidence comes from the measure API.
-                Engine Rankings show mention and citation position across major AI models when GEO
-                tracking is enabled. Structured evidence (mentioned, mentionCount, isLive) is attached
-                to every measurement run.
+                Each surface score is <code>coverage × 40% + trust × 40% + sentiment × 20%</code>. All dashboard metrics are derived from this tenant’s recorded measurements and citations. Engine rankings appear only when a run records GEO rank data.
               </p>
-              <ul>
-                {summary.notes.map((n) => (
-                  <li key={n}>{n}</li>
-                ))}
-              </ul>
+
             </section>
           </main>
         </div>
