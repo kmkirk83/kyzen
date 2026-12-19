@@ -304,22 +304,7 @@ export default function DashboardPage() {
                 <span className="advNavIcon" aria-hidden="true">
                   ⌂
                 </span>
-                Overview
-              </button>
-              <button
-                type="button"
-                className={activeSection === "measurements" ? "active" : ""}
-                onClick={() => {
-                  setActiveSection("measurements");
-                  document
-                    .getElementById("adv-measurements")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-              >
-                <span className="advNavIcon" aria-hidden="true">
-                  ◎
-                </span>
-                Measurements
+                Dashboard
               </button>
               <button
                 type="button"
@@ -327,22 +312,18 @@ export default function DashboardPage() {
                 onClick={() => {
                   setActiveSection("evidence");
                   document
-                    .getElementById("evidence-heading")
+                    .getElementById("reference-citations")
                     ?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
               >
                 <span className="advNavIcon" aria-hidden="true">
                   ▤
                 </span>
-                Evidence
+                Citations & Sources
               </button>
               <Link href="/mission/insights" className="advNavLink">
                 <span className="advNavIcon" aria-hidden="true">◈</span>
                 Competitor Intel
-              </Link>
-              <Link href="/mission/measurements" className="advNavLink">
-                <span className="advNavIcon" aria-hidden="true">⌁</span>
-                Prompt Tracking
               </Link>
               <button type="button" onClick={() => document.getElementById("analytics-heading")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
                 <span className="advNavIcon" aria-hidden="true">↗</span>
