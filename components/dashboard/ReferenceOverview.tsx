@@ -79,7 +79,7 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
       ].slice(0, 3);
 
   return (
-    <section className="referenceOverview" aria-labelledby="reference-overview-title">
+    <section id="adv-overview" className="referenceOverview" aria-labelledby="reference-overview-title">
       <div className="referenceOverviewHead">
         <div>
           <p className="referenceEyebrow">AI visibility intelligence</p>
