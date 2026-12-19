@@ -121,7 +121,7 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
       </div>
 
       <div className="referenceInsightGrid">
-        <article className="referenceInsightCard">
+        <article id="reference-citations" className="referenceInsightCard">
           <div className="referenceCardHead">
             <div><h2>Top citation domains</h2><p>Calculated from collected citation URLs</p></div>
             <Link href="/mission/evidence">View all →</Link>
@@ -142,7 +142,7 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
           )}
         </article>
 
-        <article className="referenceInsightCard">
+        <article id="reference-competitors" className="referenceInsightCard">
           <div className="referenceCardHead">
             <div><h2>Competitor share of voice</h2><p>Comparable prompt and provider measurements</p></div>
             <Link href="/mission/insights">Competitor intel →</Link>
@@ -169,7 +169,7 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
         </article>
       </div>
 
-      <article className="referenceInsightCard referenceRecommendations">
+      <article id="reference-recommendations" className="referenceInsightCard referenceRecommendations">
         <div className="referenceCardHead">
           <div><h2>Actionable recommendations</h2><p>Generated from the current evidence state</p></div>
           <Link href="/mission/insights">Open action center →</Link>
