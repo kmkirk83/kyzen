@@ -6,6 +6,8 @@ type Citation = { title?: string; url?: string };
 type Run = {
   id: string;
   brandName: string;
+  prompt: string;
+  surface: string;
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: { measuredAt: string; citations: Citation[]; provider?: string; model?: string };
   evidence?: { isLive: boolean; mentioned: boolean; mentionCount: number };
@@ -35,6 +37,34 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
   const topDomains = [...domains.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
   const citationTotal = [...domains.values()].reduce((sum, count) => sum + count, 0);
   const liveRuns = runs.filter((run) => run.evidence?.isLive).length;
+  const keysByBrand = new Map<string, Set<string>>();
+  const mentionsByBrand = new Map<string, Map<string, number>>();
+  runs.forEach((run) => {
+    const key = [run.prompt, run.response.provider ?? "unknown", run.surface].join("|");
+    if (!keysByBrand.has(run.brandName)) keysByBrand.set(run.brandName, new Set());
+    if (!mentionsByBrand.has(run.brandName)) mentionsByBrand.set(run.brandName, new Map());
+    keysByBrand.get(run.brandName)?.add(key);
+    mentionsByBrand.get(run.brandName)?.set(key, run.evidence?.mentionCount ?? 0);
+  });
+  const trackedBrands = [...keysByBrand.keys()];
+  const comparableKeys = trackedBrands.length > 1
+    ? [...(keysByBrand.get(trackedBrands[0]) ?? new Set<string>())].filter((key) =>
+        trackedBrands.every((brand) => keysByBrand.get(brand)?.has(key)),
+      )
+    : [];
+  const mentionTotals = trackedBrands.map((brand) => ({
+    brand,
+    mentions: comparableKeys.reduce((sum, key) => sum + (mentionsByBrand.get(brand)?.get(key) ?? 0), 0),
+  }));
+  const totalComparableMentions = mentionTotals.reduce((sum, item) => sum + item.mentions, 0);
+  const shareData = totalComparableMentions > 0
+    ? mentionTotals.map((item) => ({ ...item, share: (item.mentions / totalComparableMentions) * 100 }))
+        .sort((a, b) => b.share - a.share)
+    : [];
+  const primaryBrand = trackedBrands.sort((a, b) =>
+    (runs.filter((run) => run.brandName === b).length - runs.filter((run) => run.brandName === a).length),
+  )[0];
+  const primaryShare = shareData.find((item) => item.brand === primaryBrand)?.share;
   const lastMeasured = runs
     .map((run) => Date.parse(run.response.measuredAt))
     .filter(Number.isFinite)
@@ -79,8 +109,8 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
         <article className="referenceMetricCard">
           <span className="referenceMetricIcon">◌</span>
           <span className="referenceMetricLabel">Share of voice</span>
-          <strong>—</strong>
-          <small>Requires comparable competitor measurements</small>
+          <strong>{primaryShare === undefined ? "—" : `${primaryShare.toFixed(1)}%`}</strong>
+          <small>{shareData.length ? `Comparable tracked brands · ${comparableKeys.length} prompt/provider pairs` : "Requires comparable competitor measurements"}</small>
         </article>
         <article className="referenceMetricCard">
           <span className="referenceMetricIcon">▤</span>
@@ -117,12 +147,25 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
             <div><h2>Competitor share of voice</h2><p>Comparable prompt and provider measurements</p></div>
             <Link href="/mission/insights">Competitor intel →</Link>
           </div>
-          <div className="referenceEmpty referenceCompetitorEmpty">
-            <span className="referenceEmptyIcon">◎</span>
-            <strong>Competitor comparison not measured</strong>
-            <span>Kyzen will show share of voice when competitor brands have comparable measurements for the same prompts and AI providers. No placeholder percentages are displayed.</span>
-            <Link href="/mission/insights">Configure competitor tracking</Link>
-          </div>
+          {shareData.length ? (
+            <div className="referenceShareList">
+              {shareData.map((item) => (
+                <div className="referenceShareRow" key={item.brand}>
+                  <span>{item.brand}</span>
+                  <div><i style={{ width: `${item.share}%` }} /></div>
+                  <strong>{item.share.toFixed(1)}%</strong>
+                </div>
+              ))}
+              <small>Share is calculated from brand mentions across the same prompts, providers, and surfaces.</small>
+            </div>
+          ) : (
+            <div className="referenceEmpty referenceCompetitorEmpty">
+              <span className="referenceEmptyIcon">◎</span>
+              <strong>Comparable competitor measurements needed</strong>
+              <span>Share of voice appears after at least two tracked brands have results for the same prompts and AI providers. Kyzen will not estimate missing competitor data.</span>
+              <Link href="/mission/insights">Configure competitor tracking</Link>
+            </div>
+          )}
         </article>
       </div>
 
