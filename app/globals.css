@@ -943,3 +943,14 @@ a:hover { text-decoration: underline; }
 .referenceShareRow > div i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#18c6b2,#268ef1); }
 .referenceShareRow strong { color:#dce8f6; font-size:.74rem; text-align:right; font-variant-numeric:tabular-nums; }
 .referenceShareList > small { margin-top:.3rem; color:#8297b1; font-size:.68rem; line-height:1.45; }
+
+/* Search field for prompt, competitor and citation evidence */
+.dashSearch { display:flex; align-items:center; gap:.7rem; flex:1 1 320px; width:min(100%,640px); min-width:160px; height:46px; margin:0 auto; padding:0 .95rem; border:1px solid rgba(105,132,165,.3); border-radius:999px; background:rgba(7,17,30,.68); color:#91a7c0; }
+.dashSearch > span { color:#a9bdd2; font-size:1.25rem; line-height:1; }
+.dashSearch input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#e6f0fb; font:inherit; font-size:.82rem; }
+.dashSearch input::placeholder { color:#7e93ac; opacity:1; }
+.dashSearch button { display:grid; place-items:center; width:26px; height:26px; border:0; border-radius:50%; background:rgba(118,143,173,.15); color:#c6d5e5; font-size:1.1rem; cursor:pointer; }
+@media (max-width:760px) {
+  .dashTop { flex-wrap:wrap; }
+  .dashSearch { order:3; flex-basis:100%; max-width:none; margin:.35rem 0; }
+}
