@@ -147,7 +147,7 @@ export default function DashboardPage() {
     fetch("/api/visibility/measure")
       .then((r) => r.json())
       .then((data) => {
-        if (Array.isArray(data.runs)) setEvidence(data.runs.slice(0, 12));
+        if (Array.isArray(data.runs)) setEvidence(data.runs);
         if (data.aggregate) setLiveAgg(data.aggregate);
       })
       .catch(() => {})
@@ -336,6 +336,26 @@ export default function DashboardPage() {
                 </span>
                 Evidence
               </button>
+              <Link href="/mission/insights" className="advNavLink">
+                <span className="advNavIcon" aria-hidden="true">◈</span>
+                Competitor Intel
+              </Link>
+              <Link href="/mission/measurements" className="advNavLink">
+                <span className="advNavIcon" aria-hidden="true">⌁</span>
+                Prompt Tracking
+              </Link>
+              <button type="button" onClick={() => document.getElementById("analytics-heading")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                <span className="advNavIcon" aria-hidden="true">↗</span>
+                Trend Analytics
+              </button>
+              <button type="button" onClick={() => document.getElementById("reference-recommendations")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                <span className="advNavIcon" aria-hidden="true">✧</span>
+                Recommendations
+              </button>
+              <Link href="/mission" className="advNavLink">
+                <span className="advNavIcon" aria-hidden="true">⌘</span>
+                Mission Control
+              </Link>
               <button
                 type="button"
                 className={activeSection === "settings" ? "active" : ""}
@@ -365,34 +385,20 @@ export default function DashboardPage() {
         )}
         <div className={uiMode === "advanced" ? "dashContent" : undefined}>
           <main className="dashMain">
-            <div
-              className={`modeBanner ${
-                liveAgg && liveAgg.count > 0 ? "modeBanner-live" : "modeBanner-sample"
-              }`}
-            >
+            <div className={`modeBanner ${liveAgg && liveAgg.count > 0 ? "modeBanner-live" : "modeBanner-sample"}`}>
               {liveAgg && liveAgg.count > 0 ? (
                 <>
-                  <strong>
-                    {hasLive ? "Live measurements" : "Measurements"}
-                    {providerLabel}
-                  </strong>
+                  <strong>{hasLive ? "Live measurements" : "Measurements"}{providerLabel}</strong>
                   <span>
-                    Evidence and aggregates from {liveAgg.count} run(s)
-                    {typeof liveAgg.liveCount === "number"
-                      ? ` (${liveAgg.liveCount} live)`
-                      : ""}
-                    {liveAgg.persisted ? " stored for this workspace" : " in session memory"}. Score
-                    cards above can still use Sample or Seeded catalogs for comparison.
+                    {liveAgg.count} recorded run(s)
+                    {typeof liveAgg.liveCount === "number" ? ` · ${liveAgg.liveCount} live` : ""}
+                    {liveAgg.persisted ? " · persisted for this workspace" : " · session memory"}.
                   </span>
                 </>
               ) : (
                 <>
-                  <strong>Catalog scores</strong>
-                  <span>
-                    Score cards use the Sample or Seeded catalog. Run{" "}
-                    <a href="/onboarding">onboarding</a> or a measure API call to populate live
-                    Evidence.
-                  </span>
+                  <strong>Waiting for measurement evidence</strong>
+                  <span>Complete <a href="/onboarding">onboarding</a> or run a measurement to populate this workspace. No sample scores are substituted.</span>
                 </>
               )}
             </div>
@@ -449,7 +455,7 @@ export default function DashboardPage() {
                 </div>
               ) : evidence.length > 0 ? (
                 <ul className="evidenceList">
-                  {evidence.map((run) => {
+                  {evidence.slice(0, 12).map((run) => {
                     const isLive = run.evidence?.isLive ?? run.response.provider !== "mock";
                     const mentioned = run.evidence?.mentioned;
                     const mentionCount = run.evidence?.mentionCount;
