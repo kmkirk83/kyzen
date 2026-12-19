@@ -11,6 +11,7 @@ import {
 import { SAMPLE_ENGINE_RANKS } from "@/lib/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
 import { AnalyticsChart } from "@/components/dashboard/AnalyticsChart";
+import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
 
 const CATEGORY_INFO = {
   visibility: {
@@ -420,42 +421,9 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <section id="adv-overview" className="plane plane-raised scoreHero">
-              <div className="scoreHeroLeft">
-                <p className="chip">
-                  <LabelWithInfo infoKey="visibility">Visibility score</LabelWithInfo>
-                </p>
-                <h1 className={`bigScore tone-${scoreTone(summary.overallScore)}`}>
-                  {summary.overallScore}
-                </h1>
-                <p className="scoreSub">
-                  Weighted from coverage, trust, and sentiment. Mode:{" "}
-                  <strong>{summary.source}</strong>. Trend: <strong>{summary.trend}</strong>
-                </p>
-              </div>
-              <div className="pillarRow">
-                {(
-                  [
-                    ["Coverage", summary.pillars.coverage, "coverage"] as const,
-                    ["Trust", summary.pillars.trust, "trust"] as const,
-                    ["Sentiment", summary.pillars.sentiment, "sentiment"] as const,
-                  ] as const
-                ).map(([label, value, key]) => (
-                  <div key={key} className="pillarCard">
-                    <span className="pillarLabel">
-                      <LabelWithInfo infoKey={key}>{label}</LabelWithInfo>
-                    </span>
-                    <span className={`pillarValue tone-${scoreTone(value)}`}>{value}</span>
-                    <div className="barTrack">
-                      <div
-                        className={`barFill tone-${scoreTone(value)}`}
-                        style={{ width: `${value}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+            <ReferenceOverview runs={evidence} />
+
+
 
             <AnalyticsChart runs={evidence} />
 
