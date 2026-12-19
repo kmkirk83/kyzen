@@ -143,6 +143,7 @@ export default function DashboardPage() {
   useEffect(() => {
     try {
       const m = localStorage.getItem(MODE_KEY) as DataMode | null;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore persisted client preferences after hydration.
       if (m === "sample" || m === "seeded") setMode(m);
       const ui = localStorage.getItem(UI_MODE_KEY) as UiMode | null;
       if (ui === "classic" || ui === "advanced") setUiMode(ui);
@@ -154,7 +155,6 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    setEvidenceLoading(true);
     fetch("/api/visibility/measure")
       .then((r) => r.json())
       .then((data) => {
