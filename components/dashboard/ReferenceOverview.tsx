@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AnalyticsChart, type ChartRange } from "@/components/dashboard/AnalyticsChart";
+import { DashboardMobilePreview } from "@/components/dashboard/DashboardMobilePreview";
 
 type Citation = { title?: string; url?: string };
 type Run = {
@@ -89,6 +90,8 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
 
   return (
     <section id="adv-overview" className="referenceOverview" aria-labelledby="reference-overview-title">
+
+      <DashboardMobilePreview visibility={visibility} rank={averageRank} share={primaryShare ?? null} sources={sourceUrls.size} />
 
       <div className="referenceMetricGrid">
         <article className="referenceMetricCard referenceMetricPrimary">
