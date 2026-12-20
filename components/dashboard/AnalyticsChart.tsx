@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 type Run = {
   id: string;
+  brandName: string;
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: { measuredAt: string };
 };
@@ -19,12 +20,20 @@ const metrics: { key: Metric; label: string }[] = [
   { key: "sentiment", label: "Sentiment" },
 ];
 
-export function AnalyticsChart({ runs, range, onRangeChange }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void }) {
+export function AnalyticsChart({ runs, range, onRangeChange, primaryBrand }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void; primaryBrand: string | null }) {
   const [metric, setMetric] = useState<Metric>("overall");
   const [view, setView] = useState<View>("line");
 
+  const primaryRuns = useMemo(() => runs.filter((run) => !primaryBrand || run.brandName === primaryBrand), [runs, primaryBrand]);
+  const competitorPoints = useMemo(() => {
+    const others = runs.filter((run) => primaryBrand && run.brandName !== primaryBrand && typeof run.scores[metric] === "number" && Number.isFinite(Date.parse(run.response.measuredAt)));
+    const byDay = new Map<string, { date: Date; values: number[] }>();
+    others.forEach((run) => { const date = new Date(run.response.measuredAt); const key = date.toISOString().slice(0, 10); const current = byDay.get(key) ?? { date, values: [] }; current.values.push(run.scores[metric] as number); byDay.set(key, current); });
+    return [...byDay.values()].map((item) => ({ date: item.date, value: item.values.reduce((sum, value) => sum + value, 0) / item.values.length })).sort((a, b) => a.date.getTime() - b.date.getTime());
+  }, [runs, primaryBrand, metric]);
+
   const points = useMemo(() => {
-    const valid = runs
+    const valid = primaryRuns
       .filter((run) => typeof run.scores[metric] === "number" && Number.isFinite(Date.parse(run.response.measuredAt)))
       .map((run) => ({ id: run.id, date: new Date(run.response.measuredAt), value: run.scores[metric] as number }))
       .sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -33,7 +42,7 @@ export function AnalyticsChart({ runs, range, onRangeChange }: { runs: Run[]; ra
     const latest = valid[valid.length - 1].date.getTime();
     const cutoff = latest - days * 24 * 60 * 60 * 1000;
     return valid.filter((point) => point.date.getTime() >= cutoff);
-  }, [runs, metric, range]);
+  }, [primaryRuns, metric, range]);
 
   const width = 760;
   const height = 250;
@@ -43,10 +52,13 @@ export function AnalyticsChart({ runs, range, onRangeChange }: { runs: Run[]; ra
   const bottom = 34;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
-  const x = (index: number) => left + (points.length < 2 ? plotWidth / 2 : (index / (points.length - 1)) * plotWidth);
+  const firstTime = points[0]?.date.getTime() ?? 0;
+  const lastTime = points[points.length - 1]?.date.getTime() ?? firstTime;
+  const x = (date: Date) => lastTime === firstTime ? left + plotWidth / 2 : left + ((date.getTime() - firstTime) / (lastTime - firstTime)) * plotWidth;
   const y = (value: number) => top + (100 - Math.max(0, Math.min(100, value))) / 100 * plotHeight;
-  const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${x(index)} ${y(point.value)}`).join(" ");
-  const areaPath = points.length ? `${linePath} L ${x(points.length - 1)} ${top + plotHeight} L ${x(0)} ${top + plotHeight} Z` : "";
+  const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${x(point.date)} ${y(point.value)}`).join(" ");
+  const areaPath = points.length ? `${linePath} L ${x(points[points.length - 1].date)} ${top + plotHeight} L ${x(points[0].date)} ${top + plotHeight} Z` : "";
+  const benchmarkPath = competitorPoints.filter((point) => point.date.getTime() >= firstTime && point.date.getTime() <= lastTime).map((point, index, filtered) => `${index === 0 ? "M" : "L"} ${x(point.date)} ${y(point.value)}`).join(" ");
   const latest = points[points.length - 1];
   const first = points[0];
   const delta = latest && first && points.length > 1 ? latest.value - first.value : null;
@@ -58,6 +70,7 @@ export function AnalyticsChart({ runs, range, onRangeChange }: { runs: Run[]; ra
           <p className="analyticsEyebrow">Performance intelligence</p>
           <h2 id="analytics-heading">Visibility Trend <span className="analyticsInfo" title="Trend history is calculated from recorded tenant measurements. Competitor and industry averages appear only when comparable datasets are available.">ⓘ</span></h2>
           <p className="analyticsSub">Explore measured performance by metric, time window, and chart style.</p>
+          <div className="analyticsLegend"><span><i className="legendKyzen" />{primaryBrand ?? "Workspace"}</span><span><i className="legendCompetitor" />Competitor Avg {competitorPoints.length ? "" : "· unavailable"}</span><span><i className="legendIndustry" />Industry Avg · not connected</span></div>
         </div>
         <div className="analyticsLatest">
           <strong>{latest ? `${latest.value.toFixed(1)}%` : "—"}</strong>
@@ -100,12 +113,12 @@ export function AnalyticsChart({ runs, range, onRangeChange }: { runs: Run[]; ra
             {view === "bar" ? points.map((point, index) => {
               const slot = plotWidth / points.length;
               const barWidth = Math.max(3, Math.min(24, slot * 0.62));
-              return <rect key={point.id} x={left + index * slot + (slot - barWidth) / 2} y={y(point.value)} width={barWidth} height={top + plotHeight - y(point.value)} rx="3" className="analyticsBar"><title>{point.date.toLocaleString()}: {point.value}%</title></rect>;
+              return <rect key={point.id} x={x(point.date) - barWidth / 2} y={y(point.value)} width={barWidth} height={top + plotHeight - y(point.value)} rx="3" className="analyticsBar"><title>{point.date.toLocaleString()}: {point.value}%</title></rect>;
             }) : (
               <>
                 {view === "area" && <path d={areaPath} className="analyticsArea" />}
-                <path d={linePath} className="analyticsLine" />
-                {points.map((point, index) => <circle key={point.id} cx={x(index)} cy={y(point.value)} r={points.length > 36 ? 2.5 : 4} className="analyticsPoint"><title>{point.date.toLocaleString()}: {point.value}%</title></circle>)}
+                {benchmarkPath && <path d={benchmarkPath} className="analyticsBenchmark" />}\n                <path d={linePath} className="analyticsLine" />
+                {points.map((point, index) => <circle key={point.id} cx={x(point.date)} cy={y(point.value)} r={points.length > 36 ? 2.5 : 4} className="analyticsPoint"><title>{point.date.toLocaleString()}: {point.value}%</title></circle>)}
               </>
             )}
             <text x={left} y={height - 8} className="analyticsAxisText">{first?.date.toLocaleDateString()}</text>
