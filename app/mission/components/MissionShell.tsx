@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 const NAV = [
   { href: "/mission", label: "Overview", exact: true },
-  { href: "/mission/measurements", label: "Measurements" },
+  { href: "/mission/prompts", label: "Prompt Tracking" },
   { href: "/mission/evidence", label: "Evidence" },
   { href: "/mission/policies", label: "Policies" },
   { href: "/mission/insights", label: "Insights" },
