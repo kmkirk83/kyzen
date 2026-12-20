@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AnalyticsChart, type ChartRange } from "@/components/dashboard/AnalyticsChart";
 
 type Citation = { title?: string; url?: string };
 type Run = {
@@ -22,7 +23,7 @@ function domainFromUrl(value?: string) {
   }
 }
 
-export function ReferenceOverview({ runs }: { runs: Run[] }) {
+export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void }) {
   const validRuns = runs.filter((run) => Number.isFinite(run.scores.overall));
   const visibility = validRuns.length
     ? validRuns.reduce((sum, run) => sum + run.scores.overall, 0) / validRuns.length
@@ -34,9 +35,14 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
     const domain = domainFromUrl(citation.url);
     if (domain) domains.set(domain, (domains.get(domain) ?? 0) + 1);
   });
-  const topDomains = [...domains.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const sortedDomains = [...domains.entries()].sort((a, b) => b[1] - a[1]);
+  const topDomains = sortedDomains.slice(0, 4);
+  const otherDomainCount = sortedDomains.slice(4).reduce((sum, [, count]) => sum + count, 0);
+  const domainRows = [...topDomains, ...(otherDomainCount ? [["Others", otherDomainCount] as [string, number]] : [])];
   const citationTotal = [...domains.values()].reduce((sum, count) => sum + count, 0);
   const liveRuns = runs.filter((run) => run.evidence?.isLive).length;
+  const liveRanks = runs.filter((run) => run.evidence?.isLive).flatMap((run) => run.engineRanks ?? []).map((rank) => rank.mentionRank).filter((rank): rank is number => typeof rank === "number" && Number.isFinite(rank));
+  const averageRank = liveRanks.length ? liveRanks.reduce((sum, rank) => sum + rank, 0) / liveRanks.length : null;
   const keysByBrand = new Map<string, Set<string>>();
   const mentionsByBrand = new Map<string, Map<string, number>>();
   runs.forEach((run) => {
@@ -65,6 +71,9 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
     (runs.filter((run) => run.brandName === b).length - runs.filter((run) => run.brandName === a).length),
   )[0];
   const primaryShare = shareData.find((item) => item.brand === primaryBrand)?.share;
+  const shareColors = ["#16cbb3", "#258cf0", "#8745d7", "#ef8748", "#7892ad"];
+  let shareCursor = 0;
+  const shareGradient = shareData.map((item, index) => { const start = shareCursor; shareCursor += item.share; return `${shareColors[index % shareColors.length]} ${start}% ${shareCursor}%`; }).join(", ");
   const lastMeasured = runs
     .map((run) => Date.parse(run.response.measuredAt))
     .filter(Number.isFinite)
@@ -84,7 +93,7 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
         <div>
           <p className="referenceEyebrow">AI visibility intelligence</p>
           <h1 id="reference-overview-title">Your AI Visibility at a Glance</h1>
-          <p>Real measurements. Traceable citations. Competitive intelligence.</p>
+          <p>Real measurements. Real citations. Real competitive intelligence.</p>
         </div>
         <div className={liveRuns > 0 ? "referenceLive isLive" : "referenceLive"}>
           <span />
@@ -103,8 +112,8 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
         <article className="referenceMetricCard">
           <span className="referenceMetricIcon">♜</span>
           <span className="referenceMetricLabel">Average AI rank</span>
-          <strong>—</strong>
-          <small>Rank history not available in this evidence set</small>
+          <strong>{averageRank === null ? "—" : `#${averageRank.toFixed(1)}`}</strong>
+          <small>{liveRanks.length ? `${liveRanks.length} live engine rank observations` : "Awaiting live GEO rank measurements"}</small>
         </article>
         <article className="referenceMetricCard">
           <span className="referenceMetricIcon">◌</span>
@@ -120,6 +129,11 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
         </article>
       </div>
 
+      <div className="referenceAnalyticsGrid">
+        <AnalyticsChart runs={runs} range={range} onRangeChange={onRangeChange} />
+
+      </div>
+
       <div className="referenceInsightGrid">
         <article id="reference-citations" className="referenceInsightCard">
           <div className="referenceCardHead">
@@ -128,10 +142,10 @@ export function ReferenceOverview({ runs }: { runs: Run[] }) {
           </div>
           {topDomains.length ? (
             <div className="referenceDomainList">
-              {topDomains.map(([domain, count]) => (
+              {domainRows.map(([domain, count]) => (
                 <div className="referenceDomainRow" key={domain}>
-                  <span className="referenceDomainGlyph">{domain.slice(0, 1).toUpperCase()}</span>
-                  <span className="referenceDomainName">{domain}</span>
+                  <span className="referenceDomainGlyph">{domain === "google.com" ? "G" : domain === "youtube.com" ? "▶" : domain === "reddit.com" ? "r/" : domain === "wikipedia.org" ? "W" : domain === "Others" ? "◎" : domain.slice(0, 1).toUpperCase()}</span>
+                  <span className="referenceDomainName">{domain === "google.com" ? "Google Search" : domain === "youtube.com" ? "YouTube" : domain === "reddit.com" ? "Reddit" : domain === "wikipedia.org" ? "Wikipedia" : domain}</span>
                   <span className="referenceDomainBar"><i style={{ width: `${Math.round((count / (topDomains[0]?.[1] ?? 1)) * 100)}%` }} /></span>
                   <strong>{citationTotal ? `${((count / citationTotal) * 100).toFixed(1)}%` : "—"}</strong>
                 </div>
