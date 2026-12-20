@@ -113,7 +113,7 @@ export function AnalyticsChart({ runs, range, onRangeChange, primaryBrand }: { r
                 <text x={left - 10} y={y(tick) + 4} textAnchor="end" className="analyticsAxisText">{tick}</text>
               </g>
             ))}
-            {view === "bar" ? points.map((point, index) => {
+            {view === "bar" ? points.map((point) => {
               const slot = plotWidth / points.length;
               const barWidth = Math.max(3, Math.min(24, slot * 0.62));
               return <rect key={point.id} x={x(point.date) - barWidth / 2} y={y(point.value)} width={barWidth} height={top + plotHeight - y(point.value)} rx="3" className="analyticsBar"><title>{point.date.toLocaleString()}: {point.value}%</title></rect>;
@@ -121,7 +121,7 @@ export function AnalyticsChart({ runs, range, onRangeChange, primaryBrand }: { r
               <>
                 {view === "area" && <path d={areaPath} className="analyticsArea" />}
                 {benchmarkPath && <path d={benchmarkPath} className="analyticsBenchmark" />}\n                <path d={linePath} className="analyticsLine" />
-                {points.map((point, index) => <circle key={point.id} cx={x(point.date)} cy={y(point.value)} r={points.length > 36 ? 2.5 : 4} className="analyticsPoint"><title>{point.date.toLocaleString()}: {point.value}%</title></circle>)}
+                {points.map((point) => <circle key={point.id} cx={x(point.date)} cy={y(point.value)} r={points.length > 36 ? 2.5 : 4} className="analyticsPoint"><title>{point.date.toLocaleString()}: {point.value}%</title></circle>)}
               </>
             )}
             <text x={left} y={height - 8} className="analyticsAxisText">{first?.date.toLocaleDateString()}</text>
