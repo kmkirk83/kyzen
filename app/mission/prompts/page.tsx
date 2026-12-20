@@ -24,7 +24,6 @@ export default function PromptTrackingPage() {
   const [lastResult, setLastResult] = useState<{ prompt: string; score: number | null; provider: string } | null>(null);
 
   const loadPrompts = useCallback(async () => {
-    setLoading(true);
     try {
       const response = await fetch("/api/visibility/prompts");
       const data = await response.json();
@@ -104,7 +103,7 @@ export default function PromptTrackingPage() {
       </section>
 
       <section className="mCard">
-        <div className="mCardHead"><div><h2>Tracked prompts</h2><p>Run a fresh measurement or archive prompts you no longer track.</p></div><button type="button" className="filterSelect" onClick={() => void loadPrompts()}>Refresh</button></div>
+        <div className="mCardHead"><div><h2>Tracked prompts</h2><p>Run a fresh measurement or archive prompts you no longer track.</p></div><button type="button" className="filterSelect" onClick={() => { setLoading(true); void loadPrompts(); }}>Refresh</button></div>
         {!brandName.trim() && <p className="promptHint">Enter your brand name above before running measurements.</p>}
         {loading ? <p className="promptHint">Loading saved prompts…</p> : prompts.length ? (
           <div className="trackedPromptList">{prompts.map((prompt) => (
