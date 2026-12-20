@@ -12,6 +12,7 @@ import {
 } from "@/lib/visibility-summary";
 import type { EngineRank } from "@/packages/geo-rank-tracking/types/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
+import { TrendVisualization } from "@/app/dashboard/components/TrendVisualization";
 
 const CATEGORY_INFO = {
   visibility: {
@@ -539,7 +540,7 @@ export default function DashboardPage() {
               <article className="signalCard" id="trend-history">
                 <span>30-day trend history</span>
                 {intelligenceLoading ? <small>Loading trend history…</small> : intelligence?.trend.length ? (
-                  <ol className="intelligenceList">{intelligence.trend.slice(-5).map((item) => <li key={item.day}><strong>{item.day}</strong><span>{item.overall} · {item.count} runs</span></li>)}</ol>
+                  <TrendVisualization points={intelligence.trend} />
                 ) : <small>No live history yet. Measurements on multiple days create trend points.</small>}
               </article>
             </section>
