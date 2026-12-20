@@ -304,7 +304,7 @@ export default function DashboardPage() {
               <Link href="/mission/settings" className="advNavLink"><span className="advNavIcon">⚙</span>Settings</Link>
             </nav>
             <section className="advPlanCard"><div className="advPlanHead"><strong>♛ {subscription?.plan ?? "Workspace Plan"}</strong><span className={subscription?.status === "ACTIVE" ? "planActive" : ""}>{subscription?.status ? subscription.status.replace("_", " ") : billingAvailable ? "No plan" : "Unavailable"}</span></div><p>{subscription?.currentPeriodEnd ? "Renewal: " + new Date(subscription.currentPeriodEnd).toLocaleDateString() : subscription ? "No renewal date recorded." : billingAvailable ? "No subscription is recorded for this workspace." : "Subscription information is not available."}</p><Link href="/mission/settings">Manage plan →</Link></section>
-            <section className="advHelpCard"><strong>Need help?</strong><p>Explore setup and product guidance.</p><Link href="/start">Help &amp; product tour →</Link></section>
+            <section className="advHelpCard"><strong>Need help?</strong><p>Explore setup and product guidance.</p><Link href="/mission">Help &amp; Mission Control →</Link></section>
             <div className="advUser"><div className="advAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0,2).toUpperCase()}</div><div className="advUserMeta"><span className="advUserName">{sessionUser?.name ?? sessionUser?.email ?? "Workspace user"}</span><span className="advUserRole">{sessionUser?.role ?? "Not signed in"}</span></div></div>
           </aside>
         )}
