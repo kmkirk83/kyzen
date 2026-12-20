@@ -306,7 +306,7 @@ export default function DashboardPage() {
             <section className="advHelpCard"><strong>Need help?</strong><p>Explore setup and product guidance.</p><Link href="/start">Help &amp; product tour →</Link></section>
             <div className="advUser"><div className="advAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0,2).toUpperCase()}</div><div className="advUserMeta"><span className="advUserName">{sessionUser?.name ?? sessionUser?.email ?? "Workspace user"}</span><span className="advUserRole">{sessionUser?.role ?? "Not signed in"}</span></div></div>
           </aside>
-
+        )}
         <div className={uiMode === "advanced" ? "dashContent" : undefined}>
           <main className="dashMain">
             <div className="referencePageHeading">
