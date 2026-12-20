@@ -129,7 +129,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
       </div>
 
       <div className="referenceAnalyticsGrid">
-        <AnalyticsChart runs={runs} range={range} onRangeChange={onRangeChange} />
+        <AnalyticsChart runs={runs} range={range} onRangeChange={onRangeChange} primaryBrand={primaryBrand ?? null} />
         <article id="reference-competitors" className="referenceInsightCard referenceCompetitorCard">
           <div className="referenceCardHead"><div><h2>Competitor Share of Voice</h2><p>Comparable prompt, provider, and surface measurements</p></div><Link href="/mission/insights">View all →</Link></div>
           {shareData.length ? (
