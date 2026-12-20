@@ -86,12 +86,12 @@ Readiness endpoint (`GET /api/readiness`) already surfaces whether any AI provid
 - Sample vs Seeded toggle
 - Onboarding Measure step
 
-**Automated stills captured this run (headless chromium, 1440x900):**
+**Automated stills captured prior runs (headless chromium, 1440x900):**
 - `/start` (start.png)
 - `/dashboard` (dashboard.png)
 - `/onboarding` (onboarding.png)
 
-Stills-based silent walkthrough MP4 (50s, three key pages) produced in agent artifacts this run: `kyzen-buyer-walkthrough.mp4`. Full captioned title/close cards remain blocked by missing `drawtext` filter in environment ffmpeg (subtitles filter is available). HUMAN: record 60s voiceover from the script below or upload stills + this MP4 to Loom/listing; attach URL to README when hosted.
+Stills-based silent walkthrough MP4 (50s, three key pages) produced in prior agent artifacts: `kyzen-buyer-walkthrough.mp4`. Full captioned title/close cards remain blocked by missing `drawtext` filter in environment ffmpeg (subtitles filter is available). HUMAN: record 60s voiceover from the script below or upload stills + this MP4 to Loom/listing; attach URL to README when hosted.
 
 ## 60-second script (HUMAN: record 60s)
 
@@ -104,14 +104,14 @@ Stills-based silent walkthrough MP4 (50s, three key pages) produced in agent art
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-19 19:09 UTC / executor)
+## Latest verification (2026-12-20 17:14 UTC / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797707330376`, brandName Kyzen Executor Verify 2026-12-19) returned 201 and new run id `cmxusj1tb0001jq089vtwxpko`; subsequent GET with same `x-organization-id` returned aggregate count **1**, providers: ["mock"], first run brand matching. Default GET for org_acme_demo returns 82 runs, persisted: true.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797786836`, brandName Kyzen Executor Verify 2026-12-20) returned 201 and new run id `cmxw3v6if0001lc08ht8malt6`; subsequent GET with same `x-organization-id` returned aggregate count **1**, providers: ["mock"], persisted: true. Default GET for org_acme_demo returns 82+ runs, persisted: true.
 - Dashboard Evidence panel loads client-side from GET /api/visibility/measure and is labeled "Evidence (mock provider)". Onboarding wizard steps present. `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
 - Mock provider is labeled in UI and API responses.
 - Production Vercel deployment READY (health 200). 
-- **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Vercel deploys independent of CI. Use `npm run local:ci` as offline gate.
-- Walkthrough assets: exact click path and 60s script in this file. Stills-based MP4 (50s) produced this run. Full captioned version blocked by missing drawtext. HUMAN: record 60s from the script above or upload to Loom/listing; attach URL to README when hosted.
+- **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Local-ci attempted but blocked by Node >=22 requirement and npm lockfile mismatch (issue #77). Vercel deploys independent of CI.
+- Walkthrough assets: exact click path and 60s script in this file. Stills-based MP4 (50s) produced prior. Full captioned version blocked by missing drawtext. HUMAN: record 60s from the script above or upload to Loom/listing; attach URL to README when hosted.
 
 ## Seeded live demo note
 
