@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 const NAV = [
@@ -21,6 +22,13 @@ export function MissionShell({
   bodyClassName?: string;
 }) {
   const pathname = usePathname();
+  const [account, setAccount] = useState<{ name?: string; email: string; role: string; plan?: string } | null>(null);
+  const [healthy, setHealthy] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch("/api/auth/me").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.authenticated && data.session) setAccount({ name: data.session.name, email: data.session.email, role: data.session.role }); }).catch(() => {});
+    fetch("/api/billing/status").then((response) => response.ok ? response.json() : null).then((data) => { if (data?.subscription?.plan) setAccount((current) => current ? { ...current, plan: data.subscription.plan } : current); }).catch(() => {});
+    fetch("/api/health").then((response) => setHealthy(response.ok)).catch(() => setHealthy(false));
+  }, []);
 
   return (
     <>
@@ -49,12 +57,12 @@ export function MissionShell({
           })}
         </nav>
         <div className="missionNavRight">
-          <span className="missionProBadge">PRO</span>
+          {account?.plan && <span className="missionProBadge">{account.plan.toUpperCase()}</span>}
           <button type="button" className="missionUser" aria-label="Account menu">
-            <span className="missionAvatar">AC</span>
+            <span className="missionAvatar">{(account?.name ?? account?.email ?? "WK").slice(0, 2).toUpperCase()}</span>
             <span className="missionUserMeta">
-              <strong>Alex Chen</strong>
-              <span>Admin</span>
+              <strong>{account?.name ?? account?.email ?? "Workspace"}</strong>
+              <span>{account?.role ?? "Not signed in"}</span>
             </span>
           </button>
         </div>
@@ -65,10 +73,10 @@ export function MissionShell({
       <footer className="missionFooter">
         <span>
           <span className="dot" aria-hidden />
-          All systems operational
+          {healthy === null ? "Checking application health" : healthy ? "Application operational" : "Application health unavailable"}
         </span>
         <span>
-          Workspace: Engineering · Plan: Enterprise · Data residency: US East
+          Workspace dashboard · Tenant-scoped measurements
         </span>
       </footer>
     </>
