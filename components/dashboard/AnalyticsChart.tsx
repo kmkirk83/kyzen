@@ -5,8 +5,10 @@ import { useMemo, useState } from "react";
 type Run = {
   id: string;
   brandName: string;
+  prompt: string;
+  surface: string;
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
-  response: { measuredAt: string };
+  response: { measuredAt: string; provider?: string };
 };
 
 type Metric = "overall" | "coverage" | "trust" | "sentiment";
@@ -26,11 +28,12 @@ export function AnalyticsChart({ runs, range, onRangeChange, primaryBrand }: { r
 
   const primaryRuns = useMemo(() => runs.filter((run) => !primaryBrand || run.brandName === primaryBrand), [runs, primaryBrand]);
   const competitorPoints = useMemo(() => {
-    const others = runs.filter((run) => primaryBrand && run.brandName !== primaryBrand && typeof run.scores[metric] === "number" && Number.isFinite(Date.parse(run.response.measuredAt)));
+    const comparableKeys = new Set(primaryRuns.map((run) => [run.prompt, run.response.provider ?? "unknown", run.surface].join("|")));
+    const others = runs.filter((run) => primaryBrand && run.brandName !== primaryBrand && comparableKeys.has([run.prompt, run.response.provider ?? "unknown", run.surface].join("|")) && typeof run.scores[metric] === "number" && Number.isFinite(Date.parse(run.response.measuredAt)));
     const byDay = new Map<string, { date: Date; values: number[] }>();
     others.forEach((run) => { const date = new Date(run.response.measuredAt); const key = date.toISOString().slice(0, 10); const current = byDay.get(key) ?? { date, values: [] }; current.values.push(run.scores[metric] as number); byDay.set(key, current); });
     return [...byDay.values()].map((item) => ({ date: item.date, value: item.values.reduce((sum, value) => sum + value, 0) / item.values.length })).sort((a, b) => a.date.getTime() - b.date.getTime());
-  }, [runs, primaryBrand, metric]);
+  }, [runs, primaryRuns, primaryBrand, metric]);
 
   const points = useMemo(() => {
     const valid = primaryRuns
