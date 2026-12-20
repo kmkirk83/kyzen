@@ -10,7 +10,7 @@ type Run = {
 
 type Metric = "overall" | "coverage" | "trust" | "sentiment";
 type View = "line" | "area" | "bar";
-type Range = "7d" | "30d" | "90d" | "all";
+export type ChartRange = "7d" | "30d" | "90d" | "all";
 
 const metrics: { key: Metric; label: string }[] = [
   { key: "overall", label: "Visibility" },
@@ -19,10 +19,9 @@ const metrics: { key: Metric; label: string }[] = [
   { key: "sentiment", label: "Sentiment" },
 ];
 
-export function AnalyticsChart({ runs }: { runs: Run[] }) {
+export function AnalyticsChart({ runs, range, onRangeChange }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void }) {
   const [metric, setMetric] = useState<Metric>("overall");
   const [view, setView] = useState<View>("line");
-  const [range, setRange] = useState<Range>("30d");
 
   const points = useMemo(() => {
     const valid = runs
@@ -57,7 +56,7 @@ export function AnalyticsChart({ runs }: { runs: Run[] }) {
       <div className="analyticsHead">
         <div>
           <p className="analyticsEyebrow">Performance intelligence</p>
-          <h2 id="analytics-heading">Visibility trend</h2>
+          <h2 id="analytics-heading">Visibility Trend <span className="analyticsInfo" title="Trend history is calculated from recorded tenant measurements. Competitor and industry averages appear only when comparable datasets are available.">ⓘ</span></h2>
           <p className="analyticsSub">Explore measured performance by metric, time window, and chart style.</p>
         </div>
         <div className="analyticsLatest">
@@ -73,8 +72,8 @@ export function AnalyticsChart({ runs }: { runs: Run[] }) {
           ))}
         </div>
         <div className="analyticsTabs analyticsRange" role="group" aria-label="Date range">
-          {(["7d", "30d", "90d", "all"] as Range[]).map((item) => (
-            <button key={item} type="button" className={range === item ? "active" : ""} aria-pressed={range === item} onClick={() => setRange(item)}>{item === "all" ? "All" : item.toUpperCase()}</button>
+          {(["7d", "30d", "90d", "all"] as ChartRange[]).map((item) => (
+            <button key={item} type="button" className={range === item ? "active" : ""} aria-pressed={range === item} onClick={() => onRangeChange(item)}>{item === "all" ? "All" : item.toUpperCase()}</button>
           ))}
         </div>
       </div>
