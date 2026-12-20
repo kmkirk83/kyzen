@@ -47,7 +47,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
   let domainCursor = 0;
   const citationGradient = domainRows.map((item, index) => { const start = domainCursor; domainCursor += citationTotal ? (item[1] / citationTotal) * 100 : 0; return `${domainColors[index % domainColors.length]} ${start}% ${domainCursor}%`; }).join(", ");
   const liveRuns = primaryRuns.filter((run) => run.evidence?.isLive).length;
-  const liveRanks = runs.filter((run) => run.evidence?.isLive).flatMap((run) => run.engineRanks ?? []).map((rank) => rank.mentionRank).filter((rank): rank is number => typeof rank === "number" && Number.isFinite(rank));
+  const liveRanks = primaryRuns.filter((run) => run.evidence?.isLive).flatMap((run) => run.engineRanks ?? []).map((rank) => rank.mentionRank).filter((rank): rank is number => typeof rank === "number" && Number.isFinite(rank));
   const averageRank = liveRanks.length ? liveRanks.reduce((sum, rank) => sum + rank, 0) / liveRanks.length : null;
   const keysByBrand = new Map<string, Set<string>>();
   const mentionsByBrand = new Map<string, Map<string, number>>();
@@ -77,10 +77,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
   const shareColors = ["#16cbb3", "#258cf0", "#8745d7", "#ef8748", "#7892ad"];
   let shareCursor = 0;
   const shareGradient = shareData.map((item, index) => { const start = shareCursor; shareCursor += item.share; return `${shareColors[index % shareColors.length]} ${start}% ${shareCursor}%`; }).join(", ");
-  const lastMeasured = primaryRuns
-    .map((run) => Date.parse(run.response.measuredAt))
-    .filter(Number.isFinite)
-    .sort((a, b) => b - a)[0];
+
 
   const recommendations = primaryRuns.length === 0
     ? [{ title: "Run your first visibility measurement", detail: "Collect tenant-specific evidence before evaluating performance.", href: "/onboarding", action: "Start measurement" }]
