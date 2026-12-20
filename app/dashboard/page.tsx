@@ -258,18 +258,14 @@ export default function DashboardPage() {
           </button>
         </div>
         <nav className="sideNav">
-          <Link href="/" onClick={() => setMenuOpen(false)}>
-            Home
-          </Link>
-          <Link href="/start" onClick={() => setMenuOpen(false)}>
-            Product tour
-          </Link>
-          <Link href="/dashboard" onClick={() => setMenuOpen(false)}>
-            Dashboard
-          </Link>
-          <Link href="/onboarding" onClick={() => setMenuOpen(false)}>
-            Onboarding
-          </Link>
+          <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Dashboard</Link>
+          <Link href="/mission/insights" onClick={() => setMenuOpen(false)}>Competitor Intel</Link>
+          <Link href="/mission/measurements" onClick={() => setMenuOpen(false)}>Prompt Tracking</Link>
+          <Link href="/mission/evidence" onClick={() => setMenuOpen(false)}>Citations &amp; Sources</Link>
+          <a href="#analytics-heading" onClick={() => setMenuOpen(false)}>Trend Analytics</a>
+          <a href="#reference-recommendations" onClick={() => setMenuOpen(false)}>Recommendations</a>
+          <Link href="/mission" onClick={() => setMenuOpen(false)}>Mission Control</Link>
+          <Link href="/mission/settings" onClick={() => setMenuOpen(false)}>Settings</Link>
         </nav>
         <p className="sideNote">
           Interface: <strong>{uiMode}</strong>
