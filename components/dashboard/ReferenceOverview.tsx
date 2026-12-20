@@ -130,6 +130,17 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
 
       <div className="referenceAnalyticsGrid">
         <AnalyticsChart runs={runs} range={range} onRangeChange={onRangeChange} />
+        <article id="reference-competitors" className="referenceInsightCard referenceCompetitorCard">
+          <div className="referenceCardHead"><div><h2>Competitor Share of Voice</h2><p>Comparable prompt, provider, and surface measurements</p></div><Link href="/mission/insights">View all →</Link></div>
+          {shareData.length ? (
+            <div className="referenceShareVisual">
+              <div className="referenceDonut" style={{ background: shareGradient }}><div><strong>{primaryShare === undefined ? "—" : primaryShare.toFixed(1) + "%"}</strong><span>{primaryBrand ?? "Tracked brand"}</span></div></div>
+              <div className="referenceDonutLegend">{shareData.map((item,index) => <div key={item.brand}><i style={{background:shareColors[index % shareColors.length]}}/><span>{item.brand}</span><strong>{item.share.toFixed(1)}%</strong></div>)}</div>
+            </div>
+          ) : (
+            <div className="referenceEmpty referenceCompetitorEmpty"><span className="referenceEmptyIcon">◎</span><strong>Comparable competitor measurements needed</strong><span>Share of voice appears when at least two tracked brands have results for the same prompts, providers, and surfaces. Missing competitor data is never estimated.</span><Link href="/mission/insights">Configure competitor tracking</Link></div>
+          )}
+        </article>
 
       </div>
 
