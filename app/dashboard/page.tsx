@@ -126,6 +126,7 @@ export default function DashboardPage() {
   const [evidence, setEvidence] = useState<EvidenceRun[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchIndex, setSearchIndex] = useState<Array<{ id: string; label: string; type: string; href: string }>>([]);
+  const [primaryBrandName, setPrimaryBrandName] = useState<string | null>(null);
   const [sessionUser, setSessionUser] = useState<{ name?: string; email: string; role: string } | null>(null);
   const [liveAgg, setLiveAgg] = useState<{
     overall: number;
@@ -143,7 +144,7 @@ export default function DashboardPage() {
 
 ;
 
-  useEffect(() => { fetch("/api/dashboard/search-index").then((response) => response.ok ? response.json() : null).then((data) => { if (Array.isArray(data?.items)) setSearchIndex(data.items); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/dashboard/search-index").then((response) => response.ok ? response.json() : null).then((data) => { if (Array.isArray(data?.items)) setSearchIndex(data.items); if (typeof data?.primaryBrandName === "string") setPrimaryBrandName(data.primaryBrandName); }).catch(() => {}); }, []);
 
   useEffect(() => {
     fetch("/api/visibility/measure")
@@ -316,7 +317,7 @@ export default function DashboardPage() {
                 <label className="dateRangeControl"><span aria-hidden="true">▦</span><select aria-label="Dashboard date range" value={dateRange} onChange={(event) => setDateRange(event.target.value as ChartRange)}><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="90d">Last 90 Days</option><option value="all">All Time</option></select></label>
               </div>
             </div>
-            <ReferenceOverview runs={dashboardEvidence} range={dateRange} onRangeChange={setDateRange} />
+            <ReferenceOverview runs={dashboardEvidence} range={dateRange} onRangeChange={setDateRange} primaryBrandName={primaryBrandName} />
 
 
 
