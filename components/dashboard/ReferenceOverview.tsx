@@ -45,8 +45,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
   const domainRows = [...topDomains, ...(otherDomainCount ? [["Others", otherDomainCount] as [string, number]] : [])];
   const citationTotal = [...domains.values()].reduce((sum, count) => sum + count, 0);
   const domainColors = ["#16cbb3", "#258cf0", "#8745d7", "#ef8748", "#7892ad"];
-  let domainCursor = 0;
-  const citationGradient = domainRows.map((item, index) => { const start = domainCursor; domainCursor += citationTotal ? (item[1] / citationTotal) * 100 : 0; return `${domainColors[index % domainColors.length]} ${start}% ${domainCursor}%`; }).join(", ");
+  const citationGradient = domainRows.map((item, index) => { const start = domainRows.slice(0, index).reduce((sum, row) => sum + (citationTotal ? (row[1] / citationTotal) * 100 : 0), 0); const end = start + (citationTotal ? (item[1] / citationTotal) * 100 : 0); return `${domainColors[index % domainColors.length]} ${start}% ${end}%`; }).join(", ");
   const liveRuns = primaryRuns.filter((run) => run.evidence?.isLive).length;
   const liveRanks = primaryRuns.filter((run) => run.evidence?.isLive).flatMap((run) => run.engineRanks ?? []).map((rank) => rank.mentionRank).filter((rank): rank is number => typeof rank === "number" && Number.isFinite(rank));
   const averageRank = liveRanks.length ? liveRanks.reduce((sum, rank) => sum + rank, 0) / liveRanks.length : null;
@@ -76,8 +75,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
     : [];
   const primaryShare = shareData.find((item) => item.brand === primaryBrand)?.share;
   const shareColors = ["#16cbb3", "#258cf0", "#8745d7", "#ef8748", "#7892ad"];
-  let shareCursor = 0;
-  const shareGradient = shareData.map((item, index) => { const start = shareCursor; shareCursor += item.share; return `${shareColors[index % shareColors.length]} ${start}% ${shareCursor}%`; }).join(", ");
+  const shareGradient = shareData.map((item, index) => { const start = shareData.slice(0, index).reduce((sum, previous) => sum + previous.share, 0); const end = start + item.share; return `${shareColors[index % shareColors.length]} ${start}% ${end}%`; }).join(", ");
 
 
   const recommendations = primaryRuns.length === 0
