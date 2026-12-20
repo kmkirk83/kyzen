@@ -310,7 +310,7 @@ export default function DashboardPage() {
         <div className={uiMode === "advanced" ? "dashContent" : undefined}>
           <main className="dashMain">
             <div className="referencePageHeading">
-              <div><h1>Your AI Visibility at a Glance</h1><p>Real measurements. Real citations. Real competitive intelligence.</p></div>
+              <div><h1 id="reference-overview-title">Your AI Visibility at a Glance</h1><p>Real measurements. Real citations. Real competitive intelligence.</p></div>
               <div className="referenceHeadingControls">
                 <span className={hasLive ? "referenceLive isLive" : "referenceLive"}><i />{hasLive ? "Live" : "Evidence status"}<small>{evidence.length ? "Updated " + new Date(evidence[0].response.measuredAt).toLocaleString() : evidenceLoading ? "Loading measurements" : "Awaiting first measurement"}</small></span>
                 <label className="dateRangeControl"><span aria-hidden="true">▦</span><select aria-label="Dashboard date range" value={dateRange} onChange={(event) => setDateRange(event.target.value as ChartRange)}><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="90d">Last 90 Days</option><option value="all">All Time</option></select></label>
