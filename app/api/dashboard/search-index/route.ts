@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     const items = [
       ...brands.map((brand) => ({ id: brand.id, label: brand.name, type: "Brand", href: "/mission/measurements" })),
       ...brands.flatMap((brand) => brand.competitors.map((competitor) => ({ id: competitor.id, label: competitor.name, type: "Competitor", href: "/mission/insights" }))),
-      ...prompts.map((prompt) => ({ id: prompt.id, label: prompt.text, type: "Prompt", href: "/mission/measurements" })),
+      ...prompts.map((prompt) => ({ id: prompt.id, label: prompt.text, type: "Prompt", href: "/mission/prompts" })),
     ];
     return NextResponse.json({ items });
   } catch {
