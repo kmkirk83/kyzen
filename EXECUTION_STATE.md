@@ -89,3 +89,12 @@ Patterns reviewed in Peec AI, Profound, and Otterly: visibility score, engine co
 - Added a route regression test that proves tenant scoping and that mock runs cannot inflate competitor share-of-voice, citation domains, or live prompt/trend metrics.
 
 - Live preview API check returned HTTP 200 for demo tenant `org_acme_demo` with `authenticated:false`, 0 live runs, 78 mock runs, 0 competitor mentions, 0 citation domains, and 0 trend points. Empty states and the live-provider setup action appeared as intended; no mock data was presented as real competitive intelligence.
+
+
+## Continued dashboard work (2026-12-19)
+- Added `TrendVisualization` to the advanced dashboard, using only the tenant intelligence endpoint's real 30-day live-provider trend points.
+- Added switchable Line, Area, Bars, and Table views; chart labels expose the measured 0–100 visibility scale and run counts. Empty history remains an explicit empty state.
+- Added responsive chart controls, grid, axis, and table styling. No sample values or fabricated history are introduced.
+- Commits: `23af883` (chart component), `5586ecf` (dashboard integration), with styling and this state update in the following commit(s).
+- Exact-head CI and Vercel preview verification are pending for the new commits. PR #76 remains human-merge only; no merge or production promotion performed.
+- Next: verify exact-head CI and preview; inspect graph controls at desktop and 390px mobile; then reconcile screenshot-specific spacing, labels, and remaining dashboard interactions against the supplied reference image.
