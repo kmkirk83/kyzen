@@ -243,7 +243,7 @@ export default function DashboardPage() {
               {evidence.slice(0, 4).length ? evidence.slice(0, 4).map((run) => <div className="notificationItem" key={run.id}><span className="notificationDot" /><div><strong>{run.brandName} measured</strong><small>{run.prompt}</small><time>{new Date(run.response.measuredAt).toLocaleString()}</time></div></div>) : <p className="notificationEmpty">No measurement activity yet. Run a measurement to populate this feed.</p>}
             </div>}
           </div>
-          <div className="topProfile"><span className="topAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0,2).toUpperCase()}</span><span><strong>{sessionUser?.name ?? sessionUser?.email ?? "Workspace"}</strong><small>{sessionUser?.role ?? "Workspace account"}</small></span></div>
+          <div className="topProfile"><span className="topAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0,2).toUpperCase()}</span><span><strong>{sessionUser?.name ?? sessionUser?.email ?? "Workspace"}</strong><small>{subscription?.plan ?? sessionUser?.role ?? "Workspace account"}</small></span></div>
           <button type="button" className="hamburger" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /><span /></button>
         </div>
       </header>
@@ -442,8 +442,8 @@ export default function DashboardPage() {
             <section className="systemStatusBar" aria-label="System status">
               <div><i className={appHealth === "healthy" ? "statusCheck" : "statusPending"}>{appHealth === "healthy" ? "✓" : "•"}</i><span><strong>Application Health</strong><small>{appHealth === "healthy" ? "Operational" : appHealth === "checking" ? "Checking…" : "Unavailable"}</small></span></div>
               <div><i className={evidenceLoading ? "statusPending" : "statusCheck"}>{evidenceLoading ? "•" : "✓"}</i><span><strong>Tenant Evidence</strong><small>{evidenceLoading ? "Loading" : evidence.length + " recorded runs"}</small></span></div>
-              <div><i className="statusCheck">✓</i><span><strong>Citation Sources</strong><small>{visibleEvidence.reduce((sum, run) => sum + (run.response.citations?.length ?? 0), 0)} citation records</small></span></div>
-              <div><i className="statusCheck">✓</i><span><strong>AI Providers</strong><small>{(liveAgg?.providers ?? []).filter((provider) => provider !== "mock").join(", ") || "No live provider confirmed"}</small></span></div>
+              <div><i className={visibleEvidence.some((run) => (run.response.citations?.length ?? 0) > 0) ? "statusCheck" : "statusPending"}>{visibleEvidence.some((run) => (run.response.citations?.length ?? 0) > 0) ? "✓" : "•"}</i><span><strong>Citation Sources</strong><small>{visibleEvidence.reduce((sum, run) => sum + (run.response.citations?.length ?? 0), 0)} citation records</small></span></div>
+              <div><i className={(liveAgg?.providers ?? []).some((provider) => provider !== "mock") ? "statusCheck" : "statusPending"}>{(liveAgg?.providers ?? []).some((provider) => provider !== "mock") ? "✓" : "•"}</i><span><strong>AI Providers</strong><small>{(liveAgg?.providers ?? []).filter((provider) => provider !== "mock").join(", ") || "No live provider confirmed"}</small></span></div>
               <div><i className={appHealth === "healthy" ? "statusCheck" : "statusPending"}>{appHealth === "healthy" ? "✓" : "•"}</i><span><strong>Deployment</strong><small>{appHealth === "healthy" ? "Runtime responding" : "Status unverified"}</small></span></div>
               <strong className={appHealth === "healthy" ? "systemOverall healthy" : "systemOverall"}>{appHealth === "healthy" ? "Application Operational ✓" : "Checking system status"}</strong>
             </section>
