@@ -155,31 +155,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
           )}
         </article>
 
-        <article id="reference-competitors" className="referenceInsightCard">
-          <div className="referenceCardHead">
-            <div><h2>Competitor share of voice</h2><p>Comparable prompt and provider measurements</p></div>
-            <Link href="/mission/insights">Competitor intel →</Link>
-          </div>
-          {shareData.length ? (
-            <div className="referenceShareList">
-              {shareData.map((item) => (
-                <div className="referenceShareRow" key={item.brand}>
-                  <span>{item.brand}</span>
-                  <div><i style={{ width: `${item.share}%` }} /></div>
-                  <strong>{item.share.toFixed(1)}%</strong>
-                </div>
-              ))}
-              <small>Share is calculated from brand mentions across the same prompts, providers, and surfaces.</small>
-            </div>
-          ) : (
-            <div className="referenceEmpty referenceCompetitorEmpty">
-              <span className="referenceEmptyIcon">◎</span>
-              <strong>Comparable competitor measurements needed</strong>
-              <span>Share of voice appears after at least two tracked brands have results for the same prompts and AI providers. Kyzen will not estimate missing competitor data.</span>
-              <Link href="/mission/insights">Configure competitor tracking</Link>
-            </div>
-          )}
-        </article>
+
       </div>
 
       <article id="reference-recommendations" className="referenceInsightCard referenceRecommendations">
