@@ -25,11 +25,13 @@ function domainFromUrl(value?: string) {
 }
 
 export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void }) {
-  const validRuns = runs.filter((run) => Number.isFinite(run.scores.overall));
+  const primaryBrand = [...new Set(runs.map((run) => run.brandName))].sort((a, b) => runs.filter((run) => run.brandName === b).length - runs.filter((run) => run.brandName === a).length)[0];
+  const primaryRuns = primaryBrand ? runs.filter((run) => run.brandName === primaryBrand) : runs;
+  const validRuns = primaryRuns.filter((run) => Number.isFinite(run.scores.overall));
   const visibility = validRuns.length
     ? validRuns.reduce((sum, run) => sum + run.scores.overall, 0) / validRuns.length
     : null;
-  const citations = runs.flatMap((run) => run.response.citations ?? []);
+  const citations = primaryRuns.flatMap((run) => run.response.citations ?? []);
   const sourceUrls = new Set(citations.map((citation) => citation.url).filter(Boolean));
   const domains = new Map<string, number>();
   citations.forEach((citation) => {
@@ -44,7 +46,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
   const domainColors = ["#16cbb3", "#258cf0", "#8745d7", "#ef8748", "#7892ad"];
   let domainCursor = 0;
   const citationGradient = domainRows.map((item, index) => { const start = domainCursor; domainCursor += citationTotal ? (item[1] / citationTotal) * 100 : 0; return `${domainColors[index % domainColors.length]} ${start}% ${domainCursor}%`; }).join(", ");
-  const liveRuns = runs.filter((run) => run.evidence?.isLive).length;
+  const liveRuns = primaryRuns.filter((run) => run.evidence?.isLive).length;
   const liveRanks = runs.filter((run) => run.evidence?.isLive).flatMap((run) => run.engineRanks ?? []).map((rank) => rank.mentionRank).filter((rank): rank is number => typeof rank === "number" && Number.isFinite(rank));
   const averageRank = liveRanks.length ? liveRanks.reduce((sum, rank) => sum + rank, 0) / liveRanks.length : null;
   const keysByBrand = new Map<string, Set<string>>();
@@ -71,19 +73,16 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
     ? mentionTotals.map((item) => ({ ...item, share: (item.mentions / totalComparableMentions) * 100 }))
         .sort((a, b) => b.share - a.share)
     : [];
-  const primaryBrand = trackedBrands.sort((a, b) =>
-    (runs.filter((run) => run.brandName === b).length - runs.filter((run) => run.brandName === a).length),
-  )[0];
   const primaryShare = shareData.find((item) => item.brand === primaryBrand)?.share;
   const shareColors = ["#16cbb3", "#258cf0", "#8745d7", "#ef8748", "#7892ad"];
   let shareCursor = 0;
   const shareGradient = shareData.map((item, index) => { const start = shareCursor; shareCursor += item.share; return `${shareColors[index % shareColors.length]} ${start}% ${shareCursor}%`; }).join(", ");
-  const lastMeasured = runs
+  const lastMeasured = primaryRuns
     .map((run) => Date.parse(run.response.measuredAt))
     .filter(Number.isFinite)
     .sort((a, b) => b - a)[0];
 
-  const recommendations = runs.length === 0
+  const recommendations = primaryRuns.length === 0
     ? [{ title: "Run your first visibility measurement", detail: "Collect tenant-specific evidence before evaluating performance.", href: "/onboarding", action: "Start measurement" }]
     : [
         ...(sourceUrls.size === 0 ? [{ title: "Build citation coverage", detail: "Your current measurements do not contain source URLs.", href: "/mission/evidence", action: "Review evidence" }] : []),
