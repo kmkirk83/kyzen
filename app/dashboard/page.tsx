@@ -159,7 +159,7 @@ export default function DashboardPage() {
 
 
   const hasLive = Boolean(liveAgg?.liveCount && liveAgg.liveCount > 0);
-  const recentActivity = evidence.filter((run) => Number.isFinite(Date.parse(run.response.measuredAt)) && Date.now() - Date.parse(run.response.measuredAt) < 7 * 24 * 60 * 60 * 1000).length;
+  const recentActivity = evidence.length;
   useEffect(() => { fetch("/api/billing/status").then((response) => response.ok ? response.json() : null).then((data) => { setBillingAvailable(Boolean(data?.available)); setSubscription(data?.subscription ?? null); }).catch(() => setBillingAvailable(false)); }, []);
   useEffect(() => { fetch("/api/health").then((response) => response.ok ? response.json() : null).then((data) => setAppHealth(data?.status === "ok" ? "healthy" : "unavailable")).catch(() => setAppHealth("unavailable")); }, []);
   useEffect(() => {
