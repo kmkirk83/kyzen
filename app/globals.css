@@ -1009,3 +1009,11 @@ a:hover { text-decoration: underline; }
   .competitorRow { grid-template-columns:1fr 60px; }
   .competitorBar { grid-column:1/-1; grid-row:2; }
 }
+
+
+.missionActionGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+.missionActionGrid a { display:grid; gap:.45rem; padding:1rem; border:1px solid rgba(111,139,170,.2); border-radius:12px; background:rgba(12,28,46,.55); text-decoration:none; }
+.missionActionGrid a strong { color:#eaf3ff; font-size:.88rem; }
+.missionActionGrid a span { color:#91a6bf; font-size:.75rem; line-height:1.5; }
+.missionActionGrid a b { color:#35cdb9; font-size:.72rem; }
+@media(max-width:650px) { .missionActionGrid { grid-template-columns:1fr; } }
