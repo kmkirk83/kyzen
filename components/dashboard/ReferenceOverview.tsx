@@ -93,13 +93,6 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
   return (
     <section id="adv-overview" className="referenceOverview" aria-labelledby="reference-overview-title">
 
-        <div className={liveRuns > 0 ? "referenceLive isLive" : "referenceLive"}>
-          <span />
-          {liveRuns > 0 ? "Live evidence" : "Evidence status"}
-          <small>{lastMeasured ? `Updated ${new Date(lastMeasured).toLocaleString()}` : "Awaiting first measurement"}</small>
-        </div>
-      </div>
-
       <div className="referenceMetricGrid">
         <article className="referenceMetricCard referenceMetricPrimary">
           <span className="referenceMetricIcon">◉</span>
