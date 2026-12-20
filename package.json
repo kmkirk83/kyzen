@@ -5,7 +5,7 @@
   "description": "Commercial SaaS foundation for monitoring and improving AI visibility across generative platforms.",
   "packageManager": "npm@11.16.0",
   "engines": {
-    "node": ">=22.0.0"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "next dev",
