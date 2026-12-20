@@ -125,6 +125,7 @@ export default function DashboardPage() {
 
   const [evidence, setEvidence] = useState<EvidenceRun[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchIndex, setSearchIndex] = useState<Array<{ id: string; label: string; type: string; href: string }>>([]);
   const [sessionUser, setSessionUser] = useState<{ name?: string; email: string; role: string } | null>(null);
   const [liveAgg, setLiveAgg] = useState<{
     overall: number;
@@ -141,6 +142,8 @@ export default function DashboardPage() {
   const [billingAvailable, setBillingAvailable] = useState(false);
 
 ;
+
+  useEffect(() => { fetch("/api/dashboard/search-index").then((response) => response.ok ? response.json() : null).then((data) => { if (Array.isArray(data?.items)) setSearchIndex(data.items); }).catch(() => {}); }, []);
 
   useEffect(() => {
     fetch("/api/visibility/measure")
@@ -190,6 +193,8 @@ export default function DashboardPage() {
     });
   }, [evidence, searchQuery]);
 
+  const searchMatches = useMemo(() => { const query = searchQuery.trim().toLowerCase(); return query ? searchIndex.filter((item) => item.label.toLowerCase().includes(query) || item.type.toLowerCase().includes(query)).slice(0, 6) : []; }, [searchIndex, searchQuery]);
+
   const dashboardEvidence = useMemo(() => {
     if (dateRange === "all" || visibleEvidence.length === 0) return visibleEvidence;
     const days = Number.parseInt(dateRange, 10);
@@ -230,11 +235,16 @@ export default function DashboardPage() {
     <div className="dashRoot" data-ui={uiMode}>
       <header className="dashTop">
         <div className="dashTopSpacer" />
-        <label className="dashSearch">
-          <span aria-hidden="true">⌕</span>
-          <input type="search" aria-label="Search prompts, topics, or competitors" placeholder="Search prompts, topics, or competitors..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
-          {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search">×</button>}
-        </label>
+        <div className="dashSearchContainer">
+          <label className="dashSearch">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" aria-label="Search prompts, topics, or competitors" placeholder="Search prompts, topics, or competitors..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
+            {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search">×</button>}
+          </label>
+          {searchQuery.trim() && <div className="searchResults" role="listbox" aria-label="Search results">
+            {searchMatches.length ? searchMatches.map((item) => <Link key={item.id} href={item.href} onClick={() => setSearchQuery("")}><span>{item.type}</span><strong>{item.label}</strong></Link>) : <p>No matching saved prompts, brands, or competitors.</p>}
+          </div>}
+        </div>
         <div className="dashTopActions">
           <div className="notificationWrap">
             <button type="button" className="notificationButton" aria-label="Open activity notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((value) => !value)}>♧{recentActivity > 0 && <span className="notificationCount">{recentActivity > 9 ? "9+" : recentActivity}</span>}</button>
