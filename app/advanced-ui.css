@@ -414,7 +414,7 @@
 [data-ui="advanced"] .referenceDonutLegend > div { display:grid; grid-template-columns:9px minmax(0,1fr) auto; align-items:center; gap:.5rem; color:#dce7f4; font-size:.73rem; }
 [data-ui="advanced"] .referenceDonutLegend i { width:9px; height:9px; border-radius:3px; }
 [data-ui="advanced"] .referenceDonutLegend strong { font-size:.73rem; font-variant-numeric:tabular-nums; }
-[data-ui="advanced"] .referenceInsightGrid { grid-template-columns:minmax(0,1fr); }
+[data-ui="advanced"] .referenceInsightGrid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 [data-ui="advanced"] .referenceCitationVisual { display:grid; grid-template-columns:minmax(120px,.75fr) minmax(0,1.4fr); align-items:center; gap:1rem; }
 [data-ui="advanced"] .referenceCitationDonut { width:min(100%,145px); }
 [data-ui="advanced"] .referenceDomainList { gap:.7rem; }
@@ -491,4 +491,16 @@
 @media (max-width:899px) {
   [data-ui="advanced"] .dashTop { flex-wrap:nowrap; }
   [data-ui="advanced"] .notificationPopover { right:-3.2rem; }
+}
+
+[data-ui="advanced"] .systemStatusBar { position:fixed; left:266px; right:16px; bottom:12px; z-index:35; }
+[data-ui="advanced"] .dashMain { padding-bottom:7.5rem; }
+[data-ui="advanced"] .advPlanHead span.planActive { color:#4be0b1; background:rgba(23,204,150,.13); }
+@media (max-width:899px) {
+  [data-ui="advanced"] .referenceInsightGrid { grid-template-columns:minmax(0,1fr); }
+  [data-ui="advanced"] .systemStatusBar { left:10px; right:10px; bottom:8px; padding:.55rem; gap:.35rem; }
+  [data-ui="advanced"] .systemStatusBar > div { gap:.35rem; }
+  [data-ui="advanced"] .systemStatusBar i { width:22px; height:22px; font-size:.7rem; }
+  [data-ui="advanced"] .systemStatusBar strong { font-size:.62rem; }
+  [data-ui="advanced"] .systemStatusBar small { font-size:.58rem; }
 }
