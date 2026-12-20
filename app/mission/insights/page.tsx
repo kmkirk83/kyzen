@@ -20,7 +20,6 @@ export default function CompetitorIntelPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    setLoading(true);
     try {
       const response = await fetch("/api/visibility/measure");
       const data = await response.json();
@@ -64,7 +63,7 @@ export default function CompetitorIntelPage() {
   return (
     <MissionShell bodyClassName="competitorIntelLayout">
       <section className="mCard">
-        <div className="mCardHead"><div><h2>Competitor Intelligence</h2><p>Compare AI visibility using matched prompts, providers, and answer surfaces. No estimated competitor scores.</p></div><button type="button" className="filterSelect" onClick={() => void refresh()}>Refresh data</button></div>
+        <div className="mCardHead"><div><h2>Competitor Intelligence</h2><p>Compare AI visibility using matched prompts, providers, and answer surfaces. No estimated competitor scores.</p></div><button type="button" className="filterSelect" onClick={() => { setLoading(true); void refresh(); }}>Refresh data</button></div>
         <div className="competitorSummary">
           <div><span>Tracked brands</span><strong>{comparison.totals.length}</strong></div>
           <div><span>Comparable prompt/provider pairs</span><strong>{comparison.comparable.length}</strong></div>
