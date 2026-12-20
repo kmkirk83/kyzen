@@ -11,6 +11,7 @@ type Run = {
 
 export default function CompetitorIntelPage() {
   const [runs, setRuns] = useState<Run[]>([]);
+  const [primaryBrandName, setPrimaryBrandName] = useState<string | null>(null);
   const [brandName, setBrandName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [surface, setSurface] = useState("answer_engines");
@@ -28,11 +29,16 @@ export default function CompetitorIntelPage() {
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to load competitor evidence."); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+    fetch("/api/dashboard/search-index").then((response) => response.ok ? response.json() : null).then((data) => {
+      if (typeof data?.primaryBrandName === "string") setPrimaryBrandName(data.primaryBrandName);
+    }).catch(() => {});
+  }, [refresh]);
 
   const comparison = useMemo(() => {
     const brands = [...new Set(runs.map((run) => run.brandName))];
-    const primary = brands.sort((a, b) => runs.filter((run) => run.brandName === b).length - runs.filter((run) => run.brandName === a).length)[0];
+    const primary = primaryBrandName ?? (brands.length === 1 ? brands[0] : null);
     const keys = new Map<string, Set<string>>();
     const mentions = new Map<string, Map<string, number>>();
     runs.forEach((run) => {
@@ -46,7 +52,7 @@ export default function CompetitorIntelPage() {
     const totals = brands.map((brand) => ({ brand, mentions: comparable.reduce((sum, key) => sum + (mentions.get(brand)?.get(key) ?? 0), 0), runs: runs.filter((run) => run.brandName === brand) }));
     const total = totals.reduce((sum, item) => sum + item.mentions, 0);
     return { primary, comparable, totals: totals.map((item) => ({ ...item, share: total ? item.mentions / total * 100 : null, average: item.runs.reduce((sum, run) => sum + run.scores.overall, 0) / (item.runs.length || 1) })).sort((a,b) => (b.share ?? -1) - (a.share ?? -1)) };
-  }, [runs]);
+  }, [runs, primaryBrandName]);
 
   async function measureCompetitor(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setMeasuring(true); setError(null); setNotice(null);
