@@ -32,6 +32,10 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
   const visibility = validRuns.length
     ? validRuns.reduce((sum, run) => sum + run.scores.overall, 0) / validRuns.length
     : null;
+  const trendValues = [...validRuns]
+    .filter((run) => Number.isFinite(Date.parse(run.response.measuredAt)))
+    .sort((a, b) => Date.parse(a.response.measuredAt) - Date.parse(b.response.measuredAt))
+    .map((run) => run.scores.overall);
   const citations = primaryRuns.flatMap((run) => run.response.citations ?? []);
   const sourceUrls = new Set(citations.map((citation) => citation.url).filter(Boolean));
   const domains = new Map<string, number>();
@@ -89,7 +93,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
   return (
     <section id="adv-overview" className="referenceOverview" aria-labelledby="reference-overview-title">
 
-      <DashboardMobilePreview visibility={visibility} rank={averageRank} share={primaryShare ?? null} sources={sourceUrls.size} />
+      <DashboardMobilePreview visibility={visibility} rank={averageRank} share={primaryShare ?? null} sources={sourceUrls.size} trend={trendValues} />
 
       <div className="referenceMetricGrid">
         <article className="referenceMetricCard referenceMetricPrimary">
