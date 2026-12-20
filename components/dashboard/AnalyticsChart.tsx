@@ -61,7 +61,7 @@ export function AnalyticsChart({ runs, range, onRangeChange, primaryBrand }: { r
   const y = (value: number) => top + (100 - Math.max(0, Math.min(100, value))) / 100 * plotHeight;
   const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${x(point.date)} ${y(point.value)}`).join(" ");
   const areaPath = points.length ? `${linePath} L ${x(points[points.length - 1].date)} ${top + plotHeight} L ${x(points[0].date)} ${top + plotHeight} Z` : "";
-  const benchmarkPath = competitorPoints.filter((point) => point.date.getTime() >= firstTime && point.date.getTime() <= lastTime).map((point, index, filtered) => `${index === 0 ? "M" : "L"} ${x(point.date)} ${y(point.value)}`).join(" ");
+  const benchmarkPath = competitorPoints.filter((point) => point.date.getTime() >= firstTime && point.date.getTime() <= lastTime).map((point, index) => `${index === 0 ? "M" : "L"} ${x(point.date)} ${y(point.value)}`).join(" ");
   const latest = points[points.length - 1];
   const first = points[0];
   const delta = latest && first && points.length > 1 ? latest.value - first.value : null;
