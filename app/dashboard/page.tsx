@@ -8,6 +8,7 @@ import type { EngineRank } from "@/lib/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
 import { AnalyticsChart } from "@/components/dashboard/AnalyticsChart";
 import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
+import type { ChartRange } from "@/components/dashboard/AnalyticsChart";
 
 const CATEGORY_INFO = {
   visibility: {
@@ -135,6 +136,9 @@ export default function DashboardPage() {
     providers?: string[];
   } | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(true);
+  const [dateRange, setDateRange] = useState<ChartRange>("30d");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [appHealth, setAppHealth] = useState<"checking" | "healthy" | "unavailable">("checking");
 
   useEffect(() => {
     try {
@@ -168,6 +172,8 @@ export default function DashboardPage() {
 
 
   const hasLive = Boolean(liveAgg?.liveCount && liveAgg.liveCount > 0);
+  const recentActivity = evidence.filter((run) => Number.isFinite(Date.parse(run.response.measuredAt)) && Date.now() - Date.parse(run.response.measuredAt) < 7 * 24 * 60 * 60 * 1000).length;
+  useEffect(() => { fetch("/api/health").then((response) => response.ok ? response.json() : null).then((data) => setAppHealth(data?.status === "ok" ? "healthy" : "unavailable")).catch(() => setAppHealth("unavailable")); }, []);
   useEffect(() => {
     fetch("/api/auth/me")
       .then((response) => response.ok ? response.json() : null)
@@ -229,53 +235,22 @@ export default function DashboardPage() {
   return (
     <div className="dashRoot" data-ui={uiMode}>
       <header className="dashTop">
-        <div className="dashBrand">
-          <span className="dashLogo">kyzen</span>
-          <span className="dashMeta">
-            {visibleEvidence[0]?.brandName ?? "Workspace"}
-          </span>
-        </div>
+        <div className="dashTopSpacer" />
         <label className="dashSearch">
           <span aria-hidden="true">⌕</span>
-          <input
-            type="search"
-            aria-label="Search prompts, topics, or competitors"
-            placeholder="Search prompts, topics, or competitors..."
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-          />
+          <input type="search" aria-label="Search prompts, topics, or competitors" placeholder="Search prompts, topics, or competitors..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
           {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear search">×</button>}
         </label>
         <div className="dashTopActions">
-          <div className="modeToggle" role="group" aria-label="Interface density">
-            <button
-              type="button"
-              className={uiMode === "classic" ? "active" : ""}
-              onClick={() => setUiModePersist("classic")}
-              title="Spacious buyer-facing layout"
-            >
-              Classic
-            </button>
-            <button
-              type="button"
-              className={uiMode === "advanced" ? "active" : ""}
-              onClick={() => setUiModePersist("advanced")}
-              title="Dense power-user layout"
-            >
-              Advanced
-            </button>
+          <div className="notificationWrap">
+            <button type="button" className="notificationButton" aria-label="Open activity notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((value) => !value)}>♧{recentActivity > 0 && <span className="notificationCount">{recentActivity > 9 ? "9+" : recentActivity}</span>}</button>
+            {notificationsOpen && <div className="notificationPopover">
+              <div className="notificationPopoverHead"><strong>Recent activity</strong><button type="button" onClick={() => setNotificationsOpen(false)} aria-label="Close notifications">×</button></div>
+              {evidence.slice(0, 4).length ? evidence.slice(0, 4).map((run) => <div className="notificationItem" key={run.id}><span className="notificationDot" /><div><strong>{run.brandName} measured</strong><small>{run.prompt}</small><time>{new Date(run.response.measuredAt).toLocaleString()}</time></div></div>) : <p className="notificationEmpty">No measurement activity yet. Run a measurement to populate this feed.</p>}
+            </div>}
           </div>
-          <button
-            type="button"
-            className="hamburger"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
+          <div className="topProfile"><span className="topAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0,2).toUpperCase()}</span><span><strong>{sessionUser?.name ?? sessionUser?.email ?? "Workspace"}</strong><small>{sessionUser?.role ?? "Workspace account"}</small></span></div>
+          <button type="button" className="hamburger" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}><span /><span /><span /></button>
         </div>
       </header>
 
@@ -312,113 +287,41 @@ export default function DashboardPage() {
 
       <div className={uiMode === "advanced" ? "dashShell" : undefined}>
         {uiMode === "advanced" && (
-          <aside className="advSidebar" aria-label="Advanced navigation">
+          <aside className="advSidebar" aria-label="Primary navigation">
             <div className="advSidebarBrand">
-              <div className="advSidebarLogo">K</div>
-              <div>
-                <div className="advSidebarTitle">KYZEN</div>
-                <div className="advSidebarSub">AI visibility</div>
-              </div>
+              <div className="advBrandMark" aria-hidden="true"><span /><span /><span /></div>
+              <div><div className="advSidebarTitle">Kyzen</div><div className="advSidebarSub">AI Visibility Intelligence</div></div>
             </div>
             <nav className="advNav">
-              <button
-                type="button"
-                className={activeSection === "overview" ? "active" : ""}
-                onClick={() => {
-                  setActiveSection("overview");
-                  document
-                    .getElementById("adv-overview")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-              >
-                <span className="advNavIcon" aria-hidden="true">
-                  ⌂
-                </span>
-                Dashboard
-              </button>
-              <button
-                type="button"
-                className={activeSection === "evidence" ? "active" : ""}
-                onClick={() => {
-                  setActiveSection("evidence");
-                  document
-                    .getElementById("reference-citations")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-              >
-                <span className="advNavIcon" aria-hidden="true">
-                  ▤
-                </span>
-                Citations & Sources
-              </button>
-              <Link href="/mission/insights" className="advNavLink">
-                <span className="advNavIcon" aria-hidden="true">◈</span>
-                Competitor Intel
-              </Link>
-              <button type="button" onClick={() => document.getElementById("analytics-heading")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-                <span className="advNavIcon" aria-hidden="true">↗</span>
-                Trend Analytics
-              </button>
-              <button type="button" onClick={() => document.getElementById("reference-recommendations")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-                <span className="advNavIcon" aria-hidden="true">✧</span>
-                Recommendations
-              </button>
-              <Link href="/mission" className="advNavLink">
-                <span className="advNavIcon" aria-hidden="true">⌘</span>
-                Mission Control
-              </Link>
-              <button
-                type="button"
-                className={activeSection === "settings" ? "active" : ""}
-                onClick={() => {
-                  setActiveSection("settings");
-                  setMenuOpen(true);
-                }}
-              >
-                <span className="advNavIcon" aria-hidden="true">
-                  ⚙
-                </span>
-                Settings
-              </button>
+              <button type="button" className={activeSection === "overview" ? "active" : ""} onClick={() => { setActiveSection("overview"); document.getElementById("adv-overview")?.scrollIntoView({behavior:"smooth",block:"start"}); }}><span className="advNavIcon">⌂</span>Dashboard</button>
+              <Link href="/mission/insights" className="advNavLink"><span className="advNavIcon">◇</span>Competitor Intel</Link>
+              <Link href="/mission/measurements" className="advNavLink"><span className="advNavIcon">↗</span>Prompt Tracking</Link>
+              <Link href="/mission/evidence" className="advNavLink"><span className="advNavIcon">▤</span>Citations &amp; Sources</Link>
+              <button type="button" onClick={() => document.getElementById("analytics-heading")?.scrollIntoView({behavior:"smooth",block:"start"})}><span className="advNavIcon">⌁</span>Trend Analytics</button>
+              <button type="button" onClick={() => document.getElementById("reference-recommendations")?.scrollIntoView({behavior:"smooth",block:"start"})}><span className="advNavIcon">✧</span>Recommendations</button>
+              <Link href="/mission" className="advNavLink"><span className="advNavIcon">⌘</span>Mission Control</Link>
+              <Link href="/mission/settings" className="advNavLink"><span className="advNavIcon">⚙</span>Settings</Link>
             </nav>
-            <div className="advDemoBadge">
-              <span className="advDemoDot" />
-              {liveAgg?.liveCount ? `LIVE EVIDENCE · ${liveAgg.liveCount} runs` : evidenceLoading ? "LOADING EVIDENCE" : "AWAITING MEASUREMENTS"}
-            </div>
-            <div className="advUser">
-              <div className="advAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0, 2).toUpperCase()}</div>
-              <div className="advUserMeta">
-                <span className="advUserName">{sessionUser?.name ?? sessionUser?.email ?? "Workspace user"}</span>
-                <span className="advUserRole">{sessionUser?.role ?? "Not signed in"}</span>
-              </div>
-            </div>
+            <section className="advPlanCard"><div className="advPlanHead"><strong>♛ Workspace Plan</strong><span>Details pending</span></div><p>Subscription status is not connected to this dashboard yet.</p><Link href="/mission/settings">Manage plan →</Link></section>
+            <section className="advHelpCard"><strong>Need help?</strong><p>Explore setup and product guidance.</p><Link href="/start">Help &amp; product tour →</Link></section>
+            <div className="advUser"><div className="advAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0,2).toUpperCase()}</div><div className="advUserMeta"><span className="advUserName">{sessionUser?.name ?? sessionUser?.email ?? "Workspace user"}</span><span className="advUserRole">{sessionUser?.role ?? "Not signed in"}</span></div></div>
           </aside>
-        )}
+
         <div className={uiMode === "advanced" ? "dashContent" : undefined}>
           <main className="dashMain">
-            <div className={`modeBanner ${liveAgg && liveAgg.count > 0 ? "modeBanner-live" : "modeBanner-sample"}`}>
-              {liveAgg && liveAgg.count > 0 ? (
-                <>
-                  <strong>{hasLive ? "Live measurements" : "Measurements"}{providerLabel}</strong>
-                  <span>
-                    {liveAgg.count} recorded run(s)
-                    {typeof liveAgg.liveCount === "number" ? ` · ${liveAgg.liveCount} live` : ""}
-                    {liveAgg.persisted ? " · persisted for this workspace" : " · session memory"}.
-                  </span>
-                </>
-              ) : (
-                <>
-                  <strong>Waiting for measurement evidence</strong>
-                  <span>Complete <a href="/onboarding">onboarding</a> or run a measurement to populate this workspace. No sample scores are substituted.</span>
-                </>
-              )}
+            <div className="referencePageHeading">
+              <div><h1>Your AI Visibility at a Glance</h1><p>Real measurements. Real citations. Real competitive intelligence.</p></div>
+              <div className="referenceHeadingControls">
+                <span className={hasLive ? "referenceLive isLive" : "referenceLive"}><i />{hasLive ? "Live" : "Evidence status"}<small>{evidence.length ? "Updated " + new Date(evidence[0].response.measuredAt).toLocaleString() : evidenceLoading ? "Loading measurements" : "Awaiting first measurement"}</small></span>
+                <label className="dateRangeControl"><span aria-hidden="true">▦</span><select aria-label="Dashboard date range" value={dateRange} onChange={(event) => setDateRange(event.target.value as ChartRange)}><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="90d">Last 90 Days</option><option value="all">All Time</option></select></label>
+              </div>
             </div>
-
-            <ReferenceOverview runs={visibleEvidence} />
-
+            <ReferenceOverview runs={visibleEvidence} range={dateRange} onRangeChange={setDateRange} />
 
 
-            <AnalyticsChart runs={visibleEvidence} />
+
+
+
 
             <section id="adv-measurements" className="surfaceSection">
               <h2>Performance by surface</h2>
@@ -546,6 +449,14 @@ export default function DashboardPage() {
               </div>
             </section>
 
+            <section className="systemStatusBar" aria-label="System status">
+              <div><i className={appHealth === "healthy" ? "statusCheck" : "statusPending"}>{appHealth === "healthy" ? "✓" : "•"}</i><span><strong>Application Health</strong><small>{appHealth === "healthy" ? "Operational" : appHealth === "checking" ? "Checking…" : "Unavailable"}</small></span></div>
+              <div><i className={evidenceLoading ? "statusPending" : "statusCheck"}>{evidenceLoading ? "•" : "✓"}</i><span><strong>Tenant Evidence</strong><small>{evidenceLoading ? "Loading" : evidence.length + " recorded runs"}</small></span></div>
+              <div><i className="statusCheck">✓</i><span><strong>Citation Sources</strong><small>{visibleEvidence.reduce((sum, run) => sum + (run.response.citations?.length ?? 0), 0)} citation records</small></span></div>
+              <div><i className="statusCheck">✓</i><span><strong>AI Providers</strong><small>{(liveAgg?.providers ?? []).filter((provider) => provider !== "mock").join(", ") || "No live provider confirmed"}</small></span></div>
+              <div><i className={appHealth === "healthy" ? "statusCheck" : "statusPending"}>{appHealth === "healthy" ? "✓" : "•"}</i><span><strong>Deployment</strong><small>{appHealth === "healthy" ? "Runtime responding" : "Status unverified"}</small></span></div>
+              <strong className={appHealth === "healthy" ? "systemOverall healthy" : "systemOverall"}>{appHealth === "healthy" ? "Application Operational ✓" : "Checking system status"}</strong>
+            </section>
             <section className="howSection">
               <h2>How scoring works</h2>
               <p>
