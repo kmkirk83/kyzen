@@ -137,6 +137,8 @@ export default function DashboardPage() {
   const [dateRange, setDateRange] = useState<ChartRange>("30d");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [appHealth, setAppHealth] = useState<"checking" | "healthy" | "unavailable">("checking");
+  const [subscription, setSubscription] = useState<{ plan: string; status: string; currentPeriodEnd: string | null } | null>(null);
+  const [billingAvailable, setBillingAvailable] = useState(false);
 
 ;
 
@@ -155,6 +157,7 @@ export default function DashboardPage() {
 
   const hasLive = Boolean(liveAgg?.liveCount && liveAgg.liveCount > 0);
   const recentActivity = evidence.filter((run) => Number.isFinite(Date.parse(run.response.measuredAt)) && Date.now() - Date.parse(run.response.measuredAt) < 7 * 24 * 60 * 60 * 1000).length;
+  useEffect(() => { fetch("/api/billing/status").then((response) => response.ok ? response.json() : null).then((data) => { setBillingAvailable(Boolean(data?.available)); setSubscription(data?.subscription ?? null); }).catch(() => setBillingAvailable(false)); }, []);
   useEffect(() => { fetch("/api/health").then((response) => response.ok ? response.json() : null).then((data) => setAppHealth(data?.status === "ok" ? "healthy" : "unavailable")).catch(() => setAppHealth("unavailable")); }, []);
   useEffect(() => {
     fetch("/api/auth/me")
@@ -289,7 +292,7 @@ export default function DashboardPage() {
               <Link href="/mission" className="advNavLink"><span className="advNavIcon">⌘</span>Mission Control</Link>
               <Link href="/mission/settings" className="advNavLink"><span className="advNavIcon">⚙</span>Settings</Link>
             </nav>
-            <section className="advPlanCard"><div className="advPlanHead"><strong>♛ Workspace Plan</strong><span>Details pending</span></div><p>Subscription status is not connected to this dashboard yet.</p><Link href="/mission/settings">Manage plan →</Link></section>
+            <section className="advPlanCard"><div className="advPlanHead"><strong>♛ {subscription?.plan ?? "Workspace Plan"}</strong><span className={subscription?.status === "ACTIVE" ? "planActive" : ""}>{subscription?.status ? subscription.status.replace("_", " ") : billingAvailable ? "No plan" : "Unavailable"}</span></div><p>{subscription?.currentPeriodEnd ? "Renewal: " + new Date(subscription.currentPeriodEnd).toLocaleDateString() : subscription ? "No renewal date recorded." : billingAvailable ? "No subscription is recorded for this workspace." : "Subscription information is not available."}</p><Link href="/mission/settings">Manage plan →</Link></section>
             <section className="advHelpCard"><strong>Need help?</strong><p>Explore setup and product guidance.</p><Link href="/start">Help &amp; product tour →</Link></section>
             <div className="advUser"><div className="advAvatar">{(sessionUser?.name ?? sessionUser?.email ?? "WK").slice(0,2).toUpperCase()}</div><div className="advUserMeta"><span className="advUserName">{sessionUser?.name ?? sessionUser?.email ?? "Workspace user"}</span><span className="advUserRole">{sessionUser?.role ?? "Not signed in"}</span></div></div>
           </aside>
