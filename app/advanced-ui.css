@@ -479,3 +479,16 @@
   [data-ui="advanced"] .referenceDonut { width:145px; }
   [data-ui="advanced"] .referenceDonutLegend { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+[data-ui="advanced"] .analyticsLegend { display:flex; flex-wrap:wrap; gap:.8rem; margin-top:.7rem; color:#91a5bd; font-size:.66rem; }
+[data-ui="advanced"] .analyticsLegend span { display:inline-flex; align-items:center; gap:.35rem; }
+[data-ui="advanced"] .analyticsLegend i { display:inline-block; width:13px; height:3px; border-radius:9px; background:#18d5b4; }
+[data-ui="advanced"] .analyticsLegend .legendCompetitor { background:repeating-linear-gradient(90deg,#9baec5 0 5px,transparent 5px 8px); }
+[data-ui="advanced"] .analyticsLegend .legendIndustry { background:repeating-linear-gradient(90deg,#9b4dd8 0 5px,transparent 5px 8px); }
+[data-ui="advanced"] .analyticsBenchmark { fill:none; stroke:#9baec5; stroke-width:2; stroke-dasharray:7 6; opacity:.9; }
+[data-ui="advanced"] .analyticsInfo { color:#8da4bd; font-size:.85em; vertical-align:middle; }
+[data-ui="advanced"] .referenceInsightGrid { grid-template-columns:minmax(0,1fr); }
+@media (max-width:899px) {
+  [data-ui="advanced"] .dashTop { flex-wrap:nowrap; }
+  [data-ui="advanced"] .notificationPopover { right:-3.2rem; }
+}
