@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
       prisma.brand.findMany({
         where: { organizationId: tenant.organizationId },
         select: { id: true, name: true, competitors: { select: { id: true, name: true } } },
-        orderBy: { name: "asc" },
+        orderBy: { createdAt: "asc" },
       }),
       prisma.evaluationPrompt.findMany({
         where: { organizationId: tenant.organizationId, active: true },
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
       ...brands.flatMap((brand) => brand.competitors.map((competitor) => ({ id: competitor.id, label: competitor.name, type: "Competitor", href: "/mission/insights" }))),
       ...prompts.map((prompt) => ({ id: prompt.id, label: prompt.text, type: "Prompt", href: "/mission/prompts" })),
     ];
-    return NextResponse.json({ items });
+    return NextResponse.json({ items, primaryBrandName: brands[0]?.name ?? null });
   } catch {
     return NextResponse.json({ items: [] }, { status: 503 });
   }
