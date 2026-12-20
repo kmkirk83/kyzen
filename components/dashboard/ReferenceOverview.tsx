@@ -167,7 +167,6 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
         </article>
 
 
-      </div>
 
       <article id="reference-recommendations" className="referenceInsightCard referenceRecommendations">
         <div className="referenceCardHead">
@@ -188,6 +187,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
           <div className="referenceEmpty"><strong>No immediate evidence gaps detected</strong><span>Continue measuring to keep recommendations current.</span></div>
         )}
       </article>
+      </div>
     </section>
   );
 }
