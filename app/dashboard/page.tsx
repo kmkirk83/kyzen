@@ -43,7 +43,6 @@ const CATEGORY_INFO = {
 type InfoKey = keyof typeof CATEGORY_INFO;
 type UiMode = "classic" | "advanced";
 
-const UI_MODE_KEY = "kyzen-ui-mode";
 
 function scoreTone(n: number) {
   if (n >= 70) return "good";
@@ -119,7 +118,7 @@ type EvidenceRun = {
 
 export default function DashboardPage() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [uiMode, setUiMode] = useState<UiMode>("advanced");
+  const [uiMode] = useState<UiMode>("advanced");
   const [activeSection, setActiveSection] = useState<
     "overview" | "measurements" | "evidence" | "settings"
   >("overview");
@@ -139,15 +138,7 @@ export default function DashboardPage() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [appHealth, setAppHealth] = useState<"checking" | "healthy" | "unavailable">("checking");
 
-  useEffect(() => {
-    try {
-      const ui = localStorage.getItem(UI_MODE_KEY) as UiMode | null;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore persisted interface preference after hydration.
-      if (ui === "classic" || ui === "advanced") setUiMode(ui);
-    } catch {
-      /* ignore */
-    }
-  }, []);
+;
 
   useEffect(() => {
     fetch("/api/visibility/measure")
@@ -196,6 +187,15 @@ export default function DashboardPage() {
     });
   }, [evidence, searchQuery]);
 
+  const dashboardEvidence = useMemo(() => {
+    if (dateRange === "all" || visibleEvidence.length === 0) return visibleEvidence;
+    const days = Number.parseInt(dateRange, 10);
+    const latest = visibleEvidence.map((run) => Date.parse(run.response.measuredAt)).filter(Number.isFinite).sort((a, b) => b - a)[0];
+    if (!latest) return visibleEvidence;
+    const cutoff = latest - days * 24 * 60 * 60 * 1000;
+    return visibleEvidence.filter((run) => Date.parse(run.response.measuredAt) >= cutoff);
+  }, [visibleEvidence, dateRange]);
+
   const surfaceSummaries = useMemo(() => {
     const definitions = [
       ["answer_engines", "Answer engines"],
@@ -203,7 +203,7 @@ export default function DashboardPage() {
       ["search_overviews", "Search overviews"],
     ] as const;
     return definitions.flatMap(([key, label]) => {
-      const runs = visibleEvidence.filter((run) => run.surface === key);
+      const runs = dashboardEvidence.filter((run) => run.surface === key);
       if (!runs.length) return [];
       const average = (field: "coverage" | "trust" | "sentiment") =>
         Math.round(runs.reduce((total, run) => total + run.scores[field], 0) / runs.length);
@@ -212,7 +212,7 @@ export default function DashboardPage() {
       const sentiment = average("sentiment");
       return [{ key, label, coverage, trust, sentiment, score: compositeScore(coverage, trust, sentiment), count: runs.length }];
     });
-  }, [visibleEvidence]);
+  }, [dashboardEvidence]);
 
   const providers = liveAgg?.providers ?? [];
   const providerLabel = hasLive
@@ -221,7 +221,7 @@ export default function DashboardPage() {
       ? " (mock provider)"
       : "";
 
-  const engineRanks = visibleEvidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ?? [];
+  const engineRanks = dashboardEvidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ?? [];
 
   return (
     <div className="dashRoot" data-ui={uiMode}>
@@ -303,7 +303,7 @@ export default function DashboardPage() {
                 <label className="dateRangeControl"><span aria-hidden="true">▦</span><select aria-label="Dashboard date range" value={dateRange} onChange={(event) => setDateRange(event.target.value as ChartRange)}><option value="7d">Last 7 Days</option><option value="30d">Last 30 Days</option><option value="90d">Last 90 Days</option><option value="all">All Time</option></select></label>
               </div>
             </div>
-            <ReferenceOverview runs={visibleEvidence} range={dateRange} onRangeChange={setDateRange} />
+            <ReferenceOverview runs={dashboardEvidence} range={dateRange} onRangeChange={setDateRange} />
 
 
 
