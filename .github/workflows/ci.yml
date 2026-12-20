@@ -50,7 +50,7 @@ jobs:
           cache: npm
 
       - name: Apply non-breaking dependency security fixes
-        run: npm audit fix --no-fund || true
+        run: npm update --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Commit updated dependency lockfile
         run: |
