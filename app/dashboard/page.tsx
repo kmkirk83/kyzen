@@ -273,7 +273,7 @@ export default function DashboardPage() {
         <nav className="sideNav">
           <Link href="/dashboard" onClick={() => setMenuOpen(false)}>Dashboard</Link>
           <Link href="/mission/insights" onClick={() => setMenuOpen(false)}>Competitor Intel</Link>
-          <Link href="/mission/measurements" onClick={() => setMenuOpen(false)}>Prompt Tracking</Link>
+          <Link href="/mission/prompts" onClick={() => setMenuOpen(false)}>Prompt Tracking</Link>
           <Link href="/mission/evidence" onClick={() => setMenuOpen(false)}>Citations &amp; Sources</Link>
           <a href="#analytics-heading" onClick={() => setMenuOpen(false)}>Trend Analytics</a>
           <a href="#reference-recommendations" onClick={() => setMenuOpen(false)}>Recommendations</a>
@@ -295,7 +295,7 @@ export default function DashboardPage() {
             <nav className="advNav">
               <button type="button" className={activeSection === "overview" ? "active" : ""} onClick={() => { setActiveSection("overview"); document.getElementById("adv-overview")?.scrollIntoView({behavior:"smooth",block:"start"}); }}><span className="advNavIcon">⌂</span>Dashboard</button>
               <Link href="/mission/insights" className="advNavLink"><span className="advNavIcon">◇</span>Competitor Intel</Link>
-              <Link href="/mission/measurements" className="advNavLink"><span className="advNavIcon">↗</span>Prompt Tracking</Link>
+              <Link href="/mission/prompts" className="advNavLink"><span className="advNavIcon">↗</span>Prompt Tracking</Link>
               <Link href="/mission/evidence" className="advNavLink"><span className="advNavIcon">▤</span>Citations &amp; Sources</Link>
               <button type="button" onClick={() => document.getElementById("analytics-heading")?.scrollIntoView({behavior:"smooth",block:"start"})}><span className="advNavIcon">⌁</span>Trend Analytics</button>
               <button type="button" onClick={() => document.getElementById("reference-recommendations")?.scrollIntoView({behavior:"smooth",block:"start"})}><span className="advNavIcon">✧</span>Recommendations</button>
