@@ -41,6 +41,9 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
   const otherDomainCount = sortedDomains.slice(4).reduce((sum, [, count]) => sum + count, 0);
   const domainRows = [...topDomains, ...(otherDomainCount ? [["Others", otherDomainCount] as [string, number]] : [])];
   const citationTotal = [...domains.values()].reduce((sum, count) => sum + count, 0);
+  const domainColors = ["#16cbb3", "#258cf0", "#8745d7", "#ef8748", "#7892ad"];
+  let domainCursor = 0;
+  const citationGradient = domainRows.map((item, index) => { const start = domainCursor; domainCursor += citationTotal ? (item[1] / citationTotal) * 100 : 0; return `${domainColors[index % domainColors.length]} ${start}% ${domainCursor}%`; }).join(", ");
   const liveRuns = runs.filter((run) => run.evidence?.isLive).length;
   const liveRanks = runs.filter((run) => run.evidence?.isLive).flatMap((run) => run.engineRanks ?? []).map((rank) => rank.mentionRank).filter((rank): rank is number => typeof rank === "number" && Number.isFinite(rank));
   const averageRank = liveRanks.length ? liveRanks.reduce((sum, rank) => sum + rank, 0) / liveRanks.length : null;
@@ -90,12 +93,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
 
   return (
     <section id="adv-overview" className="referenceOverview" aria-labelledby="reference-overview-title">
-      <div className="referenceOverviewHead">
-        <div>
-          <p className="referenceEyebrow">AI visibility intelligence</p>
-          <h1 id="reference-overview-title">Your AI Visibility at a Glance</h1>
-          <p>Real measurements. Real citations. Real competitive intelligence.</p>
-        </div>
+
         <div className={liveRuns > 0 ? "referenceLive isLive" : "referenceLive"}>
           <span />
           {liveRuns > 0 ? "Live evidence" : "Evidence status"}
@@ -142,7 +140,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
             <Link href="/mission/evidence">View all →</Link>
           </div>
           {topDomains.length ? (
-            <div className="referenceDomainList">
+            <div className="referenceCitationVisual"><div className="referenceDonut referenceCitationDonut" style={{ background: citationGradient }}><div><strong>{sourceUrls.size}</strong><span>Sources</span></div></div><div className="referenceDomainList">
               {domainRows.map(([domain, count]) => (
                 <div className="referenceDomainRow" key={domain}>
                   <span className="referenceDomainGlyph">{domain === "google.com" ? "G" : domain === "youtube.com" ? "▶" : domain === "reddit.com" ? "r/" : domain === "wikipedia.org" ? "W" : domain === "Others" ? "◎" : domain.slice(0, 1).toUpperCase()}</span>
@@ -151,7 +149,7 @@ export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[];
                   <strong>{citationTotal ? `${((count / citationTotal) * 100).toFixed(1)}%` : "—"}</strong>
                 </div>
               ))}
-            </div>
+            </div></div>
           ) : (
             <div className="referenceEmpty"><strong>No citation domains yet</strong><span>Run a measurement that returns source URLs to populate this intelligence panel.</span></div>
           )}
