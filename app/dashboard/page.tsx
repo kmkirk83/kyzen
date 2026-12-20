@@ -6,7 +6,6 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { compositeScore } from "@/lib/visibility-summary";
 import type { EngineRank } from "@/lib/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
-import { AnalyticsChart } from "@/components/dashboard/AnalyticsChart";
 import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
 import type { ChartRange } from "@/components/dashboard/AnalyticsChart";
 
@@ -161,14 +160,6 @@ export default function DashboardPage() {
       .finally(() => setEvidenceLoading(false));
   }, []);
 
-  function setUiModePersist(next: UiMode) {
-    setUiMode(next);
-    try {
-      localStorage.setItem(UI_MODE_KEY, next);
-    } catch {
-      /* ignore */
-    }
-  }
 
 
   const hasLive = Boolean(liveAgg?.liveCount && liveAgg.liveCount > 0);
