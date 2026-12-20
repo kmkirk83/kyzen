@@ -12,6 +12,7 @@ type Run = {
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: { measuredAt: string; citations: Citation[]; provider?: string; model?: string };
   evidence?: { isLive: boolean; mentioned: boolean; mentionCount: number };
+  engineRanks?: Array<{ mentionRank: number | null }>;
 };
 
 function domainFromUrl(value?: string) {
