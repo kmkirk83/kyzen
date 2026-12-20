@@ -25,9 +25,10 @@ function domainFromUrl(value?: string) {
   }
 }
 
-export function ReferenceOverview({ runs, range, onRangeChange }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void }) {
-  const primaryBrand = [...new Set(runs.map((run) => run.brandName))].sort((a, b) => runs.filter((run) => run.brandName === b).length - runs.filter((run) => run.brandName === a).length)[0];
-  const primaryRuns = primaryBrand ? runs.filter((run) => run.brandName === primaryBrand) : runs;
+export function ReferenceOverview({ runs, range, onRangeChange, primaryBrandName }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void; primaryBrandName: string | null }) {
+  const uniqueBrands = [...new Set(runs.map((run) => run.brandName))];
+  const primaryBrand = primaryBrandName ?? (uniqueBrands.length === 1 ? uniqueBrands[0] : null);
+  const primaryRuns = primaryBrand ? runs.filter((run) => run.brandName === primaryBrand) : [];
   const validRuns = primaryRuns.filter((run) => Number.isFinite(run.scores.overall));
   const visibility = validRuns.length
     ? validRuns.reduce((sum, run) => sum + run.scores.overall, 0) / validRuns.length
