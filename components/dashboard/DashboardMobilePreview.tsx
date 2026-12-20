@@ -1,7 +1,14 @@
 import Link from "next/link";
 
-export function DashboardMobilePreview({ visibility, rank, share, sources }: { visibility: number | null; rank: number | null; share: number | null; sources: number }) {
+export function DashboardMobilePreview({ visibility, rank, share, sources, trend }: { visibility: number | null; rank: number | null; share: number | null; sources: number; trend: number[] }) {
   const score = visibility === null ? 0 : Math.max(0, Math.min(100, visibility));
+  const trendPath = trend.length > 1
+    ? trend.map((value, index) => {
+        const x = (index / (trend.length - 1)) * 220;
+        const y = 38 - (Math.max(0, Math.min(100, value)) / 100) * 32;
+        return `${index === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }).join(" ")
+    : "";
   return (
     <aside className="dashboardPhonePreview" aria-label="Live mobile dashboard preview">
       <div className="phoneFrame">
@@ -13,7 +20,9 @@ export function DashboardMobilePreview({ visibility, rank, share, sources }: { v
         <div className="phoneGauge" style={{ background: `conic-gradient(from 220deg, #17d5a8 0%, #17d5a8 ${score * .78}%, #2c4964 ${score * .78}% 78%, transparent 78% 100%)` }}>
           <div><strong>{visibility === null ? "—" : visibility.toFixed(1) + "%"}</strong><span>Visibility Score</span></div>
         </div>
-        <div className="phoneTrend"><svg viewBox="0 0 220 44" role="img" aria-label="Visibility trend sparkline"><path d="M0 31 C18 24 24 34 43 25 S68 28 83 18 S107 24 126 13 S150 19 170 10 S195 18 220 5" /></svg></div>
+        <div className="phoneTrend">
+          {trendPath ? <svg viewBox="0 0 220 44" role="img" aria-label={`Visibility trend from ${trend.length} recorded measurements`}><path d={trendPath} /></svg> : <span>Trend awaits measurements</span>}
+        </div>
         <div className="phoneMetrics">
           <div><span>♜</span><strong>{rank === null ? "—" : "#" + rank.toFixed(1)}</strong><small>Avg. AI Rank</small></div>
           <div><span>◌</span><strong>{share === null ? "—" : share.toFixed(1) + "%"}</strong><small>Share of Voice</small></div>
