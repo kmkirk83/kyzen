@@ -54,6 +54,7 @@ export type MeasurementRun = {
   };
   scoringVersion: string;
   createdAt: string;
+  status?: "succeeded" | "failed";
   engineRanks?: EngineRank[];
   trackGeoRanks?: boolean;
 };
@@ -179,6 +180,8 @@ type EvalRow = {
   scoringVersion: string;
   measuredAt: Date;
   createdAt: Date;
+  status?: string;
+  error?: string | null;
 };
 
 function toRun(row: EvalRow): MeasurementRun {
@@ -194,6 +197,7 @@ function toRun(row: EvalRow): MeasurementRun {
     rawText: row.rawResponse,
     citations,
     measuredAt: row.measuredAt.toISOString(),
+    error: row.error ?? undefined,
   };
   const mention = extractMentionEvidence(row.rawResponse, row.brandName);
   return {
@@ -214,10 +218,11 @@ function toRun(row: EvalRow): MeasurementRun {
       mentioned: mention.mentioned,
       mentionCount: mention.mentionCount,
       firstMentionOffset: mention.firstMentionOffset,
-      isLive: row.provider !== "mock",
+      isLive: row.provider !== "mock" && !row.error,
     },
     scoringVersion: row.scoringVersion,
     createdAt: row.createdAt.toISOString(),
+    status: row.status === "FAILED" ? "failed" : "succeeded",
   };
 }
 
@@ -266,6 +271,8 @@ async function persistRun(
           surface: input.surface,
           provider: response.provider,
           model: response.model,
+          status: response.error ? "FAILED" : "SUCCEEDED",
+          error: response.error ?? null,
           rawResponse: response.rawText,
           citationsJson: JSON.stringify(response.citations),
           coverage: scores.coverage,
@@ -283,8 +290,10 @@ async function persistRun(
         run.trackGeoRanks = true;
       }
       return run;
-    } catch (err) {
-      console.error("[measurement] Prisma persist failed, using memory store", err);
+    } catch {
+      // A configured database is the source of truth; never report an in-memory
+      // fallback as if the evidence had been durably persisted.
+      throw new Error("Measurement persistence failed; database write was not confirmed.");
     }
   }
 
@@ -298,12 +307,13 @@ async function persistRun(
     response,
     scores,
     evidence,
+    status: response.error ? "failed" : "succeeded",
     scoringVersion: SCORING_VERSION,
     createdAt: new Date().toISOString(),
     trackGeoRanks: extras?.trackGeoRanks,
     engineRanks: extras?.engineRanks,
   };
-  memoryStore.unshift(run);
+  memoryStore.push(run);
   if (memoryStore.length > 200) memoryStore.length = 200;
   return run;
 }
@@ -372,21 +382,28 @@ export async function runMultiEngineMeasurement(input: {
     if (result.error || !result.rawText) {
       failureCount += 1;
       const failedResponse = toProviderResponse(result);
-      const scored = scoreFromResponse(failedResponse, input.brandName);
-      const { evidence, ...scores } = scored;
-      runs.push({
-        id: newId(),
-        organizationId: input.organizationId,
-        brandId: input.brandId,
-        brandName: input.brandName,
-        prompt: input.prompt,
-        surface,
-        response: failedResponse,
+      // Failed engines have no visibility score. Zero is a sentinel, not a
+      // measured result; the error field and per-engine status remain explicit.
+      const scores = { coverage: 0, trust: 0, sentiment: 0, overall: 0 };
+      const evidence = {
+        mentioned: false,
+        mentionCount: 0,
+        firstMentionOffset: null,
+        isLive: false,
+      };
+      const failedRun = await persistRun(
+        {
+          organizationId: input.organizationId,
+          brandId: input.brandId,
+          brandName: input.brandName,
+          prompt: input.prompt,
+          surface,
+        },
+        failedResponse,
         scores,
         evidence,
-        scoringVersion: SCORING_VERSION,
-        createdAt: new Date().toISOString(),
-      });
+      );
+      runs.push(failedRun);
       continue;
     }
 
@@ -422,8 +439,8 @@ export async function listMeasurements(organizationId: string): Promise<Measurem
         take: 100,
       });
       return rows.map(toRun);
-    } catch (err) {
-      console.error("[measurement] Prisma list failed", err);
+    } catch {
+      throw new Error("Measurement read failed; database results were not confirmed.");
     }
   }
   return memoryStore.filter((r) => r.organizationId === organizationId);
@@ -436,7 +453,7 @@ export async function getMeasurement(id: string, organizationId: string) {
       const row = await prisma.evaluationRun.findFirst({ where: { id, organizationId } });
       return row ? toRun(row) : null;
     } catch {
-      /* fall through */
+      throw new Error("Measurement read failed; database results were not confirmed.");
     }
   }
   const run = memoryStore.find((r) => r.id === id);
@@ -445,15 +462,17 @@ export async function getMeasurement(id: string, organizationId: string) {
 }
 
 export async function aggregateOrgScores(organizationId: string) {
-  const runs = await listMeasurements(organizationId);
+  const allRuns = await listMeasurements(organizationId);
+  const runs = allRuns.filter((run) => run.status !== "failed" && !run.response.error && Boolean(run.response.rawText));
   if (runs.length === 0) return null;
   const coverage = Math.round(runs.reduce((t, r) => t + r.scores.coverage, 0) / runs.length);
   const trust = Math.round(runs.reduce((t, r) => t + r.scores.trust, 0) / runs.length);
   const sentiment = Math.round(runs.reduce((t, r) => t + r.scores.sentiment, 0) / runs.length);
   const providers = Array.from(new Set(runs.map((r) => r.response.provider)));
-  const liveCount = runs.filter((r) => r.response.provider !== "mock").length;
+  const liveCount = runs.filter((r) => r.response.provider !== "mock" && r.evidence?.isLive !== false).length;
   return {
     count: runs.length,
+    failedCount: allRuns.length - runs.length,
     liveCount,
     coverage,
     trust,

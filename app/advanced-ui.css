@@ -355,3 +355,36 @@
 [data-ui="advanced"] .evidenceCard:nth-child(4) { animation-delay: 0.26s; }
 [data-ui="advanced"] .evidenceCard:nth-child(5) { animation-delay: 0.33s; }
 [data-ui="advanced"] .evidenceCard:nth-child(6) { animation-delay: 0.4s; }
+
+
+/* Evidence-led KPI strip */
+[data-ui="advanced"] .signalGrid {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .75rem;
+}
+[data-ui="advanced"] .signalCard {
+  min-width: 0; padding: .95rem 1rem; border-radius: 13px;
+  border: 1px solid var(--workspace-line);
+  background: linear-gradient(145deg,rgba(20,34,56,.92),rgba(13,24,40,.96));
+  display: flex; flex-direction: column; gap: .35rem;
+}
+[data-ui="advanced"] .signalCard span {
+  color: #9aabc1; font-size: .7rem; font-weight: 600; letter-spacing: .015em;
+}
+[data-ui="advanced"] .signalCard strong {
+  color: #f1f5f9; font-size: 1.65rem; line-height: 1.1; letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="advanced"] .signalCard small {
+  color: #8092aa; font-size: .65rem; line-height: 1.4; overflow-wrap: anywhere;
+}
+[data-ui="advanced"] .sectionNote {
+  color: #8194ad; font-size: .72rem; margin: -.25rem 0 .75rem;
+}
+@media (max-width: 850px) {
+  [data-ui="advanced"] .signalGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 420px) {
+  [data-ui="advanced"] .signalGrid { gap: .5rem; }
+  [data-ui="advanced"] .signalCard { padding: .75rem .7rem; }
+  [data-ui="advanced"] .signalCard strong { font-size: 1.35rem; }
+}

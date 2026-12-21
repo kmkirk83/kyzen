@@ -4,12 +4,15 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 
 import {
+  buildImprovements,
   buildVisibilitySummary,
   type DataMode,
   type Improvement,
+  type SurfaceScore,
 } from "@/lib/visibility-summary";
-import { SAMPLE_ENGINE_RANKS } from "@/lib/geo-rank";
+import type { EngineRank } from "@/packages/geo-rank-tracking/types/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
+import { TrendVisualization } from "@/app/dashboard/components/TrendVisualization";
 
 const CATEGORY_INFO = {
   visibility: {
@@ -99,10 +102,23 @@ function LabelWithInfo({
   );
 }
 
+type TenantIntelligence = {
+  liveRunCount: number;
+  mockRunCount: number;
+  comparisonReady: boolean;
+  shareOfVoice: Array<{ name: string; kind: "brand" | "competitor"; mentionCount: number; sharePct: number | null }>;
+  citationDomains: Array<{ domain: string; citationCount: number; runCount: number }>;
+  promptTracking: Array<{ id: string; text: string; surface: string; runCount: number; liveRunCount: number; mockRunCount: number; mentionRate: number | null; averageScore: number | null; lastMeasuredAt: string | null }>;
+  trend: Array<{ day: string; overall: number; count: number }>;
+  recommendations: Array<{ id: string; priority: "high" | "medium"; title: string; detail: string; href: string; action: string }>;
+};
+
 type EvidenceRun = {
   id: string;
   prompt: string;
   brandName: string;
+  surface?: "answer_engines" | "assistants" | "search_overviews";
+  status?: "succeeded" | "failed";
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: {
     measuredAt: string;
@@ -110,6 +126,7 @@ type EvidenceRun = {
     provider?: string;
     model?: string;
     rawText?: string;
+    error?: string;
   };
   evidence?: {
     mentioned: boolean;
@@ -117,13 +134,13 @@ type EvidenceRun = {
     firstMentionOffset: number | null;
     isLive: boolean;
   };
-  engineRanks?: typeof SAMPLE_ENGINE_RANKS;
+  engineRanks?: EngineRank[];
 };
 
 export default function DashboardPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mode, setMode] = useState<DataMode>("sample");
-  const [uiMode, setUiMode] = useState<UiMode>("classic");
+  const [uiMode, setUiMode] = useState<UiMode>("advanced");
   const [activeSection, setActiveSection] = useState<
     "overview" | "measurements" | "evidence" | "settings"
   >("overview");
@@ -133,27 +150,34 @@ export default function DashboardPage() {
   const [liveAgg, setLiveAgg] = useState<{
     overall: number;
     count: number;
+    failedCount?: number;
+    coverage?: number;
+    trust?: number;
+    sentiment?: number;
     liveCount?: number;
     persisted?: boolean;
     providers?: string[];
   } | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(true);
+  const [intelligence, setIntelligence] = useState<TenantIntelligence | null>(null);
+  const [intelligenceLoading, setIntelligenceLoading] = useState(true);
 
   useEffect(() => {
     try {
       const m = localStorage.getItem(MODE_KEY) as DataMode | null;
-      if (m === "sample" || m === "seeded") setMode(m);
       const ui = localStorage.getItem(UI_MODE_KEY) as UiMode | null;
-      if (ui === "classic" || ui === "advanced") setUiMode(ui);
       const raw = localStorage.getItem(CHECKLIST_KEY);
-      if (raw) setDone(JSON.parse(raw) as Record<string, boolean>);
-    } catch {
-      /* ignore */
-    }
+      queueMicrotask(() => {
+        if (m === "sample" || m === "seeded") setMode(m);
+        if (ui === "classic" || ui === "advanced") setUiMode(ui);
+        if (raw) {
+          try { setDone(JSON.parse(raw) as Record<string, boolean>); } catch { /* ignore malformed preferences */ }
+        }
+      });
+    } catch { /* ignore */ }
   }, []);
 
   useEffect(() => {
-    setEvidenceLoading(true);
     fetch("/api/visibility/measure")
       .then((r) => r.json())
       .then((data) => {
@@ -164,8 +188,19 @@ export default function DashboardPage() {
       .finally(() => setEvidenceLoading(false));
   }, []);
 
+  useEffect(() => {
+    fetch("/api/intelligence")
+      .then((response) => {
+        if (!response.ok) throw new Error("Tenant intelligence request failed");
+        return response.json() as Promise<TenantIntelligence>;
+      })
+      .then(setIntelligence)
+      .catch(() => setIntelligence(null))
+      .finally(() => setIntelligenceLoading(false));
+  }, []);
+
   const summary = useMemo(
-    () => buildVisibilitySummary("2026-10-22T00:00:00.000Z", mode),
+    () => buildVisibilitySummary(new Date().toISOString(), mode),
     [mode],
   );
 
@@ -199,7 +234,11 @@ export default function DashboardPage() {
     });
   }
 
-  const completedCount = summary.improvements.filter((i) => done[i.id]).length;
+  const hasMeasurements = Boolean(liveAgg && liveAgg.count > 0);
+  const headlineScore = hasMeasurements ? liveAgg!.overall : summary.overallScore;
+  const headlinePillars = hasMeasurements
+    ? { coverage: liveAgg!.coverage ?? summary.pillars.coverage, trust: liveAgg!.trust ?? summary.pillars.trust, sentiment: liveAgg!.sentiment ?? summary.pillars.sentiment }
+    : summary.pillars;
 
   const hasLive = Boolean(liveAgg?.liveCount && liveAgg.liveCount > 0);
   const providers = liveAgg?.providers ?? [];
@@ -210,8 +249,24 @@ export default function DashboardPage() {
       : "";
 
   const engineRanks =
-    evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ??
-    SAMPLE_ENGINE_RANKS;
+    evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ?? [];
+  const recentCitationRuns = evidence.filter((run) => (run.response.citations?.length ?? 0) > 0).length;
+  const activeEngineCount = liveAgg?.providers?.length ?? 0;
+  const labels = { answer_engines: "Answer engines", assistants: "Assistants", search_overviews: "Search overviews" } as const;
+  const buckets = new Map<string, { coverage: number; trust: number; sentiment: number; count: number }>();
+  for (const run of evidence) {
+    if (run.status === "failed" || run.response.error) continue;
+    const key = run.surface ?? "answer_engines";
+    const b = buckets.get(key) ?? { coverage: 0, trust: 0, sentiment: 0, count: 0 };
+    b.coverage += run.scores.coverage ?? 0; b.trust += run.scores.trust ?? 0;
+    b.sentiment += run.scores.sentiment ?? 0; b.count += 1; buckets.set(key, b);
+  }
+  const measuredSurfaces: SurfaceScore[] = [...buckets.entries()].map(([key, b]) => {
+    const coverage = Math.round(b.coverage / b.count), trust = Math.round(b.trust / b.count), sentiment = Math.round(b.sentiment / b.count);
+    return { key: key as SurfaceScore["key"], label: labels[key as keyof typeof labels] ?? key, coverage, trust, sentiment, score: Math.round(coverage * .4 + trust * .4 + sentiment * .2) };
+  });
+  const tenantRecommendations = hasMeasurements ? buildImprovements(headlinePillars, measuredSurfaces) : [];
+  const completedCount = tenantRecommendations.filter((item) => done[item.id]).length;
 
   return (
     <div className="dashRoot" data-ui={uiMode}>
@@ -374,13 +429,13 @@ export default function DashboardPage() {
             </nav>
             <div className="advDemoBadge">
               <span className="advDemoDot" />
-              DEMO MODE · Data resets daily
+              {hasLive ? "LIVE MEASUREMENTS" : hasMeasurements ? "MEASURED DATA · MOCK" : "SAMPLE DATA · NOT LIVE"}
             </div>
             <div className="advUser">
-              <div className="advAvatar">AD</div>
+              <div className="advAvatar">K</div>
               <div className="advUserMeta">
-                <span className="advUserName">Alex Demo</span>
-                <span className="advUserRole">Admin</span>
+                <span className="advUserName">{summary.organization}</span>
+                <span className="advUserRole">Workspace</span>
               </div>
             </div>
           </aside>
@@ -424,20 +479,20 @@ export default function DashboardPage() {
                 <p className="chip">
                   <LabelWithInfo infoKey="visibility">Visibility score</LabelWithInfo>
                 </p>
-                <h1 className={`bigScore tone-${scoreTone(summary.overallScore)}`}>
-                  {summary.overallScore}
+                <h1 className={`bigScore tone-${scoreTone(headlineScore)}`}>
+                  {headlineScore}
                 </h1>
                 <p className="scoreSub">
                   Weighted from coverage, trust, and sentiment. Mode:{" "}
-                  <strong>{summary.source}</strong>. Trend: <strong>{summary.trend}</strong>
+                  <strong>{hasMeasurements ? (hasLive ? "live" : "measured mock") : summary.source}</strong>. Trend: <strong>{hasMeasurements ? "awaiting history" : summary.trend}</strong>
                 </p>
               </div>
               <div className="pillarRow">
                 {(
                   [
-                    ["Coverage", summary.pillars.coverage, "coverage"] as const,
-                    ["Trust", summary.pillars.trust, "trust"] as const,
-                    ["Sentiment", summary.pillars.sentiment, "sentiment"] as const,
+                    ["Coverage", headlinePillars.coverage, "coverage"] as const,
+                    ["Trust", headlinePillars.trust, "trust"] as const,
+                    ["Sentiment", headlinePillars.sentiment, "sentiment"] as const,
                   ] as const
                 ).map(([label, value, key]) => (
                   <div key={key} className="pillarCard">
@@ -456,12 +511,64 @@ export default function DashboardPage() {
               </div>
             </section>
 
+            <section className="signalGrid" aria-label="Measurement signals">
+              <article className="signalCard"><span>Successful responses</span><strong>{hasMeasurements ? liveAgg!.count : "—"}</strong><small>{hasMeasurements ? "Tenant-scoped measurement runs" : "Run a measurement to populate"}</small></article>
+              <article className="signalCard"><span>Active engines</span><strong>{hasMeasurements ? activeEngineCount : "—"}</strong><small>{hasMeasurements ? (providers.join(" · ") || "Configured providers") : "No engine data yet"}</small></article>
+              <article className="signalCard"><span>Recent runs with citations</span><strong>{hasMeasurements ? recentCitationRuns : "—"}</strong><small>{hasMeasurements ? "Among the latest evidence records loaded" : "Citation evidence appears here"}</small></article>
+              <article className="signalCard"><span>Failed engine runs</span><strong>{hasMeasurements ? (liveAgg!.failedCount ?? 0) : "—"}</strong><small>{hasMeasurements ? "Excluded from successful visibility score" : "Failure tracking is enabled"}</small></article>
+            </section>
+
+            <section className="signalGrid intelligenceGrid" aria-label="Tenant intelligence">
+              <article className="signalCard">
+                <span>Competitor share of voice</span>
+                {intelligenceLoading ? <small>Loading live comparison evidence…</small> : intelligence?.comparisonReady && intelligence.shareOfVoice.length > 0 ? (
+                  <ol className="intelligenceList">{intelligence.shareOfVoice.slice(0, 5).map((item) => <li key={item.name}><strong>{item.name}</strong><span>{item.sharePct === null ? "—" : item.sharePct + "%"}</span></li>)}</ol>
+                ) : <small>No live competitor comparison yet. Configure competitors and run a live provider measurement.</small>}
+              </article>
+              <article className="signalCard" id="citation-intelligence">
+                <span>Citation domains</span>
+                {intelligenceLoading ? <small>Loading citation evidence…</small> : intelligence?.citationDomains.length ? (
+                  <ol className="intelligenceList">{intelligence.citationDomains.slice(0, 5).map((item) => <li key={item.domain}><strong>{item.domain}</strong><span>{item.citationCount} · {item.runCount} runs</span></li>)}</ol>
+                ) : <small>No live citation URLs recorded yet. Mock citations are excluded.</small>}
+              </article>
+              <article className="signalCard" id="prompt-tracking">
+                <span>Prompt-level tracking</span>
+                {intelligenceLoading ? <small>Loading tracked prompts…</small> : intelligence?.promptTracking.length ? (
+                  <ol className="intelligenceList">{intelligence.promptTracking.slice(0, 5).map((item) => <li key={item.id}><strong>{item.text}</strong><span>{item.mentionRate === null ? "No live run" : item.mentionRate + "% mention rate"} · {item.liveRunCount} live</span></li>)}</ol>
+                ) : <small>No active tracked prompts are configured for this tenant.</small>}
+              </article>
+              <article className="signalCard" id="trend-history">
+                <span>30-day trend history</span>
+                {intelligenceLoading ? <small>Loading trend history…</small> : intelligence?.trend.length ? (
+                  <TrendVisualization points={intelligence.trend} />
+                ) : <small>No live history yet. Measurements on multiple days create trend points.</small>}
+              </article>
+            </section>
+
+            <section className="improveSection plane" id="optimization-workflows">
+              <div className="improveHead">
+                <h2>Evidence-backed optimization workflow</h2>
+                <p className="improveLede">Actions are generated from live provider evidence. Mock measurements never create competitor or citation claims.</p>
+              </div>
+              {intelligenceLoading ? <p className="emptyEvidence">Loading optimization actions…</p> : intelligence?.recommendations.length ? (
+                <ul className="improveList">{intelligence.recommendations.map((item) => (
+                  <li key={item.id} className={"improveCard priority-" + item.priority}>
+                    <div className="improveTop"><span className={"priorityPill priority-" + item.priority}>{item.priority}</span></div>
+                    <h3>{item.title}</h3><p className="improveWhy">{item.detail}</p>
+                    <div className="improveActions"><a className="improveCta" href={item.href}>{item.action}<span aria-hidden="true">→</span></a></div>
+                  </li>
+                ))}</ul>
+              ) : <p className="emptyEvidence">No optimization actions are available yet.</p>}
+            </section>
+
             <section id="adv-measurements" className="surfaceSection">
-              <h2>By surface</h2>
+              <h2>Measured visibility by surface</h2>
+              <p className="sectionNote">Scores use successful, tenant-scoped measurement runs only. Sample surface scores are not displayed.</p>
+              {measuredSurfaces.length === 0 ? <p className="emptyEvidence">No successful tenant measurements are available by surface yet.</p> : (
               <div className="surfaceGrid">
-                {summary.surfaces.map((s) => {
-                  const weakest = Math.min(...summary.surfaces.map((x) => x.score));
-                  const strongest = Math.max(...summary.surfaces.map((x) => x.score));
+                {measuredSurfaces.map((s) => {
+                  const weakest = Math.min(...measuredSurfaces.map((x) => x.score));
+                  const strongest = Math.max(...measuredSurfaces.map((x) => x.score));
                   const priorityClass =
                     s.score === weakest && weakest < strongest
                       ? "priority-weak"
@@ -504,18 +611,20 @@ export default function DashboardPage() {
                   );
                 })}
               </div>
+              )}
             </section>
 
             <section className="improveSection plane" aria-labelledby="improve-heading">
               <div className="improveHead">
-                <h2 id="improve-heading">Recommended improvements</h2>
+                <h2 id="improve-heading">{hasMeasurements ? "Suggested optimization actions" : "Recommended improvements"}</h2>
                 <p className="improveLede">
-                  Ranked from the scores above. Mark items done to track progress ({completedCount} /{" "}
-                  {summary.improvements.length} complete).
+                  {hasMeasurements ? "Prioritized from measured tenant visibility gaps." : "Recommendations appear after the first successful tenant measurement."}
+                  {tenantRecommendations.length > 0 ? ` (${completedCount} / ${tenantRecommendations.length} complete).` : ""}
                 </p>
               </div>
+              {tenantRecommendations.length === 0 ? <p className="emptyEvidence">No tenant-backed recommendations yet. Run a successful measurement to generate evidence-based actions.</p> : (
               <ul className="improveList">
-                {summary.improvements.map((item) => {
+                {tenantRecommendations.map((item) => {
                   const isDone = Boolean(done[item.id]);
                   return (
                     <li
@@ -552,6 +661,7 @@ export default function DashboardPage() {
                   );
                 })}
               </ul>
+              )}
             </section>
 
             <section className="improveSection plane" aria-labelledby="evidence-heading">
@@ -645,11 +755,7 @@ export default function DashboardPage() {
               )}
 
               <div className="mt-6">
-                <GeoRankSection
-                  ranks={engineRanks}
-                  isLoading={evidenceLoading}
-                  trackGeoRanksEnabled={true}
-                />
+                {engineRanks.length > 0 ? <GeoRankSection ranks={engineRanks} isLoading={evidenceLoading} trackGeoRanksEnabled={true} /> : <p className="emptyEvidence">Engine rankings appear when measured rank evidence is available. No sample rankings are displayed.</p>}
               </div>
             </section>
 

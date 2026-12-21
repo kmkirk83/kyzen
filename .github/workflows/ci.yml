@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
   workflow_dispatch:
 
@@ -19,6 +19,20 @@ jobs:
     # Prefer ubuntu-latest so checks always run; self-hosted remains optional via workflow_dispatch override later
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: kyzen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d kyzen"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/kyzen?schema=public
       NEXT_TELEMETRY_DISABLED: "1"
@@ -49,7 +63,7 @@ jobs:
         run: npm run typecheck
 
       - name: Test
-        run: npm run test
+        run: unset DATABASE_URL && npm run test
 
       - name: Build
         run: npm run build
