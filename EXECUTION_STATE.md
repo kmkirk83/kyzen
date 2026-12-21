@@ -142,3 +142,5 @@ Patterns reviewed in Peec AI, Profound, and Otterly: visibility score, engine co
 - Commits: `23af883` (chart component), `5586ecf` (dashboard integration), with styling and this state update in the following commit(s).
 - Exact-head CI and Vercel preview verification are pending for the new commits. PR #76 remains human-merge only; no merge or production promotion performed.
 - Next: verify exact-head CI and preview; inspect graph controls at desktop and 390px mobile; then reconcile screenshot-specific spacing, labels, and remaining dashboard interactions against the supplied reference image.
+
+- 2026-12-21: #77 merged, lint fix on main; #76 updated with main, lockfile regeneration via CI sync, ci.yml write-access removal to follow before merge.
