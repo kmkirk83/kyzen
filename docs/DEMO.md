@@ -104,15 +104,15 @@ Stills-based silent walkthrough MP4 (50s, three key pages) produced in prior age
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-20 17:14 UTC / executor)
+## Latest verification (2026-12-21 17:16 UTC / executor)
 
-- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797786836`, brandName Kyzen Executor Verify 2026-12-20) returned 201 and new run id `cmxw3v6if0001lc08ht8malt6`; subsequent GET with same `x-organization-id` returned aggregate count **1**, providers: ["mock"], persisted: true. Default GET for org_acme_demo returns 82+ runs, persisted: true.
-- Dashboard Evidence panel loads client-side from GET /api/visibility/measure and is labeled "Evidence (mock provider)". Onboarding wizard steps present. `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
+- Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797873360`, brandName Kyzen Executor Verify 2026-12-21) returned run id `cmxxjdpf80001js08kb0hj6sc`; subsequent GET with same `x-organization-id` returned aggregate count **1**, providers: ["mock"], persisted: true. Default GET for org_acme_demo returns 88+ runs, persisted: true.
+- Dashboard Evidence panel loads client-side from GET /api/visibility/measure and is labeled "MEASUREMENTS (MOCK PROVIDER)" with "Evidence and aggregates from 88 run(s) (0 live)". Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready). `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
 - Mock provider is labeled in UI and API responses.
-- Production Vercel deployment READY (health 200). 
-- **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Local-ci attempted but blocked by Node >=22 requirement and npm lockfile mismatch (issue #77). Vercel deploys independent of CI.
+- Production Vercel deployment READY (health 200, dashboard 200).
+- **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Local-ci preferred on Node 22+ (lockfile mismatch previously fixed in #77). Vercel deploys independent of CI.
 - Walkthrough assets: exact click path and 60s script in this file. Stills-based MP4 (50s) produced prior. Full captioned version blocked by missing drawtext. HUMAN: record 60s from the script above or upload to Loom/listing; attach URL to README when hosted.
 
 ## Seeded live demo note
 
-Public demo org `org_acme_demo` has 82+ persisted evaluation runs. Dashboard Evidence shows them without authentication. Sample/Seeded modes remain independent of the live Evidence panel.
+Public demo org `org_acme_demo` has 88+ persisted evaluation runs. Dashboard Evidence shows them without authentication. Sample/Seeded modes remain independent of the live Evidence panel.
