@@ -98,4 +98,4 @@ See [LICENSE](LICENSE).
 - **Day-1 runbook:** [docs/BUYER_RUNBOOK.md](docs/BUYER_RUNBOOK.md)
 - **Price band:** $4k–$9k (see SALES.md); revenue $0
 
-*Loom walkthrough:* add URL here after recording (script in docs/DEMO.md).
+*Captioned buyer walkthrough (65s, live pages + captions):* generated 2026-12-16. Download from sale package or upload to Loom/YouTube and replace this line with the public URL.

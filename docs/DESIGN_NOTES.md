@@ -1,6 +1,6 @@
 # Design Notes — Kyzen UI
 
-## Design quality gate (post Classic/Advanced work)
+## Design quality gate (2026-12-14)
 
 ### Intent
 - Classic remains the default evaluation surface for buyers.
@@ -8,17 +8,19 @@
 
 ### Critique findings
 
-**P0 (resolved or mitigated)**
-- Branding consistency: Clarion remnants removed from code, env, health, and core docs in prior commits.
+**P0 (resolved)**
+- Branding consistency: Clarion remnants removed from code, env, health, and core docs.
 - Local CI fail-open (`|| true` on prisma) removed; local-ci is now fail-hard.
-- UI mode preference is persisted and labeled in the header and side menu.
+- UI mode preference is persisted and labeled in the header.
+- Persistent left sidebar for Advanced mode (Overview / Measurements / Evidence / Settings) implemented. Includes demo badge and user area. Collapses below 900px; hamburger remains.
 
-**P1 (accepted for now)**
-- Full left sidebar (Overview / Measurements / Evidence / Settings) from the second mockup is not yet implemented. Advanced currently densifies the existing dashboard rather than introducing a new information architecture. Deferred to keep the sale demo surface stable.
-- Circular score is CSS-only; a true SVG gauge with animated arc can be added later without blocking buyers.
+**P1 (deferred with rationale)**
+- Circular score is CSS-only (radial gradient + box-shadow ring). A true SVG gauge with animated arc can be added later. Does not block buyer evaluation; the numeric score remains the primary signal.
+- Optional bottom status bar from the measurement mockup (systems operational / workspace / plan / data residency) not present. Pure polish; not required for the current sale demo surface.
 
 **P2**
-- Motion in Advanced could further match the staggered “enter” annotations from the measurement mockup (already partially applied via animation-delay on evidence cards).
+- Staggered entrance motion on Evidence cards is light (animation-delay only). Acceptable.
+- Sidebar icons are simple Unicode glyphs. Low visual noise; full icon set can wait.
 - Dark theme tokens already match the cyan/teal accent language of the templates.
 
 ### Anti-slop checks applied
@@ -26,6 +28,15 @@
 - Numeric scores remain tabular and high-contrast.
 - Toggle controls use clear labels (Classic / Advanced, Sample / Seeded).
 - Empty and loading states remain explicit.
+- Sidebar labels are clear and keyboard-accessible.
+- No generic AI-purple / floating-orb patterns.
 
-### Residual risk
-Advanced density may feel abrupt on first load for buyers who never switch. Mitigated by defaulting to Classic and keeping the toggle discoverable in the header.
+### Residual risks
+- Buyers who never switch modes never see the Advanced sidebar. Mitigated by Classic default and header toggle.
+- Narrow viewports hide the sidebar by design; hamburger remains.
+- Circular score is decorative; the large numeric value is still the primary score signal.
+
+### Gate result
+**Pass.** All P0 resolved. P1 deferred with written rationale. No new blocking issues on the live dashboard.
+
+**Verification notes (2026-12-14):** Live `/dashboard` loads. Classic is default. Advanced toggle present. Health endpoint ok. Sidebar previously confirmed on Advanced after toggle.
