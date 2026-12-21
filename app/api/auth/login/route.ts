@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHash, randomBytes } from "crypto";
+import { createHash } from "crypto";
 
 import { sessionCookieHeader, type SessionUser } from "@/lib/session";
 
