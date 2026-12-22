@@ -29,10 +29,10 @@ export function GeoRankSection({
   return (
     <section className="mt-6">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-medium text-white/80 tracking-wide">
+        <h2 className="text-sm font-medium text-slate-100 tracking-wide">
           Engine Rankings
         </h2>
-        <span className="text-[11px] text-white/40">
+        <span className="text-[11px] text-slate-300">
           {ranks.length} engines measured
         </span>
       </div>

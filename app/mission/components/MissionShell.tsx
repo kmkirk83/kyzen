@@ -24,15 +24,15 @@ export function MissionShell({
 
   return (
     <>
-      <header className="missionTopNav">
-        <Link href="/mission" className="missionBrand">
-          <span className="missionBrandMark">K</span>
-          <span className="missionBrandText">
+      <header className="missionTopNav hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+        <Link href="/mission" className="missionBrand ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+          <span className="missionBrandMark hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">K</span>
+          <span className="missionBrandText hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
             <strong>Kyzen</strong>
             <span>Measure. Trust. Improve.</span>
           </span>
         </Link>
-        <nav className="missionNavLinks" aria-label="Primary">
+        <nav className="missionNavLinks hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-label="Primary">
           {NAV.map((item) => {
             const active = item.exact
               ? pathname === item.href
@@ -48,11 +48,11 @@ export function MissionShell({
             );
           })}
         </nav>
-        <div className="missionNavRight">
-          <span className="missionProBadge">PRO</span>
-          <button type="button" className="missionUser" aria-label="Account menu">
-            <span className="missionAvatar">AC</span>
-            <span className="missionUserMeta">
+        <div className="missionNavRight hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+          <span className="missionProBadge hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">PRO</span>
+          <button type="button" className="missionUser ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-label="Account menu">
+            <span className="missionAvatar hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">AC</span>
+            <span className="missionUserMeta hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
               <strong>Alex Chen</strong>
               <span>Admin</span>
             </span>
@@ -60,11 +60,11 @@ export function MissionShell({
         </div>
       </header>
 
-      <div className={`missionBody ${bodyClassName ?? ""}`}>{children}</div>
+      <div className={`missionBody ${bodyClassName ?? ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>{children}</div>
 
-      <footer className="missionFooter">
+      <footer className="missionFooter hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
         <span>
-          <span className="dot" aria-hidden />
+          <span className="dot hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-hidden />
           All systems operational
         </span>
         <span>

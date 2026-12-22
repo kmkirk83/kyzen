@@ -30,7 +30,7 @@ export function EngineRankingsGrid({ ranks, onSelect, isLoading }: Props) {
 
   if (!ranks.length) {
     return (
-      <div className="rounded-xl border border-dashed border-white/10 p-8 text-center text-white/40 text-sm">
+      <div className="rounded-xl border border-dashed border-white/10 p-8 text-center text-slate-300 text-sm">
         No engine ranks yet. Enable “Track GEO ranks” and run a measurement.
       </div>
     );

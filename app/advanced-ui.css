@@ -48,7 +48,7 @@
   justify-content: center;
   font-weight: 800;
   font-size: 0.85rem;
-  color: #0B0F14;
+  color: var(--text-on-dark);
   letter-spacing: -0.03em;
 }
 
@@ -79,7 +79,7 @@
   padding: 0.55rem 0.7rem;
   border-radius: 10px;
   border: 0;
-  background: transparent;
+  background: var(--surface);
   color: var(--muted);
   font-size: 0.86rem;
   font-weight: 500;
@@ -99,7 +99,7 @@
 
 [data-ui="advanced"] .advNav a.active,
 [data-ui="advanced"] .advNav button.active {
-  background: rgba(45, 212, 191, 0.14);
+  background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
 }
@@ -116,7 +116,7 @@
   padding: 0.55rem 0.7rem;
   border-radius: 10px;
   border: 1px solid rgba(45, 212, 191, 0.28);
-  background: rgba(45, 212, 191, 0.08);
+  background: var(--accent-soft);
   font-size: 0.75rem;
   color: var(--accent);
   display: flex;
@@ -237,7 +237,7 @@
     rgba(0, 0, 0, 0.35);
   box-shadow:
     0 0 0 2px rgba(45, 212, 191, 0.25),
-    0 0 0 8px rgba(45, 212, 191, 0.08),
+    0 0 0 8px var(--accent-soft),
     0 0 32px rgba(45, 212, 191, 0.15);
   animation: pulseGlow 5s ease-in-out infinite;
 }
@@ -368,17 +368,17 @@
   display: flex; flex-direction: column; gap: .35rem;
 }
 [data-ui="advanced"] .signalCard span {
-  color: #9aabc1; font-size: .7rem; font-weight: 600; letter-spacing: .015em;
+  color: var(--muted); font-size: .7rem; font-weight: 600; letter-spacing: .015em;
 }
 [data-ui="advanced"] .signalCard strong {
-  color: #f1f5f9; font-size: 1.65rem; line-height: 1.1; letter-spacing: -.04em;
+  color: var(--foreground); font-size: 1.65rem; line-height: 1.1; letter-spacing: -.04em;
   font-variant-numeric: tabular-nums;
 }
 [data-ui="advanced"] .signalCard small {
-  color: #8092aa; font-size: .65rem; line-height: 1.4; overflow-wrap: anywhere;
+  color: var(--muted); font-size: .65rem; line-height: 1.4; overflow-wrap: anywhere;
 }
 [data-ui="advanced"] .sectionNote {
-  color: #8194ad; font-size: .72rem; margin: -.25rem 0 .75rem;
+  color: var(--muted); font-size: .72rem; margin: -.25rem 0 .75rem;
 }
 @media (max-width: 850px) {
   [data-ui="advanced"] .signalGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }

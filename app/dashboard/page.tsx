@@ -63,10 +63,10 @@ function InfoTip({ infoKey }: { infoKey: InfoKey }) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   return (
-    <span className={`infoWrap ${open ? "open" : ""}`}>
+    <span className={`ix infoWrap ${open ? "open" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>
       <button
         type="button"
-        className="infoDot"
+        className="infoDot ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
         aria-label={`About ${tip.title}`}
         aria-expanded={open}
         aria-controls={panelId}
@@ -79,7 +79,7 @@ function InfoTip({ infoKey }: { infoKey: InfoKey }) {
       >
         i
       </button>
-      <span id={panelId} role="tooltip" className="infoPanel">
+      <span id={panelId} role="tooltip" className="infoPanel hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
         <strong>{tip.title}</strong>
         <span>{tip.body}</span>
       </span>
@@ -95,7 +95,7 @@ function LabelWithInfo({
   infoKey: InfoKey;
 }) {
   return (
-    <span className="labelWithInfo">
+    <span className="labelWithInfo hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
       <span>{children}</span>
       <InfoTip infoKey={infoKey} />
     </span>
@@ -269,19 +269,19 @@ export default function DashboardPage() {
   const completedCount = tenantRecommendations.filter((item) => done[item.id]).length;
 
   return (
-    <div className="dashRoot" data-ui={uiMode}>
-      <header className="dashTop">
-        <div className="dashBrand">
-          <span className="dashLogo">kyzen</span>
-          <span className="dashMeta">
+    <div className="dashRoot hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" data-ui={uiMode}>
+      <header className="dashTop hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+        <div className="dashBrand hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+          <span className="dashLogo hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">kyzen</span>
+          <span className="dashMeta hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
             {summary.organization} · {summary.brand}
           </span>
         </div>
-        <div className="dashTopActions">
-          <div className="modeToggle" role="group" aria-label="Interface density">
+        <div className="dashTopActions hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+          <div className="modeToggle hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" role="group" aria-label="Interface density">
             <button
               type="button"
-              className={uiMode === "classic" ? "active" : ""}
+              className={`ix ${uiMode === "classic" ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
               onClick={() => setUiModePersist("classic")}
               title="Spacious buyer-facing layout"
             >
@@ -289,24 +289,24 @@ export default function DashboardPage() {
             </button>
             <button
               type="button"
-              className={uiMode === "advanced" ? "active" : ""}
+              className={`ix ${uiMode === "advanced" ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
               onClick={() => setUiModePersist("advanced")}
               title="Dense power-user layout"
             >
               Advanced
             </button>
           </div>
-          <div className="modeToggle" role="group" aria-label="Data mode">
+          <div className="modeToggle hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" role="group" aria-label="Data mode">
             <button
               type="button"
-              className={mode === "sample" ? "active" : ""}
+              className={`ix ${mode === "sample" ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
               onClick={() => setModePersist("sample")}
             >
               Sample
             </button>
             <button
               type="button"
-              className={mode === "seeded" ? "active" : ""}
+              className={`ix ${mode === "seeded" ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
               onClick={() => setModePersist("seeded")}
             >
               Seeded
@@ -314,7 +314,7 @@ export default function DashboardPage() {
           </div>
           <button
             type="button"
-            className="hamburger"
+            className="hamburger ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
@@ -327,50 +327,53 @@ export default function DashboardPage() {
       </header>
 
       <div
-        className={`menuOverlay ${menuOpen ? "open" : ""}`}
+        className={`ix menuOverlay ${menuOpen ? "open" : ""}`}
         onClick={() => setMenuOpen(false)}
+        role="button"
+        tabIndex={menuOpen ? 0 : -1}
+        aria-label="Close menu"
         aria-hidden={!menuOpen}
       />
-      <aside className={`sideMenu ${menuOpen ? "open" : ""}`} aria-hidden={!menuOpen}>
-        <div className="sideMenuHead">
+      <aside className={`ix sideMenu ${menuOpen ? "open" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`} aria-hidden={!menuOpen}>
+        <div className="sideMenuHead hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
           <strong>Menu</strong>
-          <button type="button" className="sideClose" aria-label="Close" onClick={() => setMenuOpen(false)}>
+          <button type="button" className="sideClose ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-label="Close" onClick={() => setMenuOpen(false)}>
             ×
           </button>
         </div>
-        <nav className="sideNav">
-          <Link href="/" onClick={() => setMenuOpen(false)}>
+        <nav className="sideNav hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+          <Link className="ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href="/" onClick={() => setMenuOpen(false)}>
             Home
           </Link>
-          <Link href="/start" onClick={() => setMenuOpen(false)}>
+          <Link className="ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href="/start" onClick={() => setMenuOpen(false)}>
             Product tour
           </Link>
-          <Link href="/dashboard" onClick={() => setMenuOpen(false)}>
+          <Link className="ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href="/dashboard" onClick={() => setMenuOpen(false)}>
             Dashboard
           </Link>
-          <Link href="/onboarding" onClick={() => setMenuOpen(false)}>
+          <Link className="ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href="/onboarding" onClick={() => setMenuOpen(false)}>
             Onboarding
           </Link>
         </nav>
-        <p className="sideNote">
+        <p className="sideNote hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
           Interface: <strong>{uiMode}</strong> · Data: {mode}
         </p>
       </aside>
 
       <div className={uiMode === "advanced" ? "dashShell" : undefined}>
         {uiMode === "advanced" && (
-          <aside className="advSidebar" aria-label="Advanced navigation">
-            <div className="advSidebarBrand">
-              <div className="advSidebarLogo">K</div>
+          <aside className="advSidebar hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-label="Advanced navigation">
+            <div className="advSidebarBrand hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+              <div className="advSidebarLogo hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">K</div>
               <div>
-                <div className="advSidebarTitle">KYZEN</div>
-                <div className="advSidebarSub">AI visibility</div>
+                <div className="advSidebarTitle hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">KYZEN</div>
+                <div className="advSidebarSub hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">AI visibility</div>
               </div>
             </div>
-            <nav className="advNav">
+            <nav className="advNav hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
               <button
                 type="button"
-                className={activeSection === "overview" ? "active" : ""}
+                className={`ix ${activeSection === "overview" ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
                 onClick={() => {
                   setActiveSection("overview");
                   document
@@ -378,14 +381,14 @@ export default function DashboardPage() {
                     ?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
               >
-                <span className="advNavIcon" aria-hidden="true">
+                <span className="advNavIcon hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-hidden="true">
                   ⌂
                 </span>
                 Overview
               </button>
               <button
                 type="button"
-                className={activeSection === "measurements" ? "active" : ""}
+                className={`ix ${activeSection === "measurements" ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
                 onClick={() => {
                   setActiveSection("measurements");
                   document
@@ -393,14 +396,14 @@ export default function DashboardPage() {
                     ?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
               >
-                <span className="advNavIcon" aria-hidden="true">
+                <span className="advNavIcon hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-hidden="true">
                   ◎
                 </span>
                 Measurements
               </button>
               <button
                 type="button"
-                className={activeSection === "evidence" ? "active" : ""}
+                className={`ix ${activeSection === "evidence" ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
                 onClick={() => {
                   setActiveSection("evidence");
                   document
@@ -408,44 +411,44 @@ export default function DashboardPage() {
                     ?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
               >
-                <span className="advNavIcon" aria-hidden="true">
+                <span className="advNavIcon hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-hidden="true">
                   ▤
                 </span>
                 Evidence
               </button>
               <button
                 type="button"
-                className={activeSection === "settings" ? "active" : ""}
+                className={`ix ${activeSection === "settings" ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
                 onClick={() => {
                   setActiveSection("settings");
                   setMenuOpen(true);
                 }}
               >
-                <span className="advNavIcon" aria-hidden="true">
+                <span className="advNavIcon hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-hidden="true">
                   ⚙
                 </span>
                 Settings
               </button>
             </nav>
-            <div className="advDemoBadge">
-              <span className="advDemoDot" />
+            <div className="advDemoBadge hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+              <span className="advDemoDot hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />
               {hasLive ? "LIVE MEASUREMENTS" : hasMeasurements ? "MEASURED DATA · MOCK" : "SAMPLE DATA · NOT LIVE"}
             </div>
-            <div className="advUser">
-              <div className="advAvatar">K</div>
-              <div className="advUserMeta">
-                <span className="advUserName">{summary.organization}</span>
-                <span className="advUserRole">Workspace</span>
+            <div className="advUser hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+              <div className="advAvatar hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">K</div>
+              <div className="advUserMeta hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+                <span className="advUserName hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{summary.organization}</span>
+                <span className="advUserRole hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">Workspace</span>
               </div>
             </div>
           </aside>
         )}
         <div className={uiMode === "advanced" ? "dashContent" : undefined}>
-          <main className="dashMain">
+          <main className="dashMain hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
             <div
-              className={`modeBanner ${
+              className={`ix modeBanner ${
                 liveAgg && liveAgg.count > 0 ? "modeBanner-live" : "modeBanner-sample"
-              }`}
+              } hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
             >
               {liveAgg && liveAgg.count > 0 ? (
                 <>
@@ -467,27 +470,27 @@ export default function DashboardPage() {
                   <strong>Catalog scores</strong>
                   <span>
                     Score cards use the Sample or Seeded catalog. Run{" "}
-                    <a href="/onboarding">onboarding</a> or a measure API call to populate live
+                    <a className="ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href="/onboarding">onboarding</a> or a measure API call to populate live
                     Evidence.
                   </span>
                 </>
               )}
             </div>
 
-            <section id="adv-overview" className="plane plane-raised scoreHero">
-              <div className="scoreHeroLeft">
-                <p className="chip">
+            <section id="adv-overview" className="plane plane-raised scoreHero hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+              <div className="scoreHeroLeft hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+                <p className="chip hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                   <LabelWithInfo infoKey="visibility">Visibility score</LabelWithInfo>
                 </p>
-                <h1 className={`bigScore tone-${scoreTone(headlineScore)}`}>
+                <h1 className={`ix bigScore tone-${scoreTone(headlineScore)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>
                   {headlineScore}
                 </h1>
-                <p className="scoreSub">
+                <p className="scoreSub hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                   Weighted from coverage, trust, and sentiment. Mode:{" "}
                   <strong>{hasMeasurements ? (hasLive ? "live" : "measured mock") : summary.source}</strong>. Trend: <strong>{hasMeasurements ? "awaiting history" : summary.trend}</strong>
                 </p>
               </div>
-              <div className="pillarRow">
+              <div className="pillarRow hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                 {(
                   [
                     ["Coverage", headlinePillars.coverage, "coverage"] as const,
@@ -495,14 +498,14 @@ export default function DashboardPage() {
                     ["Sentiment", headlinePillars.sentiment, "sentiment"] as const,
                   ] as const
                 ).map(([label, value, key]) => (
-                  <div key={key} className="pillarCard">
-                    <span className="pillarLabel">
+                  <div key={key} className="pillarCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+                    <span className="pillarLabel hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                       <LabelWithInfo infoKey={key}>{label}</LabelWithInfo>
                     </span>
-                    <span className={`pillarValue tone-${scoreTone(value)}`}>{value}</span>
-                    <div className="barTrack">
+                    <span className={`ix pillarValue tone-${scoreTone(value)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>{value}</span>
+                    <div className="barTrack hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                       <div
-                        className={`barFill tone-${scoreTone(value)}`}
+                        className={`ix barFill tone-${scoreTone(value)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
                         style={{ width: `${value}%` }}
                       />
                     </div>
@@ -511,33 +514,33 @@ export default function DashboardPage() {
               </div>
             </section>
 
-            <section className="signalGrid" aria-label="Measurement signals">
-              <article className="signalCard"><span>Successful responses</span><strong>{hasMeasurements ? liveAgg!.count : "—"}</strong><small>{hasMeasurements ? "Tenant-scoped measurement runs" : "Run a measurement to populate"}</small></article>
-              <article className="signalCard"><span>Active engines</span><strong>{hasMeasurements ? activeEngineCount : "—"}</strong><small>{hasMeasurements ? (providers.join(" · ") || "Configured providers") : "No engine data yet"}</small></article>
-              <article className="signalCard"><span>Recent runs with citations</span><strong>{hasMeasurements ? recentCitationRuns : "—"}</strong><small>{hasMeasurements ? "Among the latest evidence records loaded" : "Citation evidence appears here"}</small></article>
-              <article className="signalCard"><span>Failed engine runs</span><strong>{hasMeasurements ? (liveAgg!.failedCount ?? 0) : "—"}</strong><small>{hasMeasurements ? "Excluded from successful visibility score" : "Failure tracking is enabled"}</small></article>
+            <section className="signalGrid hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-label="Measurement signals">
+              <article className="signalCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"><span>Successful responses</span><strong>{hasMeasurements ? liveAgg!.count : "—"}</strong><small>{hasMeasurements ? "Tenant-scoped measurement runs" : "Run a measurement to populate"}</small></article>
+              <article className="signalCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"><span>Active engines</span><strong>{hasMeasurements ? activeEngineCount : "—"}</strong><small>{hasMeasurements ? (providers.join(" · ") || "Configured providers") : "No engine data yet"}</small></article>
+              <article className="signalCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"><span>Recent runs with citations</span><strong>{hasMeasurements ? recentCitationRuns : "—"}</strong><small>{hasMeasurements ? "Among the latest evidence records loaded" : "Citation evidence appears here"}</small></article>
+              <article className="signalCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"><span>Failed engine runs</span><strong>{hasMeasurements ? (liveAgg!.failedCount ?? 0) : "—"}</strong><small>{hasMeasurements ? "Excluded from successful visibility score" : "Failure tracking is enabled"}</small></article>
             </section>
 
-            <section className="signalGrid intelligenceGrid" aria-label="Tenant intelligence">
-              <article className="signalCard">
+            <section className="signalGrid intelligenceGrid hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-label="Tenant intelligence">
+              <article className="signalCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                 <span>Competitor share of voice</span>
                 {intelligenceLoading ? <small>Loading live comparison evidence…</small> : intelligence?.comparisonReady && intelligence.shareOfVoice.length > 0 ? (
-                  <ol className="intelligenceList">{intelligence.shareOfVoice.slice(0, 5).map((item) => <li key={item.name}><strong>{item.name}</strong><span>{item.sharePct === null ? "—" : item.sharePct + "%"}</span></li>)}</ol>
+                  <ol className="intelligenceList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{intelligence.shareOfVoice.slice(0, 5).map((item) => <li key={item.name}><strong>{item.name}</strong><span>{item.sharePct === null ? "—" : item.sharePct + "%"}</span></li>)}</ol>
                 ) : <small>No live competitor comparison yet. Configure competitors and run a live provider measurement.</small>}
               </article>
-              <article className="signalCard" id="citation-intelligence">
+              <article className="signalCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" id="citation-intelligence">
                 <span>Citation domains</span>
                 {intelligenceLoading ? <small>Loading citation evidence…</small> : intelligence?.citationDomains.length ? (
-                  <ol className="intelligenceList">{intelligence.citationDomains.slice(0, 5).map((item) => <li key={item.domain}><strong>{item.domain}</strong><span>{item.citationCount} · {item.runCount} runs</span></li>)}</ol>
+                  <ol className="intelligenceList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{intelligence.citationDomains.slice(0, 5).map((item) => <li key={item.domain}><strong>{item.domain}</strong><span>{item.citationCount} · {item.runCount} runs</span></li>)}</ol>
                 ) : <small>No live citation URLs recorded yet. Mock citations are excluded.</small>}
               </article>
-              <article className="signalCard" id="prompt-tracking">
+              <article className="signalCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" id="prompt-tracking">
                 <span>Prompt-level tracking</span>
                 {intelligenceLoading ? <small>Loading tracked prompts…</small> : intelligence?.promptTracking.length ? (
-                  <ol className="intelligenceList">{intelligence.promptTracking.slice(0, 5).map((item) => <li key={item.id}><strong>{item.text}</strong><span>{item.mentionRate === null ? "No live run" : item.mentionRate + "% mention rate"} · {item.liveRunCount} live</span></li>)}</ol>
+                  <ol className="intelligenceList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{intelligence.promptTracking.slice(0, 5).map((item) => <li key={item.id}><strong>{item.text}</strong><span>{item.mentionRate === null ? "No live run" : item.mentionRate + "% mention rate"} · {item.liveRunCount} live</span></li>)}</ol>
                 ) : <small>No active tracked prompts are configured for this tenant.</small>}
               </article>
-              <article className="signalCard" id="trend-history">
+              <article className="signalCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" id="trend-history">
                 <span>30-day trend history</span>
                 {intelligenceLoading ? <small>Loading trend history…</small> : intelligence?.trend.length ? (
                   <TrendVisualization points={intelligence.trend} />
@@ -545,27 +548,27 @@ export default function DashboardPage() {
               </article>
             </section>
 
-            <section className="improveSection plane" id="optimization-workflows">
-              <div className="improveHead">
+            <section className="improveSection plane hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" id="optimization-workflows">
+              <div className="improveHead hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                 <h2>Evidence-backed optimization workflow</h2>
-                <p className="improveLede">Actions are generated from live provider evidence. Mock measurements never create competitor or citation claims.</p>
+                <p className="improveLede hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">Actions are generated from live provider evidence. Mock measurements never create competitor or citation claims.</p>
               </div>
-              {intelligenceLoading ? <p className="emptyEvidence">Loading optimization actions…</p> : intelligence?.recommendations.length ? (
-                <ul className="improveList">{intelligence.recommendations.map((item) => (
+              {intelligenceLoading ? <p className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">Loading optimization actions…</p> : intelligence?.recommendations.length ? (
+                <ul className="improveList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{intelligence.recommendations.map((item) => (
                   <li key={item.id} className={"improveCard priority-" + item.priority}>
-                    <div className="improveTop"><span className={"priorityPill priority-" + item.priority}>{item.priority}</span></div>
-                    <h3>{item.title}</h3><p className="improveWhy">{item.detail}</p>
-                    <div className="improveActions"><a className="improveCta" href={item.href}>{item.action}<span aria-hidden="true">→</span></a></div>
+                    <div className="improveTop hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"><span className={"priorityPill priority-" + item.priority}>{item.priority}</span></div>
+                    <h3>{item.title}</h3><p className="improveWhy hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{item.detail}</p>
+                    <div className="improveActions hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"><a className="improveCta ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href={item.href}>{item.action}<span aria-hidden="true">→</span></a></div>
                   </li>
                 ))}</ul>
-              ) : <p className="emptyEvidence">No optimization actions are available yet.</p>}
+              ) : <p className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">No optimization actions are available yet.</p>}
             </section>
 
-            <section id="adv-measurements" className="surfaceSection">
+            <section id="adv-measurements" className="surfaceSection hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
               <h2>Measured visibility by surface</h2>
-              <p className="sectionNote">Scores use successful, tenant-scoped measurement runs only. Sample surface scores are not displayed.</p>
-              {measuredSurfaces.length === 0 ? <p className="emptyEvidence">No successful tenant measurements are available by surface yet.</p> : (
-              <div className="surfaceGrid">
+              <p className="sectionNote hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">Scores use successful, tenant-scoped measurement runs only. Sample surface scores are not displayed.</p>
+              {measuredSurfaces.length === 0 ? <p className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">No successful tenant measurements are available by surface yet.</p> : (
+              <div className="surfaceGrid hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                 {measuredSurfaces.map((s) => {
                   const weakest = Math.min(...measuredSurfaces.map((x) => x.score));
                   const strongest = Math.max(...measuredSurfaces.map((x) => x.score));
@@ -585,9 +588,9 @@ export default function DashboardPage() {
                         <h3>
                           <LabelWithInfo infoKey={s.key}>{s.label}</LabelWithInfo>
                         </h3>
-                        <span className={`surfaceScore tone-${scoreTone(s.score)}`}>{s.score}</span>
+                        <span className={`ix surfaceScore tone-${scoreTone(s.score)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>{s.score}</span>
                       </header>
-                      <ul className="metricList">
+                      <ul className="metricList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                         <li>
                           <span>
                             <LabelWithInfo infoKey="coverage">Coverage</LabelWithInfo>
@@ -614,40 +617,40 @@ export default function DashboardPage() {
               )}
             </section>
 
-            <section className="improveSection plane" aria-labelledby="improve-heading">
-              <div className="improveHead">
+            <section className="improveSection plane hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-labelledby="improve-heading">
+              <div className="improveHead hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                 <h2 id="improve-heading">{hasMeasurements ? "Suggested optimization actions" : "Recommended improvements"}</h2>
-                <p className="improveLede">
+                <p className="improveLede hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                   {hasMeasurements ? "Prioritized from measured tenant visibility gaps." : "Recommendations appear after the first successful tenant measurement."}
                   {tenantRecommendations.length > 0 ? ` (${completedCount} / ${tenantRecommendations.length} complete).` : ""}
                 </p>
               </div>
-              {tenantRecommendations.length === 0 ? <p className="emptyEvidence">No tenant-backed recommendations yet. Run a successful measurement to generate evidence-based actions.</p> : (
-              <ul className="improveList">
+              {tenantRecommendations.length === 0 ? <p className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">No tenant-backed recommendations yet. Run a successful measurement to generate evidence-based actions.</p> : (
+              <ul className="improveList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                 {tenantRecommendations.map((item) => {
                   const isDone = Boolean(done[item.id]);
                   return (
                     <li
                       key={item.id}
-                      className={`improveCard priority-${item.priority} ${isDone ? "isDone" : ""}`}
+                      className={`ix improveCard priority-${item.priority} ${isDone ? "isDone" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
                     >
-                      <div className="improveTop">
-                        <span className={`priorityPill priority-${item.priority}`}>{item.priority}</span>
-                        <span className="impactTag">{item.impact}</span>
+                      <div className="improveTop hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+                        <span className={`ix priorityPill priority-${item.priority} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>{item.priority}</span>
+                        <span className="impactTag hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{item.impact}</span>
                       </div>
                       <h3>{item.title}</h3>
-                      <p className="improveWhy">{item.why}</p>
-                      <div className="improveActions">
+                      <p className="improveWhy hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{item.why}</p>
+                      <div className="improveActions hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                         <button
                           type="button"
-                          className={`checkBtn ${isDone ? "checked" : ""}`}
+                          className={`ix checkBtn ${isDone ? "checked" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
                           aria-pressed={isDone}
                           onClick={() => toggleDone(item)}
                         >
                           {isDone ? "Done" : "Mark done"}
                         </button>
                         <a
-                          className="improveCta"
+                          className="improveCta ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
                           href={item.href}
                           {...(item.href.startsWith("http")
                             ? { target: "_blank", rel: "noopener noreferrer" }
@@ -664,10 +667,10 @@ export default function DashboardPage() {
               )}
             </section>
 
-            <section className="improveSection plane" aria-labelledby="evidence-heading">
-              <div className="improveHead">
+            <section className="improveSection plane hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-labelledby="evidence-heading">
+              <div className="improveHead hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                 <h2 id="evidence-heading">Evidence{providerLabel}</h2>
-                <p className="improveLede">
+                <p className="improveLede hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                   {liveAgg
                     ? `Aggregate ${liveAgg.overall} from ${liveAgg.count} run(s)${
                         typeof liveAgg.liveCount === "number" ? ` · ${liveAgg.liveCount} live` : ""
@@ -676,13 +679,13 @@ export default function DashboardPage() {
                 </p>
               </div>
               {evidenceLoading ? (
-                <div className="evidenceSkeleton" aria-busy="true" aria-label="Loading evidence">
-                  <div className="skeletonCard" />
-                  <div className="skeletonCard" />
-                  <div className="skeletonCard" />
+                <div className="evidenceSkeleton hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" aria-busy="true" aria-label="Loading evidence">
+                  <div className="skeletonCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />
+                  <div className="skeletonCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />
+                  <div className="skeletonCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />
                 </div>
               ) : evidence.length > 0 ? (
-                <ul className="evidenceList">
+                <ul className="evidenceList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                   {evidence.map((run) => {
                     const isLive = run.evidence?.isLive ?? run.response.provider !== "mock";
                     const mentioned = run.evidence?.mentioned;
@@ -691,31 +694,31 @@ export default function DashboardPage() {
                     const scoreClass =
                       overall >= 70 ? "score-high" : overall >= 50 ? "score-mid" : "score-low";
                     return (
-                      <li key={run.id} className={`evidenceCard ${scoreClass}`}>
-                        <div className="evidenceCardHead">
+                      <li key={run.id} className={`ix evidenceCard ${scoreClass} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>
+                        <div className="evidenceCardHead hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                           <div>
-                            <div className="evidenceBrand">{run.brandName}</div>
-                            <div className="evidenceMeta" style={{ marginTop: "0.35rem" }}>
+                            <div className="evidenceBrand hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{run.brandName}</div>
+                            <div className="evidenceMeta hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" style={{ marginTop: "0.35rem" }}>
                               <span
-                                className={`evidenceChip ${isLive ? "" : "mock"}`}
+                                className={`ix evidenceChip ${isLive ? "" : "mock"} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
                                 title={isLive ? "Live provider response" : "Mock / demo response"}
                               >
                                 {isLive ? "live" : "mock"}
                               </span>
                             </div>
                           </div>
-                          <span className={`evidenceScore tone-${scoreTone(overall)}`}>{overall}</span>
+                          <span className={`ix evidenceScore tone-${scoreTone(overall)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>{overall}</span>
                         </div>
-                        <p className="evidencePrompt">{run.prompt}</p>
+                        <p className="evidencePrompt hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{run.prompt}</p>
                         {run.response.rawText && (
-                          <p className="evidenceExcerpt">
+                          <p className="evidenceExcerpt hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                             {run.response.rawText.slice(0, uiMode === "advanced" ? 220 : 160)}
                             {run.response.rawText.length > (uiMode === "advanced" ? 220 : 160)
                               ? "…"
                               : ""}
                           </p>
                         )}
-                        <div className="evidenceFoot">
+                        <div className="evidenceFoot hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                           <span>{run.response.measuredAt?.slice(0, 19).replace("T", " ")}</span>
                           {run.response.provider && (
                             <span>
@@ -739,27 +742,27 @@ export default function DashboardPage() {
                   })}
                 </ul>
               ) : (
-                <div className="emptyEvidence">
-                  <p className="improveWhy">
+                <div className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+                  <p className="improveWhy hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                     No live measurement runs yet. Catalog scores above are for evaluation only.
                   </p>
-                  <div className="heroActions">
-                    <a className="btnPrimary" href="/onboarding">
+                  <div className="heroActions hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+                    <a className="btnPrimary ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href="/onboarding">
                       Start setup wizard
                     </a>
-                    <a className="btnGhost" href="/start">
+                    <a className="btnGhost ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href="/start">
                       Product tour
                     </a>
                   </div>
                 </div>
               )}
 
-              <div className="mt-6">
-                {engineRanks.length > 0 ? <GeoRankSection ranks={engineRanks} isLoading={evidenceLoading} trackGeoRanksEnabled={true} /> : <p className="emptyEvidence">Engine rankings appear when measured rank evidence is available. No sample rankings are displayed.</p>}
+              <div className="mt-6 hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+                {engineRanks.length > 0 ? <GeoRankSection ranks={engineRanks} isLoading={evidenceLoading} trackGeoRanksEnabled={true} /> : <p className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">Engine rankings appear when measured rank evidence is available. No sample rankings are displayed.</p>}
               </div>
             </section>
 
-            <section className="howSection">
+            <section className="howSection hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
               <h2>How scoring works</h2>
               <p>
                 Each surface scores <code>coverage × 40% + trust × 40% + sentiment × 20%</code>. Sample

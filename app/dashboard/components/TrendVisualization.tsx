@@ -32,7 +32,7 @@ export function TrendVisualization({ points }: { points: TrendPoint[] }) {
   }, [points]);
 
   if (points.length === 0) {
-    return <p className="emptyEvidence">No live history yet. Measurements on multiple days create trend points.</p>;
+    return <p className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">No live history yet. Measurements on multiple days create trend points.</p>;
   }
 
   const line = chart.coords.map((point) => `${point.x},${point.y}`).join(" ");
@@ -40,13 +40,13 @@ export function TrendVisualization({ points }: { points: TrendPoint[] }) {
   const barWidth = Math.max(4, Math.min(28, (WIDTH - PAD_X * 2) / points.length * 0.56));
 
   return (
-    <div className="trendVisualization">
-      <div className="trendViewControls" role="group" aria-label="Trend chart view">
+    <div className="trendVisualization hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+      <div className="trendViewControls hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" role="group" aria-label="Trend chart view">
         {(["line", "area", "bars", "table"] as const).map((option) => (
           <button
             key={option}
             type="button"
-            className={view === option ? "active" : ""}
+            className={`ix ${view === option ? "active" : ""} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}
             aria-pressed={view === option}
             onClick={() => setView(option)}
           >
@@ -56,8 +56,8 @@ export function TrendVisualization({ points }: { points: TrendPoint[] }) {
       </div>
 
       {view === "table" ? (
-        <div className="trendTableWrap">
-          <table className="trendTable">
+        <div className="trendTableWrap hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+          <table className="trendTable hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
             <thead><tr><th>Date</th><th>Visibility</th><th>Runs</th></tr></thead>
             <tbody>
               {chart.coords.map((point) => (
@@ -70,17 +70,17 @@ export function TrendVisualization({ points }: { points: TrendPoint[] }) {
         </div>
       ) : (
         <svg
-          className="trendChart"
+          className="trendChart hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
           aria-label={`Visibility trend, ${points.length} measured days`}
         >
           {[0, 1, 2, 3].map((step) => {
             const y = PAD_Y + step * ((HEIGHT - PAD_Y * 2) / 3);
-            return <line key={step} x1={PAD_X} x2={WIDTH - PAD_X} y1={y} y2={y} className="trendGridLine" />;
+            return <line key={step} x1={PAD_X} x2={WIDTH - PAD_X} y1={y} y2={y} className="trendGridLine hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />;
           })}
-          {view === "area" && <polygon points={area} className="trendArea" />}
-          {view === "line" && <polyline points={line} className="trendLine" />}
+          {view === "area" && <polygon points={area} className="trendArea hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />}
+          {view === "line" && <polyline points={line} className="trendLine hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />}
           {view === "bars" && chart.coords.map((point) => (
             <rect
               key={point.day}
@@ -89,22 +89,22 @@ export function TrendVisualization({ points }: { points: TrendPoint[] }) {
               width={barWidth}
               height={Math.max(1, chart.baseline - point.y)}
               rx="3"
-              className="trendBar"
+              className="trendBar hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
             >
               <title>{point.day}: {point.overall} · {point.count} runs</title>
             </rect>
           ))}
           {view !== "bars" && chart.coords.map((point) => (
-            <circle key={point.day} cx={point.x} cy={point.y} r="4" className="trendPoint">
+            <circle key={point.day} cx={point.x} cy={point.y} r="4" className="trendPoint hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
               <title>{point.day}: {point.overall} · {point.count} runs</title>
             </circle>
           ))}
-          <text x={PAD_X} y={12} className="trendAxisLabel">{chart.max}</text>
-          <text x={PAD_X} y={HEIGHT - 2} className="trendAxisLabel">{chart.min}</text>
-          <text x={WIDTH - PAD_X} y={HEIGHT - 2} textAnchor="end" className="trendAxisLabel">0–100 visibility</text>
+          <text x={PAD_X} y={12} className="trendAxisLabel hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{chart.max}</text>
+          <text x={PAD_X} y={HEIGHT - 2} className="trendAxisLabel hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{chart.min}</text>
+          <text x={WIDTH - PAD_X} y={HEIGHT - 2} textAnchor="end" className="trendAxisLabel hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">0–100 visibility</text>
         </svg>
       )}
-      <div className="trendChartFooter">
+      <div className="trendChartFooter hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
         <span>{points.length} measured day{points.length === 1 ? "" : "s"}</span>
         <span>Live-provider data only</span>
       </div>

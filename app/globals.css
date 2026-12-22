@@ -1,14 +1,16 @@
 :root {
+  background: #0B0F14;
+  color: #ffffff;
   /* Precision Intelligence — top-tier AI visibility design system */
   --background: #0B0F14;
   --surface: #111827;
-  --surface-2: #1F2937;
-  --surface-3: #273548;
-  --foreground: #F8FAFC;
-  --muted: #94A3B8;
+  --surface-2: #0f172a;
+  --surface-3: #1e293b;
+  --foreground: #ffffff;
+  --muted: #e2e8f0;
   --border: rgba(148, 163, 184, 0.12);
   --border-strong: rgba(148, 163, 184, 0.28);
-  --accent: #2DD4BF;
+  --accent: #5eead4;
   --accent-soft: rgba(45, 212, 191, 0.12);
   --good: #10B981;
   --mid: #F59E0B;
@@ -23,27 +25,37 @@
   --radius-lg: 14px;
 }
 
+.dark {
+  --background: #0B0F14;
+  --surface: #111827;
+  --surface-2: #0f172a;
+  --foreground: #ffffff;
+  --muted: #e2e8f0;
+  --accent: #5eead4;
+}
+
 * { box-sizing: border-box; }
 html { color-scheme: dark; }
 body {
   margin: 0;
   min-height: 100vh;
+  background-color: #0B0F14;
   background:
     radial-gradient(ellipse 90% 55% at 70% -10%, rgba(45, 212, 191, 0.12), transparent 55%),
     radial-gradient(ellipse 60% 40% at 10% 30%, rgba(16, 185, 129, 0.05), transparent 50%),
     radial-gradient(ellipse 50% 30% at 90% 80%, rgba(245, 158, 11, 0.04), transparent 45%),
     var(--background);
   background-attachment: fixed;
-  color: var(--foreground);
+  color: var(--foreground, #ffffff);
   font-family: var(--font-sans);
 }
 a { color: var(--accent); text-decoration: none; transition: color 0.2s var(--ease-out); }
 a:hover { text-decoration: underline; }
 
 .shell { width: min(720px, calc(100% - 2rem)); margin: 0 auto; padding: 3rem 0 4rem; }
-.navRow { display: flex; gap: 0.5rem; align-items: center; color: var(--muted); margin-bottom: 1.5rem; }
+.navRow { display: flex; gap: 0.5rem; align-items: center; color: var(--muted, #e2e8f0); margin-bottom: 1.5rem; }
 .eyebrow { display: inline-block; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
-.lede { color: var(--muted); line-height: 1.6; }
+.lede { color: var(--muted, #e2e8f0); line-height: 1.6; }
 
 /* Motion system */
 @keyframes riseIn {
@@ -105,7 +117,7 @@ a:hover { text-decoration: underline; }
 }
 .dashBrand { display: flex; flex-direction: column; gap: 0.15rem; }
 .dashLogo { font-weight: 700; letter-spacing: -0.02em; }
-.dashMeta { font-size: 0.8rem; color: var(--muted); }
+.dashMeta { font-size: 0.8rem; color: var(--muted, #e2e8f0); }
 
 .hamburger {
   width: 44px; height: 44px; border-radius: 12px;
@@ -115,7 +127,7 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
   transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out), background 0.2s var(--ease-out);
 }
-.hamburger:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-1px); }
+.hamburger:hover { border-color: var(--border-strong); background: var(--surface-2, #0f172a); transform: translateY(-1px); }
 .hamburger:active { transform: translateY(0); }
 .hamburger span {
   display: block; width: 18px; height: 2px; background: var(--foreground); border-radius: 2px;
@@ -141,17 +153,17 @@ a:hover { text-decoration: underline; }
 .sideMenuHead { display: flex; justify-content: space-between; align-items: center; }
 .sideClose {
   width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
-  background: transparent; color: var(--foreground); font-size: 1.25rem; cursor: pointer;
+  background: transparent; color: var(--foreground, #ffffff); font-size: 1.25rem; cursor: pointer;
   transition: background 0.2s ease;
 }
 .sideClose:hover { background: var(--accent-soft); }
 .sideNav { display: flex; flex-direction: column; gap: 0.35rem; }
 .sideNav a {
-  padding: 0.75rem 0.85rem; border-radius: 12px; color: var(--foreground);
+  padding: 0.75rem 0.85rem; border-radius: 12px; color: var(--foreground, #ffffff);
   text-decoration: none; transition: background 0.2s ease, transform 0.2s var(--ease-out);
 }
 .sideNav a:hover { background: var(--accent-soft); transform: translateX(-2px); text-decoration: none; }
-.sideNote { margin-top: auto; font-size: 0.8rem; color: var(--muted); }
+.sideNote { margin-top: auto; font-size: 0.8rem; color: var(--muted, #e2e8f0); }
 
 .dashMain {
   width: min(980px, calc(100% - 2rem));
@@ -208,7 +220,7 @@ a:hover { text-decoration: underline; }
 
 .chip {
   display: inline-flex; margin: 0 0 0.35rem; padding: 0.3rem 0.65rem;
-  border-radius: 999px; border: 1px solid var(--border); color: var(--muted);
+  border-radius: 999px; border: 1px solid var(--border); color: var(--muted, #e2e8f0);
   font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase;
   background: rgba(0,0,0,0.2);
   width: fit-content;
@@ -222,7 +234,7 @@ a:hover { text-decoration: underline; }
   font-variant-numeric: tabular-nums;
   animation: pulseGlow 6s ease-in-out infinite;
 }
-.scoreSub { color: var(--muted); max-width: 34ch; line-height: 1.55; margin: 0.4rem 0 0; font-size: 0.95rem; }
+.scoreSub { color: var(--muted, #e2e8f0); max-width: 34ch; line-height: 1.55; margin: 0.4rem 0 0; font-size: 0.95rem; }
 
 .tone-good { color: var(--good); }
 .tone-mid { color: var(--mid); }
@@ -251,7 +263,7 @@ a:hover { text-decoration: underline; }
   border-color: var(--border-strong);
   box-shadow: var(--shadow-md);
 }
-.pillarLabel { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.35rem; }
+.pillarLabel { display: block; font-size: 0.75rem; color: var(--muted, #e2e8f0); margin-bottom: 0.35rem; }
 .pillarValue { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .barTrack {
   margin-top: 0.7rem;
@@ -283,7 +295,7 @@ a:hover { text-decoration: underline; }
 .howSection h2 {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   margin: 0 0 0.85rem 0.15rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -328,11 +340,11 @@ a:hover { text-decoration: underline; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   font-size: 0.9rem;
   padding: 0.2rem 0;
 }
-.metricList strong { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.metricList strong { color: var(--foreground, #ffffff); font-variant-numeric: tabular-nums; }
 
 .howSection {
   margin-top: 0.25rem;
@@ -345,8 +357,8 @@ a:hover { text-decoration: underline; }
   box-shadow: var(--shadow-sm);
   animation-delay: 0.35s;
 }
-.howSection p { color: var(--muted); line-height: 1.6; margin-top: 0; }
-.howSection ul { color: var(--muted); line-height: 1.55; }
+.howSection p { color: var(--muted, #e2e8f0); line-height: 1.6; margin-top: 0; }
+.howSection ul { color: var(--muted, #e2e8f0); line-height: 1.55; }
 .howSection code {
   color: var(--accent);
   font-size: 0.85em;
@@ -372,7 +384,7 @@ a:hover { text-decoration: underline; }
   border-radius: 50%;
   border: 1px solid rgba(148, 163, 184, 0.45);
   background: rgba(15, 23, 42, 0.9);
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   font-size: 10px;
   font-weight: 700;
   font-style: normal;
@@ -403,7 +415,7 @@ a:hover { text-decoration: underline; }
   border: 1px solid var(--border);
   background: #0b1220;
   box-shadow: var(--shadow-lg);
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   font-size: 0.78rem;
   font-weight: 400;
   line-height: 1.45;
@@ -415,7 +427,7 @@ a:hover { text-decoration: underline; }
 }
 .infoPanel strong {
   display: block;
-  color: var(--foreground);
+  color: var(--foreground, #ffffff);
   margin-bottom: 0.35rem;
   font-size: 0.8rem;
 }
@@ -455,14 +467,14 @@ a:hover { text-decoration: underline; }
 .improveSection h2 {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   margin: 0 0 0.45rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 .improveLede {
   margin: 0;
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   font-size: 0.92rem;
   line-height: 1.5;
   max-width: 52ch;
@@ -519,7 +531,7 @@ a:hover { text-decoration: underline; }
   background: rgba(251, 191, 36, 0.1);
 }
 .priorityPill.priority-low {
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   background: rgba(148, 163, 184, 0.08);
 }
 .impactTag {
@@ -536,7 +548,7 @@ a:hover { text-decoration: underline; }
 }
 .improveWhy {
   margin: 0;
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   font-size: 0.86rem;
   line-height: 1.55;
   flex: 1;
@@ -573,7 +585,7 @@ a:hover { text-decoration: underline; }
   border: 1px solid var(--border); background: rgba(0,0,0,0.25);
 }
 .modeToggle button {
-  border: 0; background: transparent; color: var(--muted);
+  border: 0; background: transparent; color: var(--muted, #e2e8f0);
   font-size: 0.78rem; font-weight: 600; padding: 0.4rem 0.7rem;
   border-radius: 9px; cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
 }
@@ -582,7 +594,7 @@ a:hover { text-decoration: underline; }
 }
 .improveActions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.35rem; }
 .checkBtn {
-  border: 1px solid var(--border); background: rgba(0,0,0,0.25); color: var(--muted);
+  border: 1px solid var(--border); background: rgba(0,0,0,0.25); color: var(--muted, #e2e8f0);
   border-radius: 10px; padding: 0.5rem 0.7rem; font-size: 0.82rem; font-weight: 600;
   cursor: pointer; transition: all 0.2s ease;
 }
@@ -594,8 +606,8 @@ a:hover { text-decoration: underline; }
 .improveCard.isDone h3 { text-decoration: line-through; text-decoration-color: rgba(148,163,184,0.5); }
 
 .topLinks { display: flex; gap: 0.75rem; align-items: center; }
-.topLinks a { color: var(--muted); font-size: 0.9rem; text-decoration: none; }
-.topLinks a:hover { color: var(--foreground); }
+.topLinks a { color: var(--muted, #e2e8f0); font-size: 0.9rem; text-decoration: none; }
+.topLinks a:hover { color: var(--foreground, #ffffff); }
 .topCta {
   padding: 0.45rem 0.75rem !important; border-radius: 10px;
   border: 1px solid rgba(45,212,191,0.35); background: var(--accent-soft); color: var(--accent) !important;
@@ -618,7 +630,7 @@ a:hover { text-decoration: underline; }
 }
 .btnPrimary:hover { transform: translateY(-1px); text-decoration: none; }
 .btnGhost {
-  border: 1px solid var(--border); color: var(--foreground); background: transparent;
+  border: 1px solid var(--border); color: var(--foreground, #ffffff); background: transparent;
   transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s var(--ease-out);
 }
 .btnGhost:hover {
@@ -638,7 +650,7 @@ a:hover { text-decoration: underline; }
   flex-direction: column;
   gap: 0.25rem;
   font-size: 0.88rem;
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
 }
 .modeBanner strong {
   color: var(--accent);
@@ -766,7 +778,7 @@ a:hover { text-decoration: underline; }
   font-weight: 600;
   font-size: 0.92rem;
   letter-spacing: -0.01em;
-  color: var(--foreground);
+  color: var(--foreground, #ffffff);
 }
 .evidenceMeta {
   display: flex;
@@ -784,7 +796,7 @@ a:hover { text-decoration: underline; }
   letter-spacing: 0.04em;
   text-transform: uppercase;
   border: 1px solid var(--border);
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   background: rgba(0,0,0,0.25);
 }
 .evidenceChip.mock {
@@ -802,13 +814,13 @@ a:hover { text-decoration: underline; }
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--foreground);
+  color: var(--foreground, #ffffff);
   line-height: 1.35;
 }
 .evidenceExcerpt {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -818,7 +830,7 @@ a:hover { text-decoration: underline; }
 .evidenceFoot {
   margin-top: 0.25rem;
   font-size: 0.78rem;
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.75rem;
@@ -874,13 +886,13 @@ a:hover { text-decoration: underline; }
   padding-left: 1rem;
 }
 .intelligenceList li {
-  color: var(--muted);
+  color: var(--muted, #e2e8f0);
   font-size: 0.76rem;
   line-height: 1.35;
 }
 .intelligenceList strong {
   display: block;
-  color: var(--foreground);
+  color: var(--foreground, #ffffff);
   font-weight: 650;
   overflow-wrap: anywhere;
 }
@@ -896,11 +908,11 @@ a:hover { text-decoration: underline; }
 .trendViewControls { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .trendViewControls button {
   border: 1px solid var(--border); border-radius: 8px; padding: 0.3rem 0.65rem;
-  background: var(--surface); color: var(--muted); font: inherit; font-size: 0.72rem;
+  background: var(--surface); color: var(--muted, #e2e8f0); font: inherit; font-size: 0.72rem;
   cursor: pointer; transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
 .trendViewControls button:hover,
-.trendViewControls button.active { color: var(--foreground); border-color: var(--accent); background: var(--accent-soft); }
+.trendViewControls button.active { color: var(--foreground, #ffffff); border-color: var(--accent); background: var(--accent-soft); }
 .trendViewControls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .trendChart { display: block; width: 100%; height: auto; min-height: 120px; overflow: visible; }
 .trendGridLine { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 5; }
@@ -909,11 +921,28 @@ a:hover { text-decoration: underline; }
 .trendPoint { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .trendBar { fill: var(--accent); fill-opacity: 0.78; }
 .trendAxisLabel { fill: var(--muted); font-size: 10px; }
-.trendChartFooter { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--muted); font-size: 0.7rem; }
+.trendChartFooter { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--muted, #e2e8f0); font-size: 0.7rem; }
 .trendTableWrap { max-height: 220px; overflow: auto; }
 .trendTable { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
 .trendTable th, .trendTable td { padding: 0.45rem 0.35rem; border-bottom: 1px solid var(--border); text-align: left; }
-.trendTable th { color: var(--muted); font-weight: 600; }
+.trendTable th { color: var(--muted, #e2e8f0); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   .trendViewControls button { transition: none; }
+}
+
+/* slopfix interaction states */
+.ix:hover, button.ix:hover, a.ix:hover {
+  background-color: #1e293b;
+  color: #ffffff;
+}
+.ix:focus-visible, button.ix:focus-visible, a.ix:focus-visible {
+  outline: 2px solid #5eead4;
+  outline-offset: 2px;
+}
+.ix:active, button.ix:active, a.ix:active {
+  transform: translateY(1px);
+}
+.ix:disabled, button.ix:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
