@@ -290,10 +290,9 @@ async function persistRun(
         run.trackGeoRanks = true;
       }
       return run;
-    } catch {
-      // A configured database is the source of truth; never report an in-memory
-      // fallback as if the evidence had been durably persisted.
-      throw new Error("Measurement persistence failed; database write was not confirmed.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`Measurement persistence failed; database write was not confirmed. Original: ${msg}`);
     }
   }
 
@@ -382,8 +381,6 @@ export async function runMultiEngineMeasurement(input: {
     if (result.error || !result.rawText) {
       failureCount += 1;
       const failedResponse = toProviderResponse(result);
-      // Failed engines have no visibility score. Zero is a sentinel, not a
-      // measured result; the error field and per-engine status remain explicit.
       const scores = { coverage: 0, trust: 0, sentiment: 0, overall: 0 };
       const evidence = {
         mentioned: false,
@@ -439,8 +436,9 @@ export async function listMeasurements(organizationId: string): Promise<Measurem
         take: 100,
       });
       return rows.map(toRun);
-    } catch {
-      throw new Error("Measurement read failed; database results were not confirmed.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`Measurement read failed; database results were not confirmed. Original: ${msg}`);
     }
   }
   return memoryStore.filter((r) => r.organizationId === organizationId);
@@ -452,8 +450,9 @@ export async function getMeasurement(id: string, organizationId: string) {
       const { prisma } = await import("@/lib/prisma");
       const row = await prisma.evaluationRun.findFirst({ where: { id, organizationId } });
       return row ? toRun(row) : null;
-    } catch {
-      throw new Error("Measurement read failed; database results were not confirmed.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`Measurement read failed; database results were not confirmed. Original: ${msg}`);
     }
   }
   const run = memoryStore.find((r) => r.id === id);
