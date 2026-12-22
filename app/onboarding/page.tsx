@@ -332,10 +332,10 @@ export default function OnboardingPage() {
           <div className="onboardForm hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
             <label>
               Organization name
-              <input
+              <input aria-label="Input field"
                 type="text"
                 value={org.name}
-                onChange={(e) = aria-label="Input field"> {
+                onChange={(e) => {
                   const name = e.target.value;
                   setOrg((prev) => ({
                     ...prev,
@@ -349,19 +349,19 @@ export default function OnboardingPage() {
             </label>
             <label>
               URL slug
-              <input
+              <input aria-label="Input field"
                 type="text"
                 value={org.slug}
-                onChange={(e) = aria-label="Input field"> setOrg((prev) => ({ ...prev, slug: slugify(e.target.value) }))}
+                onChange={(e) => setOrg((prev) => ({ ...prev, slug: slugify(e.target.value) }))}
                 placeholder="acme-visibility"
               />
             </label>
             <label>
               Owner email
-              <input
+              <input aria-label="Input field"
                 type="email"
                 value={org.ownerEmail}
-                onChange={(e) = aria-label="Input field"> setOrg((prev) => ({ ...prev, ownerEmail: e.target.value }))}
+                onChange={(e) => setOrg((prev) => ({ ...prev, ownerEmail: e.target.value }))}
                 placeholder="owner@example.com"
                 autoComplete="email"
               />
@@ -403,10 +403,10 @@ export default function OnboardingPage() {
           <div className="onboardForm hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
             <label>
               Brand name
-              <input
+              <input aria-label="Input field"
                 type="text"
                 value={brandName}
-                onChange={(e) = aria-label="Input field"> setBrandName(e.target.value)}
+                onChange={(e) => setBrandName(e.target.value)}
                 placeholder="Acme Corp"
               />
             </label>

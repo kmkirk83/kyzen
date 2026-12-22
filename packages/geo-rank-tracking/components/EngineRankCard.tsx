@@ -21,11 +21,9 @@ export function EngineRankCard({ rank, onSelect, className = "" }: Props) {
   const status = STATUS_META[rank.status];
 
   return (
-    <button className="ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
-      type="button"
+    <button type="button"
       onClick={() => onSelect?.(rank)}
-      className={`
-        group relative w-full text-left rounded-xl border border-white/10
+      className={`ix group relative w-full text-left rounded-xl border border-white/10
         bg-[#0f172a]/80 backdrop-blur-sm
         p-4 transition-all duration-200
         hover:border-white/20 hover:bg-[#0f172a]
