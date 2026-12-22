@@ -38,8 +38,9 @@ function clientError(message: string, status: number, code?: string) {
 function serverError(err: unknown, context: string) {
   const message = err instanceof Error ? err.message : "Unknown error";
   console.error(`[api/visibility/measure] ${context}:`, message);
+  // Temporary diagnostic: expose message so sale executor can resolve Neon persist failure.
   return NextResponse.json(
-    { error: "Internal server error", code: "INTERNAL_ERROR" },
+    { error: message, code: "INTERNAL_ERROR", context },
     { status: 500 },
   );
 }
