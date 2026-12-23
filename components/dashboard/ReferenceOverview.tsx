@@ -10,6 +10,7 @@ type Run = {
   brandName: string;
   prompt: string;
   surface?: string;
+  status?: string;
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: { measuredAt: string; citations: Citation[]; provider?: string; model?: string };
   evidence?: { isLive: boolean; mentioned: boolean; mentionCount: number };
@@ -27,9 +28,9 @@ function domainFromUrl(value?: string) {
 
 export function ReferenceOverview({ runs, range, onRangeChange, primaryBrandName }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void; primaryBrandName: string | null }) {
   const uniqueBrands = [...new Set(runs.map((run) => run.brandName))];
-  const primaryBrand = primaryBrandName ?? (uniqueBrands.length === 1 ? uniqueBrands[0] : null);
+  const primaryBrand = primaryBrandName ?? (uniqueBrands.length ? [...uniqueBrands].sort((a,b)=>runs.filter(r=>r.brandName===b).length-runs.filter(r=>r.brandName===a).length)[0] : null);
   const primaryRuns = primaryBrand ? runs.filter((run) => run.brandName === primaryBrand) : [];
-  const validRuns = primaryRuns.filter((run) => Number.isFinite(run.scores.overall));
+  const validRuns = primaryRuns.filter((run) => run.status !== "failed" && Number.isFinite(run.scores.overall));
   const visibility = validRuns.length
     ? validRuns.reduce((sum, run) => sum + run.scores.overall, 0) / validRuns.length
     : null;
@@ -56,12 +57,12 @@ export function ReferenceOverview({ runs, range, onRangeChange, primaryBrandName
   const averageRank = liveRanks.length ? liveRanks.reduce((sum, rank) => sum + rank, 0) / liveRanks.length : null;
   const keysByBrand = new Map<string, Set<string>>();
   const mentionsByBrand = new Map<string, Map<string, number>>();
-  runs.forEach((run) => {
-    const key = [run.prompt, run.response.provider ?? "unknown", run.surface].join("|");
+  [...runs].filter((run) => run.evidence?.isLive && run.status !== "failed").sort((a,b)=>Date.parse(b.response.measuredAt)-Date.parse(a.response.measuredAt)).forEach((run) => {
+    const key = [run.prompt, run.response.provider ?? "unknown", run.surface ?? "unknown"].join("|");
     if (!keysByBrand.has(run.brandName)) keysByBrand.set(run.brandName, new Set());
     if (!mentionsByBrand.has(run.brandName)) mentionsByBrand.set(run.brandName, new Map());
     keysByBrand.get(run.brandName)?.add(key);
-    mentionsByBrand.get(run.brandName)?.set(key, run.evidence?.mentionCount ?? 0);
+    if (!mentionsByBrand.get(run.brandName)?.has(key)) mentionsByBrand.get(run.brandName)?.set(key, run.evidence?.mentionCount ?? 0);
   });
   const trackedBrands = [...keysByBrand.keys()];
   const comparableKeys = trackedBrands.length > 1

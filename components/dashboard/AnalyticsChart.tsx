@@ -6,7 +6,9 @@ type Run = {
   id: string;
   brandName: string;
   prompt: string;
-  surface: string;
+  surface?: string;
+  status?: string;
+  evidence?: { isLive: boolean };
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: { measuredAt: string; provider?: string };
 };
@@ -25,11 +27,12 @@ const metrics: { key: Metric; label: string }[] = [
 export function AnalyticsChart({ runs, range, onRangeChange, primaryBrand }: { runs: Run[]; range: ChartRange; onRangeChange: (range: ChartRange) => void; primaryBrand: string | null }) {
   const [metric, setMetric] = useState<Metric>("overall");
   const [view, setView] = useState<View>("line");
+  const [now] = useState(() => Date.now());
 
-  const primaryRuns = useMemo(() => runs.filter((run) => !primaryBrand || run.brandName === primaryBrand), [runs, primaryBrand]);
+  const primaryRuns = useMemo(() => runs.filter((run) => primaryBrand !== null && run.brandName === primaryBrand && run.status !== "failed"), [runs, primaryBrand]);
   const competitorPoints = useMemo(() => {
-    const comparableKeys = new Set(primaryRuns.map((run) => [run.prompt, run.response.provider ?? "unknown", run.surface].join("|")));
-    const others = runs.filter((run) => primaryBrand && run.brandName !== primaryBrand && comparableKeys.has([run.prompt, run.response.provider ?? "unknown", run.surface].join("|")) && typeof run.scores[metric] === "number" && Number.isFinite(Date.parse(run.response.measuredAt)));
+    const comparableKeys = new Set(primaryRuns.map((run) => [run.prompt, run.response.provider ?? "unknown", (run.surface ?? "unknown")].join("|")));
+    const others = runs.filter((run) => primaryBrand && run.evidence?.isLive && run.status !== "failed" && run.brandName !== primaryBrand && comparableKeys.has([run.prompt, run.response.provider ?? "unknown", (run.surface ?? "unknown")].join("|")) && typeof run.scores[metric] === "number" && Number.isFinite(Date.parse(run.response.measuredAt)));
     const byDay = new Map<string, { date: Date; values: number[] }>();
     others.forEach((run) => { const date = new Date(run.response.measuredAt); const key = date.toISOString().slice(0, 10); const current = byDay.get(key) ?? { date, values: [] }; current.values.push(run.scores[metric] as number); byDay.set(key, current); });
     return [...byDay.values()].map((item) => ({ date: item.date, value: item.values.reduce((sum, value) => sum + value, 0) / item.values.length })).sort((a, b) => a.date.getTime() - b.date.getTime());
@@ -42,10 +45,9 @@ export function AnalyticsChart({ runs, range, onRangeChange, primaryBrand }: { r
       .sort((a, b) => a.date.getTime() - b.date.getTime());
     if (range === "all" || valid.length === 0) return valid;
     const days = Number.parseInt(range, 10);
-    const latest = valid[valid.length - 1].date.getTime();
-    const cutoff = latest - days * 24 * 60 * 60 * 1000;
+    const cutoff = now - days * 24 * 60 * 60 * 1000;
     return valid.filter((point) => point.date.getTime() >= cutoff);
-  }, [primaryRuns, metric, range]);
+  }, [primaryRuns, metric, range, now]);
 
   const width = 760;
   const height = 250;

@@ -951,3 +951,13 @@
   [data-ui="advanced"] .phoneGauge { width:140px; height:140px; }
   [data-ui="advanced"] .phoneGauge::before { width:108px; height:108px; }
 }
+
+/* Analytics chart primitives (PR #81 review) */
+.analyticsSvg{width:100%;height:auto;display:block}
+.analyticsGridLine{stroke:rgba(148,163,184,.18);stroke-width:1}
+.analyticsAxisText{fill:#8aa0b8;font-size:11px}
+.analyticsLine{fill:none;stroke:#16cbb3;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.analyticsArea{fill:rgba(22,203,179,.14);stroke:none}
+.analyticsBenchmark{fill:none;stroke:#ef8748;stroke-width:2;stroke-dasharray:5 4}
+.analyticsPoint{fill:#0b1220;stroke:#16cbb3;stroke-width:2}
+.analyticsBar{fill:#258cf0}

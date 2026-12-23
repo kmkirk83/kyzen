@@ -184,7 +184,7 @@ export default function DashboardPage() {
     fetch("/api/visibility/measure")
       .then((r) => r.json())
       .then((data) => {
-        if (Array.isArray(data.runs)) setEvidence(data.runs.slice(0, 12));
+        if (Array.isArray(data.runs)) setEvidence(data.runs);
         if (data.aggregate) setLiveAgg(data.aggregate);
       })
       .catch(() => {})
@@ -449,7 +449,7 @@ export default function DashboardPage() {
         <div className={uiMode === "advanced" ? "dashContent" : undefined}>
           <main className="dashMain hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
             <section className="referenceDashboardShell" aria-label="AI visibility command center">
-              <ReferenceOverview runs={evidence} range={referenceRange} onRangeChange={setReferenceRange} primaryBrandName={null} />
+              <ReferenceOverview runs={evidence} range={referenceRange} onRangeChange={setReferenceRange} primaryBrandName={intelligence?.shareOfVoice.find((item) => item.kind === "brand")?.name ?? null} />
             </section>
 
             <div
@@ -693,7 +693,7 @@ export default function DashboardPage() {
                 </div>
               ) : evidence.length > 0 ? (
                 <ul className="evidenceList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-                  {evidence.map((run) => {
+                  {evidence.slice(0, 12).map((run) => {
                     const isLive = run.evidence?.isLive ?? run.response.provider !== "mock";
                     const mentioned = run.evidence?.mentioned;
                     const mentionCount = run.evidence?.mentionCount;
