@@ -1,0 +1,15 @@
+.mkt{max-width:1080px;margin:0 auto;padding:1.5rem 1rem 4rem}
+.mkt h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.12;margin:.6rem 0}
+.mkt h2{font-size:clamp(1.4rem,4vw,2rem);margin:2.5rem 0 .8rem}
+.mkt .sub{font-size:1.15rem;opacity:.85;line-height:1.6;max-width:44rem}
+.mktGrid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:1.2rem 0}
+.mktCard{border:1px solid rgba(148,163,184,.35);border-radius:16px;padding:1.25rem}
+.mktCard .price{font-size:2rem;font-weight:700}
+.mktCard ul{padding-left:1.1rem;line-height:1.7}
+.mktTable{width:100%;border-collapse:collapse;margin:1rem 0}
+.mktTable th,.mktTable td{border:1px solid rgba(148,163,184,.3);padding:.6rem;text-align:left;vertical-align:top}
+.proofStrip{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.proofStrip span{border:1px solid rgba(45,212,191,.5);border-radius:999px;padding:.35rem .8rem;font-size:.9rem}
+.reportMock{border:1px solid rgba(148,163,184,.4);border-radius:16px;padding:1.25rem;margin:1.2rem 0}
+.bar{height:10px;border-radius:6px;background:rgba(148,163,184,.25);margin:.35rem 0 .8rem}
+.bar i{display:block;height:100%;border-radius:6px;background:#2dd4bf}
