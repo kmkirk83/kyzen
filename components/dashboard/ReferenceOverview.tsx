@@ -9,7 +9,7 @@ type Run = {
   id: string;
   brandName: string;
   prompt: string;
-  surface: string;
+  surface?: string;
   scores: { overall: number; coverage?: number; trust?: number; sentiment?: number };
   response: { measuredAt: string; citations: Citation[]; provider?: string; model?: string };
   evidence?: { isLive: boolean; mentioned: boolean; mentionCount: number };
