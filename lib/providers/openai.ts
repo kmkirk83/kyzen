@@ -30,6 +30,7 @@ export const openaiProvider: AIVisibilityProvider = {
     const started = Date.now();
     const key = process.env.OPENAI_API_KEY?.trim();
     const model = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
+    const baseUrl = (process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1").replace(/\/$/, "");
 
     if (!key) {
       return {
@@ -53,7 +54,7 @@ export const openaiProvider: AIVisibilityProvider = {
     const user = `Brand under evaluation: ${input.brandName}\n\nQuery: ${input.prompt}`;
 
     try {
-      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      const res = await fetch(`${baseUrl}/chat/completions`, {
         method: "POST",
         signal: AbortSignal.timeout(30_000),
         headers: {
@@ -72,6 +73,7 @@ export const openaiProvider: AIVisibilityProvider = {
       });
 
       if (!res.ok) {
+        console.error(`[provider:openai] HTTP ${res.status} model=${model} base=${baseUrl}`);
         return {
           provider: "openai",
           model,
