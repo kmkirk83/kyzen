@@ -30,7 +30,7 @@ export const openaiProvider: AIVisibilityProvider = {
     const started = Date.now();
     const key = process.env.OPENAI_API_KEY?.trim();
     const model = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
-    const baseUrl = (process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1").replace(/\/$/, "");
+    const baseUrl = (process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1").replace(/\/+$/, "");
 
     if (!key) {
       return {
@@ -73,7 +73,15 @@ export const openaiProvider: AIVisibilityProvider = {
       });
 
       if (!res.ok) {
-        console.error(`[provider:openai] HTTP ${res.status} model=${model} base=${baseUrl}`);
+        const rawBody = await res.text().catch(() => "");
+        const sanitizedBody = rawBody
+          .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer [redacted]")
+          .replace(/(gsk_|sk-|AIza)[A-Za-z0-9._-]+/g, "$1[redacted]")
+          .replace(/[A-Za-z0-9_-]{32,}/g, "[redacted]")
+          .slice(0, 300);
+        console.error(
+          `[provider:openai] HTTP ${res.status} model=${model} base=${baseUrl} body=${sanitizedBody}`,
+        );
         return {
           provider: "openai",
           model,
