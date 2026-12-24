@@ -2,7 +2,10 @@
 
 Derived from high-reliability-coding-mode, vibe-coding-maximizer, and design-quality-gate.
 
-## Before any push (required while GitHub Actions is billing-locked)
+## Before opening a PR
+
+GitHub Actions CI is the merge gate (verified running since 2026-12-18).
+Run the same gates locally first:
 
 ```bash
 npm run local:ci

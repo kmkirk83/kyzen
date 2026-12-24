@@ -20,7 +20,7 @@
 ## Residual risks
 
 - Full captioned walkthrough video still optional (docs/DEMO.md script ready; HUMAN: record 60s). 
-- GitHub Actions remain billing-locked; local-ci is available as the substitute on a suitable Node environment.
+- GitHub Actions CI verified running since 2026-12-18; local-ci remains available as the offline equivalent.
 - No Vercel CLI/connector for forced redeploy in this environment; main branch deploy is current and verified live.
 
 ## Listing assets
@@ -33,4 +33,4 @@
 
 ## Verdict
 
-**Ready for listing.** All criteria 1–6 verified as of 2026-12-23. Core demo path, Neon persist (confirmed with new org this run), isolation, and production build (via live Vercel) confirmed. Transfer via Escrow recommended. Buyer attaches own Postgres + optional LLM keys.
+**Superseded 2026-12-23:** asset-sale framing retired in favor of the agency client-reporting positioning; do not use this verdict as current listing copy. Criteria 1–6 were verified as of 2026-12-23. Core demo path, Neon persist (confirmed with new org this run), isolation, and production build (via live Vercel) confirmed. Transfer via Escrow recommended. Buyer attaches own Postgres + optional LLM keys.

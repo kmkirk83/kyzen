@@ -11,7 +11,7 @@ Active product: **Kyzen** (`kmkirk83/kyzen`)
 
 ## Current priority
 
-**Sale readiness complete (P0–P5 green)**
+**Historical (2026-12-18): sale-readiness package assembled (P0–P5). Superseded 2026-12-23 — asset-sale framing retired; see docs/EXECUTOR_GUARDRAILS.md. Executor changes are PR-only per AGENTS.md.**
 
 1. Live measure→Neon persist verified (POST/GET with x-organization-id returns persisted runs, aggregate.persisted: true).
 2. Dashboard Evidence loads client-side from GET /api/visibility/measure (org_acme_demo has 82+ runs).
@@ -31,7 +31,7 @@ Active product: **Kyzen** (`kmkirk83/kyzen`)
 | Default GET /api/visibility/measure | org_acme_demo, 82 runs, persisted true |
 | `/dashboard`, `/onboarding`, `/start` | **200** |
 
-Conclusion: **Production demo is sale-ready.** Neon Evidence path confirmed. Residual: local CI not run in agent env; walkthrough video is human task.
+Conclusion (2026-12-18, historical): **production demo verified.** Neon Evidence path confirmed. Residual: local CI not run in agent env; walkthrough video is human task.
 
 ---
 
@@ -48,7 +48,7 @@ Conclusion: **Production demo is sale-ready.** Neon Evidence path confirmed. Res
 
 | Blocker | Owner |
 |---------|-------|
-| GitHub Actions | Verified running 2026-12-18 (not billing-locked); main CI red was lockfile drift, fixed by PR #77 + lint fix |
+| GitHub Actions | Verified running 2026-12-18; earlier main CI red was lockfile drift, fixed by PR #77 + lint fix |
 | Walkthrough video not recorded | Human — 60s script in docs/DEMO.md |
 | Live AI keys absent | Human (mock is fine and labeled for demos) |
 

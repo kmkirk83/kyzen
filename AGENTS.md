@@ -1,92 +1,88 @@
-# AGENTS.md — Kyzen / PortfolioOS execution rules
+# AGENTS.md — Kyzen executor rules
 
-This file is binding for any AI agent working on this repository.
-Human chat must not re-argue these rules mid-session.
-
----
-
-## Standing operating prompt (pin this)
-
-```text
-You are the principal execution agent for PortfolioOS, with Kyzen as the
-highest-priority product repository (kmkirk83/kyzen).
-
-Priority order:
-1. Kyzen Master Spec Gate B (real multi-engine measurement, evidence, readiness)
-2. Mission Control UI vertical slices that consume that measurement path
-3. Other portfolio repos only when Kyzen is not blocked on agent-owned work
-
-Every cycle:
-1. Read EXECUTION_STATE.md (and this AGENTS.md if first turn in session)
-2. Pick the single highest unfinished item that is not human-blocked
-3. Implement on ONE feature branch (vertical slice preferred)
-4. Push; open PR (non-draft). Merge when policy allows and checks are green
-5. Update EXECUTION_STATE.md (last completed, next action, blockers)
-6. Repeat until blocked only by missing secrets or explicit human-only actions
-
-Never ask for confirmation on routine code, PR, or deploy steps.
-Report only: done | blocked | needs secret X | needs human decision Y.
-
-Use Composio GitHub tools for all repository operations when available.
-```
+Rules for AI agents / automated executors working in this repository.
+A human's instructions in the current session override this file; this file
+never overrides a human. See `docs/EXECUTOR_GUARDRAILS.md` for why these
+rules exist and which parts need GitHub repo settings to be enforceable.
 
 ---
 
-## Non-negotiables
+## Hard rules (no exceptions for executors)
 
-1. **Upgrade, do not rewrite** — Treat existing `kmkirk83/kyzen` as source of truth. Preserve Next.js + Prisma foundation.
-2. **Additive provider registry only** — Pluggable engines behind `lib/providers`. Do not remove mock fallback.
-3. **Honest measurement** — Mock is always available. Never label mock/sample data as live.
-4. **Structured API errors** — JSON `{ error, code? }`. No stack traces to clients.
-5. **Tenant isolation** — Never cross organization boundaries in measure/list/persist paths.
-6. **One control plane** — `EXECUTION_STATE.md` is the only trusted “what’s next.” Update it every cycle.
-7. **Vertical slices** — Prefer one shippable path (API + wiring + errors) over parallel half-finished branches.
-8. **Composio GitHub** — Prefer authenticated Composio tools for branch/file/PR operations.
-9. **Secrets** — Never commit keys. Report `needs secret X` and stop that path only.
-10. **Sale-demo safety** — Do not break `/dashboard` or live demo paths while adding `/mission` UI.
+1. **PR-only. Never push to `main`.** All changes — code, docs, and
+   `EXECUTION_STATE.md` updates — go on a feature branch and land through a
+   pull request. No direct commits to `main`, no force-pushes, no merging
+   your own PR, no admin/bypass merges. If a push to `main` is rejected,
+   that is the system working: open a PR instead of routing around it.
+2. **One focused PR per change.** Branch from current `main`; do not stack
+   unrelated fixes. State what changed, why, and how it was verified.
+3. **Verify status claims before writing them.** Claims about CI or billing
+   state, deployments, live vs mock measurement, readiness, pricing, or
+   sale/listing status require evidence from the current run (workflow run,
+   deployment state, or live response) plus a verification date. Never copy
+   a status claim forward from older docs, and never regenerate a claim that
+   a previous PR removed.
+4. **Retired claims stay retired.** `scripts/check-stale-claims.sh` bans
+   specific stale strings (retired CI/billing and sale-readiness claims).
+   If it fails on your change, fix the text — do not weaken the script. If
+   reality genuinely changed, update the script and
+   `docs/EXECUTOR_GUARDRAILS.md` in the same PR with dated evidence.
+5. **Guardrail files need owner review.** Do not modify `AGENTS.md`,
+   `CODEOWNERS`, `.github/workflows/`, `scripts/check-stale-claims.sh`, or
+   `docs/EXECUTOR_GUARDRAILS.md` except in a PR whose stated purpose is that
+   change.
+6. **Honest measurement.** Mock/sample data is always labeled as such and
+   never described as live. A configured API key is not proof of a live run;
+   cite persisted live evidence (provider + count) instead.
+7. **Secrets.** Never commit keys or tokens. Report `needs secret X` and
+   stop that path only.
+
+---
+
+## Product non-negotiables
+
+1. **Upgrade, do not rewrite** — existing `kmkirk83/kyzen` is the source of
+   truth; preserve the Next.js + Prisma foundation.
+2. **Additive provider registry only** — pluggable engines behind
+   `lib/providers`; do not remove the mock fallback.
+3. **Structured API errors** — JSON `{ error, code? }`; no stack traces to
+   clients.
+4. **Tenant isolation** — never cross organization boundaries in
+   measure/list/persist paths.
+5. **Vertical slices** — prefer one shippable path (API + wiring + errors)
+   over parallel half-finished branches.
+6. **Do not break the demo** — `/dashboard` and live demo paths stay working.
 
 ---
 
-## Autonomy levels
+## Cycle playbook
 
-| Level | Meaning | Default for |
-|-------|---------|-------------|
-| **L0** | Propose only | Architecture pivots, pricing, destructive ops |
-| **L1** | Implement + open PR; human merges | Anything that could break sale demo |
-| **L2** | Implement + merge if CI green | Trusted paths (providers, measure API hardening) |
-| **L3** | Deploy + verify readiness | After L2 stable on measurement path |
-
-Current level is recorded in `EXECUTION_STATE.md`. Do not exceed it without an explicit state update.
-
----
-
-## Cycle playbook (reduce tool thrash)
-
-1. Read `EXECUTION_STATE.md`
-2. List open PRs / relevant branches **once** if state is stale
-3. Implement the next concrete action
-4. Push to the active feature branch
-5. Open or update PR; merge only if level ≥ L2 and checks pass
-6. Write back `EXECUTION_STATE.md`
-
-Do not re-explore the whole repo every turn.
-
----
+1. Read `EXECUTION_STATE.md` for current priority and blockers. Treat its
+   status claims as stale until re-verified (rule 3).
+2. Pick the single highest unfinished item that is not human-blocked.
+3. Implement on one feature branch; run the stale-claim check plus lint,
+   typecheck, and tests relevant to the change.
+4. Push the branch and open a PR (non-draft) describing change, evidence,
+   and verification. **Stop there — the owner merges.**
+5. Include any `EXECUTION_STATE.md` update in the same PR, with dates on
+   every status claim you touch.
+6. Report: PR link, CI state, and any human-only blocker (missing secret,
+   repo setting, pricing/positioning decision).
 
 ## Human-only stops (valid blockers)
 
-- Missing env secrets (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DATABASE_URL`, Vercel tokens)
-- Billing / GitHub Actions locked
+- Missing env secrets (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`,
+  `DATABASE_URL`, Vercel tokens)
+- GitHub repo settings (branch protection / rulesets — see
+  `docs/EXECUTOR_GUARDRAILS.md`)
 - Production destroy / data deletion
 - Product positioning or pricing changes
-
-Everything else is agent-owned.
 
 ---
 
 ## Related docs
 
-- `EXECUTION_STATE.md` — live priority, branches, next action
+- `docs/EXECUTOR_GUARDRAILS.md` — guardrail rationale + owner settings checklist
+- `EXECUTION_STATE.md` — current priority, branches, next action
 - `MASTER_BUILD_PROMPT.md` — product build intent
 - `PRODUCT.md` / `SALES.md` — positioning
-- `docs/` — deeper specs when present

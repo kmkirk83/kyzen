@@ -4,6 +4,9 @@ set -euo pipefail
 export DATABASE_URL="${DATABASE_URL:-postgresql://ci:ci@localhost:5432/kyzen?schema=public}"
 export NEXT_TELEMETRY_DISABLED=1
 
+echo "==> stale-claim check"
+bash scripts/check-stale-claims.sh
+
 echo "==> npm ci"
 npm ci
 echo "==> prisma generate"

@@ -14,8 +14,22 @@ permissions:
   contents: read
 
 jobs:
+  guardrails:
+    name: Executor guardrails
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Fails if a retired status claim (stale CI/billing or sale-readiness
+      # text) is regenerated into the repo. See docs/EXECUTOR_GUARDRAILS.md.
+      - name: Stale-claim check
+        run: bash scripts/check-stale-claims.sh
+
   validate:
     name: Lint, Typecheck, Test, Build
+    needs: guardrails
     # Prefer ubuntu-latest so checks always run; self-hosted remains optional via workflow_dispatch override later
     runs-on: ubuntu-latest
     timeout-minutes: 20
