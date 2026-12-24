@@ -15,6 +15,7 @@ import EngineActualsPanel from "@/app/dashboard/components/EngineActualsPanel";
 import { TrendVisualization } from "@/app/dashboard/components/TrendVisualization";
 import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
 import { type ChartRange } from "@/components/dashboard/AnalyticsChart";
+import { CountUp } from "@/components/CountUp";
 
 const CATEGORY_INFO = {
   visibility: {
@@ -508,7 +509,7 @@ export default function DashboardPage() {
                   <LabelWithInfo infoKey="visibility">Visibility score</LabelWithInfo>
                 </p>
                 <h1 className={`ix bigScore tone-${scoreTone(headlineScore)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>
-                  {headlineScore}
+                  <CountUp value={headlineScore} />
                 </h1>
                 <p className="scoreSub hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                   Weighted from coverage, trust, and sentiment. Mode:{" "}
@@ -527,7 +528,7 @@ export default function DashboardPage() {
                     <span className="pillarLabel hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                       <LabelWithInfo infoKey={key}>{label}</LabelWithInfo>
                     </span>
-                    <span className={`ix pillarValue tone-${scoreTone(value)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>{value}</span>
+                    <span className={`ix pillarValue tone-${scoreTone(value)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}><CountUp value={value} /></span>
                     <div className="barTrack hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                       <div
                         className={`ix barFill tone-${scoreTone(value)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}

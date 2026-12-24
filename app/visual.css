@@ -1,0 +1,141 @@
+/* Kyzen visual redesign 2026-12-24 — graphics-first, animated, low-text.
+   Presentation only. Honors prefers-reduced-motion. */
+
+/* Animated aurora backdrop */
+body::before {
+  content: ""; position: fixed; inset: -20%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(42% 34% at 18% 12%, rgba(45,212,191,.20), transparent 70%),
+    radial-gradient(38% 30% at 84% 8%, rgba(129,140,248,.18), transparent 70%),
+    radial-gradient(34% 28% at 62% 88%, rgba(244,114,182,.10), transparent 70%);
+  animation: auroraDrift 18s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to   { transform: translate3d(2%, 2%, 0) scale(1.08); }
+}
+
+/* Glass + lift everywhere cards live */
+.plane, .mktCard, .signalCard, .surfaceCard, .pillarCard, .improveCard, .reportMock {
+  background: linear-gradient(165deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 55%), rgba(15,23,42,.72);
+  backdrop-filter: blur(14px) saturate(1.25);
+  border: 1px solid rgba(148,163,184,.20);
+  border-radius: 20px;
+  box-shadow: 0 18px 44px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.06);
+  transition: transform .35s var(--ease-out), border-color .35s, box-shadow .35s;
+}
+.mktCard:hover, .signalCard:hover, .surfaceCard:hover, .pillarCard:hover, .improveCard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(94,234,212,.45);
+  box-shadow: 0 24px 54px rgba(0,0,0,.5), 0 0 0 1px rgba(94,234,212,.15), 0 12px 34px rgba(45,212,191,.14);
+}
+
+/* Staggered entrances */
+.dashMain > *, .mkt > *, .mktGrid > * { animation: riseIn .7s var(--ease-out) both; }
+.dashMain > *:nth-child(2), .mkt > *:nth-child(2) { animation-delay: .06s; }
+.dashMain > *:nth-child(3), .mkt > *:nth-child(3) { animation-delay: .12s; }
+.dashMain > *:nth-child(4), .mkt > *:nth-child(4) { animation-delay: .18s; }
+.dashMain > *:nth-child(5), .mkt > *:nth-child(5) { animation-delay: .24s; }
+.mktGrid > *:nth-child(2) { animation-delay: .08s; }
+.mktGrid > *:nth-child(3) { animation-delay: .16s; }
+.mktGrid > *:nth-child(4) { animation-delay: .24s; }
+
+/* Bars grow, fills sweep */
+.bar i, .barFill { transform-origin: left center; animation: barGrow 1.1s var(--ease-out) both; }
+.bar i { background: linear-gradient(90deg, #2dd4bf, #818cf8); box-shadow: 0 0 14px rgba(45,212,191,.45); }
+.bar { height: 12px; border-radius: 999px; overflow: hidden; }
+svg .scoreRingFill, .gaugeArc { transition: stroke-dashoffset 1.2s var(--ease-out); animation: gaugeSweep 1.2s var(--ease-out) both; }
+@keyframes gaugeSweep { from { stroke-dashoffset: 100; } }
+
+/* Big numerals */
+.bigScore { font-size: clamp(4.2rem, 13vw, 7.5rem); line-height: .95; letter-spacing: -.04em;
+  background: linear-gradient(120deg, #fff 20%, #5eead4 60%, #818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pillarValue, .surfaceScore, .signalCard strong { font-size: clamp(1.9rem, 5vw, 2.6rem); letter-spacing: -.03em; }
+.mktCard .price { font-size: clamp(2.4rem, 6vw, 3.2rem); letter-spacing: -.03em; }
+
+/* Buttons: gradient, glow, 44px+ */
+.btnPrimary, .topCta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px;
+  padding: .8rem 1.5rem; border-radius: 999px; font-weight: 700; color: #04211c !important;
+  background: linear-gradient(120deg, #5eead4, #2dd4bf 45%, #818cf8);
+  background-size: 180% 100%; box-shadow: 0 10px 30px rgba(45,212,191,.35);
+  transition: background-position .5s, transform .25s var(--ease-out), box-shadow .35s;
+}
+.btnPrimary:hover, .topCta:hover { background-position: 90% 0; transform: translateY(-2px); text-decoration: none; box-shadow: 0 16px 40px rgba(45,212,191,.45); }
+.btnGhost { display: inline-flex; align-items: center; min-height: 48px; padding: .8rem 1.4rem; border-radius: 999px;
+  border: 1px solid rgba(148,163,184,.4); transition: transform .25s, border-color .3s, background .3s; }
+.btnGhost:hover { transform: translateY(-2px); border-color: rgba(94,234,212,.6); background: rgba(45,212,191,.08); text-decoration: none; }
+button, .modeToggle button, .topLinks a { min-height: 44px; }
+
+/* Hero graphic */
+.heroSplit { display: grid; gap: 2rem; align-items: center; margin: 1rem 0 2.5rem; }
+@media (min-width: 900px) { .heroSplit { grid-template-columns: 1.05fr .95fr; } }
+.heroGraphic { margin: 0; padding: 1.2rem; border-radius: 24px;
+  background: linear-gradient(165deg, rgba(45,212,191,.10), rgba(129,140,248,.07) 60%), rgba(15,23,42,.66);
+  border: 1px solid rgba(94,234,212,.28); backdrop-filter: blur(14px);
+  box-shadow: 0 26px 60px rgba(0,0,0,.5), 0 0 44px rgba(45,212,191,.12);
+  animation: floatY 7s ease-in-out infinite; }
+.heroSvg { width: 100%; height: auto; display: block; }
+.heroBeam { stroke-dasharray: 5 7; animation: beamFlow 1.6s linear infinite; }
+@keyframes beamFlow { to { stroke-dashoffset: -24; } }
+.heroPulse { transform-origin: 200px 122px; animation: pulseRing 2.6s ease-out infinite; }
+@keyframes pulseRing { 0% { transform: scale(.7); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
+.heroCoreLabel { fill: #04211c; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+.engineNode circle { fill: rgba(30,41,59,.92); stroke: rgba(148,163,184,.55); stroke-width: 1.4; }
+.engineNode text { fill: #cbd5e1; font-size: 11px; font-weight: 600; }
+.engineNode.live circle { fill: rgba(13,148,136,.35); stroke: #2dd4bf; stroke-width: 2.2; filter: drop-shadow(0 0 8px rgba(45,212,191,.8)); }
+.heroStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: .6rem; text-align: center; }
+.heroStats strong { display: block; font-size: clamp(1.7rem, 5vw, 2.4rem); letter-spacing: -.03em;
+  background: linear-gradient(120deg, #fff, #5eead4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.heroStats span { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; opacity: .75; }
+.heroGraphic figcaption { margin-top: .8rem; font-size: .78rem; opacity: .7; text-align: center; }
+
+/* Icon cards + engine chips */
+.iconCard .cardIcon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+  background: linear-gradient(140deg, rgba(45,212,191,.28), rgba(129,140,248,.28));
+  border: 1px solid rgba(94,234,212,.4); margin-bottom: .8rem; }
+.iconCard .cardIcon svg { width: 24px; height: 24px; stroke: #5eead4; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.iconCard h3 { margin: .2rem 0 .35rem; font-size: 1.12rem; }
+.iconCard p { margin: 0; opacity: .82; line-height: 1.5; }
+.engineChips { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
+.engineChips span { padding: .5rem .95rem; border-radius: 999px; font-weight: 650; font-size: .92rem;
+  border: 1px solid rgba(148,163,184,.35); background: rgba(30,41,59,.55); transition: transform .25s, border-color .3s; }
+.engineChips span:hover { transform: translateY(-2px); border-color: rgba(94,234,212,.65); }
+
+/* FAQ expanders — text on demand */
+.faqItem { border: 1px solid rgba(148,163,184,.22); border-radius: 16px; padding: .4rem 1.1rem; margin: .6rem 0;
+  background: rgba(15,23,42,.55); backdrop-filter: blur(10px); }
+.faqItem summary { cursor: pointer; font-weight: 650; padding: .75rem 0; min-height: 44px; display: flex; align-items: center; }
+.faqItem p { margin: 0 0 .9rem; opacity: .85; line-height: 1.55; }
+
+/* Pricing */
+.priceCard { position: relative; }
+.priceCard.popular { border-color: rgba(94,234,212,.65); box-shadow: 0 24px 56px rgba(45,212,191,.22); transform: scale(1.02); }
+.priceCard.popular:hover { transform: scale(1.02) translateY(-4px); }
+.popularTag { position: absolute; top: -13px; left: 1.1rem; padding: .28rem .8rem; border-radius: 999px;
+  background: linear-gradient(120deg, #5eead4, #818cf8); color: #04211c; font-size: .72rem; font-weight: 800; letter-spacing: .06em; }
+.priceCard ul { list-style: none; padding: 0; }
+.priceCard li { padding: .34rem 0 .34rem 1.55rem; position: relative; line-height: 1.45; }
+.priceCard li::before { content: "✓"; position: absolute; left: 0; color: #2dd4bf; font-weight: 800; }
+
+/* Dashboard density: numbers up, prose down */
+.sectionNote, .scoreSub, .improveLede { opacity: .78; font-size: .92rem; }
+.modeBanner { border-radius: 16px; backdrop-filter: blur(12px); }
+.chartSwitch, .styleSwitch { transition: all .3s var(--ease-out); }
+
+/* Onboarding */
+.onbCard, .wizardCard { border-radius: 22px; backdrop-filter: blur(14px); animation: riseIn .6s var(--ease-out) both; }
+.progressBar i, .stepBar i { transition: width .6s var(--ease-out); background: linear-gradient(90deg, #2dd4bf, #818cf8); }
+
+@media (max-width: 480px) {
+  .mkt { padding: 1rem .9rem 3rem; }
+  .heroStats { gap: .4rem; }
+  .priceCard.popular { transform: none; }
+  .dashMain { width: calc(100% - 1.2rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .heroGraphic, .heroBeam, .heroPulse { animation: none !important; }
+  .dashMain > *, .mkt > *, .mktGrid > *, .bar i, .barFill { animation: none !important; }
+  .mktCard:hover, .signalCard:hover, .btnPrimary:hover { transform: none; }
+}
