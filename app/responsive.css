@@ -1,0 +1,133 @@
+/* Responsive scale layer — imported last so it wins ties.
+   Breakpoints: ≤480 phone · 481–768 large phone/small tablet ·
+   769–1100 tablet · >1100 desktop. Fluid type via clamp(). */
+
+/* --- Global guards: nothing may widen the page --- */
+html, body { overflow-x: clip; max-width: 100%; }
+body { -webkit-text-size-adjust: 100%; }
+img, svg, video, canvas { max-width: 100%; }
+svg { height: auto; }
+p, li, td, th, h1, h2, h3 { overflow-wrap: break-word; }
+pre, code { overflow-wrap: anywhere; }
+
+/* Fluid typography scale */
+h1 { font-size: clamp(1.9rem, 4.5vw + 1rem, 3.4rem); line-height: 1.12; }
+h2 { font-size: clamp(1.35rem, 2.4vw + .8rem, 2rem); line-height: 1.2; }
+h3 { font-size: clamp(1.05rem, 1.2vw + .8rem, 1.3rem); line-height: 1.3; }
+body { font-size: clamp(.95rem, .35vw + .9rem, 1.05rem); line-height: 1.55; }
+
+/* Tap targets ≥44px everywhere interactive */
+button, [role="button"], summary,
+.topLinks a, .sideNav a, .navRow a,
+.trendViewControls button, .modeToggle button,
+input, select, textarea { min-height: 44px; }
+.sideClose { width: 44px; height: 44px; }
+.topLinks a, .navRow a { display: inline-flex; align-items: center; padding-inline: .35rem; }
+input, select, textarea { font-size: 1rem; /* no iOS focus zoom */ }
+
+/* Containers respect notches / home indicator */
+.dashTop { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+.dashMain, .mkt, .shell { padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
+
+/* --- Engine actuals panel (class-based, replaces inline layout) --- */
+.actualsSwitch { display: flex; flex-wrap: wrap; gap: 6px; }
+.actualsSwitch button {
+  padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 44px;
+  border: 1px solid var(--border, #334155); background: transparent;
+  color: inherit; font-size: 13px; flex: 0 1 auto;
+}
+.actualsSwitch button[aria-pressed="true"] { background: var(--accent, #2563eb); color: #fff; }
+.actualsBarRow, .actualsBandRow {
+  display: grid; grid-template-columns: 110px minmax(0, 1fr) 64px;
+  gap: 8px; align-items: center; margin: 6px 0;
+}
+.actualsBandRow { grid-template-columns: 110px minmax(0, 1fr) 80px; margin: 8px 0; }
+.actualsTableWrap, .actualsHeatWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.actualsTable { width: 100%; border-collapse: collapse; }
+.actualsTable th, .actualsTable td { padding: .5rem .6rem; text-align: left; white-space: nowrap; }
+.actualsDonut { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.actualsDonut svg { width: min(200px, 70vw); height: auto; flex: none; }
+
+/* Generic tables: scroll, never blow out */
+table { max-width: 100%; }
+
+/* --- Tablet 769–1100 --- */
+@media (max-width: 1100px) {
+  .dashMain { width: min(980px, calc(100% - 2rem)); }
+  .mktGrid { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+  .surfaceGrid, .pillarGrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .heroStats { gap: .6rem; }
+}
+
+/* --- Large phone / small tablet ≤768 --- */
+@media (max-width: 768px) {
+  .dashMain { width: calc(100% - 1.5rem); gap: 1.15rem; padding-top: 1.15rem; }
+  .mkt, .shell { width: calc(100% - 1.5rem); }
+  .topLinks { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; max-width: 62vw; }
+  .topLinks::-webkit-scrollbar { display: none; }
+  .topLinks a { white-space: nowrap; flex: none; }
+  .heroActions { display: grid; grid-template-columns: 1fr; gap: .6rem; }
+  .heroActions .btnPrimary, .heroActions .btnGhost { width: 100%; justify-content: center; }
+  .scoreHero { padding: 1.15rem; }
+  .plane, .mktCard, .surfaceCard { border-radius: 16px; }
+}
+
+/* --- Phone ≤640: tables become cards --- */
+@media (max-width: 640px) {
+  .actualsTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .actualsTable, .actualsTable tbody, .actualsTable tr, .actualsTable td { display: block; width: 100%; }
+  .actualsTable tr {
+    border: 1px solid var(--border, #334155); border-radius: 14px;
+    padding: .6rem .9rem; margin-bottom: .7rem;
+  }
+  .actualsTable td {
+    display: flex; justify-content: space-between; gap: 1rem;
+    padding: .35rem 0; white-space: normal; border: 0;
+  }
+  .actualsTable td::before {
+    content: attr(data-label); font-weight: 650; opacity: .7; flex: none;
+  }
+  .actualsTable td:first-child { font-size: 1.05rem; font-weight: 750; }
+  .actualsTable td:first-child::before { content: none; }
+  /* Heatmap keeps matrix form but scrolls with sticky engine column */
+  .actualsHeatWrap table { min-width: 480px; }
+  .actualsHeatWrap th:first-child, .actualsHeatWrap td:first-child {
+    position: sticky; left: 0; background: var(--surface, #111827); z-index: 1;
+  }
+}
+
+/* --- Phone ≤560: chart rows stack label over bar --- */
+@media (max-width: 560px) {
+  .actualsBarRow, .actualsBandRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label value" "bar bar";
+    row-gap: 3px; margin: 10px 0;
+  }
+  .actualsBarRow > :nth-child(1), .actualsBandRow > :nth-child(1) { grid-area: label; font-weight: 650; }
+  .actualsBarRow > :nth-child(2), .actualsBandRow > :nth-child(2) { grid-area: bar; }
+  .actualsBarRow > :nth-child(3), .actualsBandRow > :nth-child(3) { grid-area: value; text-align: right; }
+  .actualsSwitch button { flex: 1 1 calc(33.333% - 6px); padding-inline: 6px; }
+  .actualsDonut { justify-content: center; text-align: left; }
+  .heroStats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .heroStats span { font-size: .62rem; }
+  .onboardProgress li { flex: 1 1 calc(50% - .5rem); justify-content: flex-start; }
+}
+
+/* --- Small phone ≤400 (375px target) --- */
+@media (max-width: 400px) {
+  .dashMain, .mkt, .shell { width: calc(100% - 1.1rem); }
+  .dashTop { padding-inline: .7rem; }
+  .mkt { padding: 1rem .2rem 3rem; }
+  .heroGraphic { padding: .8rem; }
+  .actualsSwitch button { flex-basis: calc(50% - 6px); }
+  .engineChips span { padding: .45rem .7rem; font-size: .85rem; }
+}
+
+/* Report/print: fit paper, no clipped tables */
+@media print {
+  .dashTop, .topLinks, .hamburger { display: none !important; }
+  .dashMain, .mkt, .shell { width: 100%; }
+  table { font-size: 11px; }
+}
