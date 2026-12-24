@@ -15,7 +15,7 @@ Must exit 0. Covers: npm ci → prisma generate → prisma validate → lint →
 
 ## After UI changes
 
-1. Confirm Classic (default) still matches buyer evaluation path.
+1. Confirm the default dashboard still matches the agency evaluation path.
 2. Toggle to Advanced and verify circular score + denser Evidence without layout collapse on mobile.
 3. Record any new design findings in `docs/DESIGN_NOTES.md`.
 
@@ -26,6 +26,6 @@ Must exit 0. Covers: npm ci → prisma generate → prisma validate → lint →
 
 ## Commercial readiness
 
-- Demo URLs in README and SALES.md resolve.
+- Demo URLs in README and SALES.md resolve. No asset-sale ($4k–$9k/Escrow/listing) or blocked by account billing claims reintroduced.
 - PRODUCT.md acceptance criteria 1–5 remain true.
 - No secrets in the repository.

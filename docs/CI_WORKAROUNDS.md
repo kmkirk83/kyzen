@@ -1,3 +1,9 @@
+> **Historical (superseded 2026-12-23).** GitHub Actions is not
+> blocked by account billing — verified running 2026-12-18 and green on the
+> #81/#82/#83 merges. Hosted CI is the merge gate; the workarounds below
+> are kept only in case a future account lock actually occurs. Do not
+> cite this file as evidence of a current account-billing block.
+
 # CI Workarounds (historical contingency)
 
 > **Not the current state.** GitHub Actions CI is verified running since

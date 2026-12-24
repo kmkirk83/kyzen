@@ -85,4 +85,5 @@ rules exist and which parts need GitHub repo settings to be enforceable.
 - `docs/EXECUTOR_GUARDRAILS.md` — guardrail rationale + owner settings checklist
 - `EXECUTION_STATE.md` — current priority, branches, next action
 - `MASTER_BUILD_PROMPT.md` — product build intent
-- `PRODUCT.md` / `SALES.md` — positioning
+- `PRODUCT.md` / `SALES.md` — agency positioning and offer (asset-sale framing retired 2026-12-23; listing/outreach docs superseded)
+- `docs/` — deeper specs when present

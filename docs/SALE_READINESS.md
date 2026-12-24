@@ -1,3 +1,12 @@
+---
+> **SUPERSEDED 2026-12-23 — do not use.** Kyzen is no longer framed as an
+> asset for sale (the former $4k–$9k / Escrow listing framing is retired).
+> Current positioning: GEO client-reporting and citation-gap platform for
+> founder-led agencies (see `README.md`, `PRODUCT.md`, `SALES.md`, and
+> `EXECUTION_STATE.md`). This file is kept only as historical record; its
+> prices, buyer language, and outreach copy must not be sent or quoted.
+---
+
 # SALE_READINESS — Kyzen (2026-12-23)
 
 **Asset:** Kyzen AI Visibility SaaS foundation  
@@ -33,4 +42,4 @@
 
 ## Verdict
 
-**Superseded 2026-12-23:** asset-sale framing retired in favor of the agency client-reporting positioning; do not use this verdict as current listing copy. Criteria 1–6 were verified as of 2026-12-23. Core demo path, Neon persist (confirmed with new org this run), isolation, and production build (via live Vercel) confirmed. Transfer via Escrow recommended. Buyer attaches own Postgres + optional LLM keys.
+**Not for listing (superseded 2026-12-23).** The criteria matrix above is a historical record of demo-path checks (mock-provider persist, isolation, production build). Live measurement was proven later (2026-12-24, Gemini); the asset-sale verdict is retired in favor of the agency reporting wedge and the 2027-01-05 demand test (see `EXECUTION_STATE.md`).

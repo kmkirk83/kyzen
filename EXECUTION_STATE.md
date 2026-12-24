@@ -1,60 +1,84 @@
 # EXECUTION_STATE.md
 
-> Single source of truth for autonomous agents.  
+> Single source of truth for autonomous agents.
 > **Read at start of every cycle. Update at end of every cycle.**
 
-Last updated: 2026-12-18T17:14:00Z  
-Autonomy level: **L1**  
+Last updated: 2026-12-24
+Autonomy level: **L1**
 Active product: **Kyzen** (`kmkirk83/kyzen`)
+Main head at last update: `403ef67`
 
 ---
 
 ## Current priority
 
-**Historical (2026-12-18): sale-readiness package assembled (P0–P5). Superseded 2026-12-23 — asset-sale framing retired; see docs/EXECUTOR_GUARDRAILS.md. Executor changes are PR-only per AGENTS.md.**
+**Agency GEO reporting wedge — live run proven 2026-12-24; Jan 5 demand test next.**
+Kyzen is a GEO client-reporting and citation-gap platform for founder-led
+agencies (5–30 clients). It is not an AI-visibility tracker clone and it is
+**not for sale as an asset**: the former the former listing-ready claim / $4k–$9k /
+Escrow framing is retired (2026-12-23 repositioning). Asset-sale docs
+(`docs/LISTING.md`, `docs/OUTREACH*.md`, `docs/LOOM_SCRIPT.md`,
+`docs/SALE_READINESS.md`) are superseded historical records — do not send
+or quote them.
 
-1. Live measure→Neon persist verified (POST/GET with x-organization-id returns persisted runs, aggregate.persisted: true).
-2. Dashboard Evidence loads client-side from GET /api/visibility/measure (org_acme_demo has 82+ runs).
-3. Onboarding wizard and batch measure path documented and previously verified.
-4. Listing assets (LISTING.md, BUYER_RUNBOOK.md, DEMO.md, OUTREACH_BATCH.md) current.
-5. HUMAN: record 60s walkthrough from docs/DEMO.md script; post listing; send outreach.
+1. **Live runs proven (2026-12-24).** Gemini `gemini-3.5-flash-lite` via the
+   OpenAI-compatible endpoint persisted 2 live Evidence runs (scores 95/85,
+   citations 3/2). Root cause of earlier 404s was retired model names, not
+   keys (error-body logging, PR #86). Other engines (OpenAI, Anthropic,
+   Perplexity, xAI, Groq) are env-gated and shown not configured until keys
+   are added; mock data is demo-only and labeled.
+2. **Demand test: Tuesday 2027-01-05.** Free GEO citation audit +
+   15-minute call; $399 30-day pilot (3 workspaces) introduced on the call.
+   Offer and price are locked — do not change mid-test. Nothing sent yet.
+3. P0 before Jan 5: live run proven (done), broken-UI fixes landed (#82),
+   free audit available as a shareable link.
+4. Pricing: free audit; $399 pilot; Agency $149/mo (5 workspaces);
+   Agency Pro $349/mo (15); +$25/mo per additional workspace. Revenue $0.
 
----
+## Recently merged
 
-## Smoke results (2026-12-18)
+- PR #87 (multi-engine actuals, graphic measurement styles, competitor
+  attributes, dashboard UX) merged `784acb2`; PR #84 (executor guardrails)
+  merged `0fac21f`; PR #88 (docs stale-claims cleanup v2) merged `403ef67`;
+  PR #86 (provider error-body logging) merged `496d67d`.
 
-| Check | Result |
-|-------|--------|
-| `GET /api/health` | **200** |
-| `GET /api/readiness` | **200** — DB + auth configured; AI providers not set (mock intentional) |
-| `POST /api/visibility/measure` + GET same org | **PASS** — new run persists, aggregate count 1, persisted true |
-| Default GET /api/visibility/measure | org_acme_demo, 82 runs, persisted true |
-| `/dashboard`, `/onboarding`, `/start` | **200** |
+- PR #82 (UI sweep: onboarding steps, heading clipping, honest provider
+  readiness "Configured · unverified", mobile layout) merged `990b923`.
+- PR #83 (agency GEO site: hero, pricing, compare, answers, llms.txt,
+  schema) merged `bc786e0`.
+- PR #81 (reference dashboard rebuilt on current main, presentation-only;
+  no auth/API/demo-login changes) merged `25c53c86`.
+- PR #79 closed as superseded by #81. Its demo-login security gate was
+  sidestepped by #81, not waived: do not revive demo-login database-backed
+  routes without verified identity or seeded-demo-only gating.
 
-Conclusion (2026-12-18, historical): **production demo verified.** Neon Evidence path confirmed. Residual: local CI not run in agent env; walkthrough video is human task.
+## CI status
 
----
+GitHub Actions is **not blocked by account billing** (verified running 2026-12-18;
+#81/#82/#83 merged on green CI). Any doc claiming a account-billing block or
+requiring local-ci as a substitute is stale; `npm run local:ci` remains an
+optional offline pre-push gate. Executor/automation must not regenerate
+the blocked by account billing claim.
 
 ## Next concrete action
 
-1. HUMAN: record 60s from docs/DEMO.md and attach URL to README.
-2. HUMAN: post Acquire listing using docs/LISTING.md copy; send first outreach from docs/OUTREACH_BATCH.md.
-3. Optional: run `bash scripts/local-ci.sh` locally to clear residual CI note.
-4. Backlog only after close: queue, Stripe, native Android.
-
----
+1. Rerun batch measure post-#87 and record per-engine visibility/security/
+   rank-range actuals; screenshot for the demand test.
+2. Finalize free-audit shareable link and Jan 5 prospect pack (warm names
+   over cold rows); send 2027-01-05 from the owner's accounts.
 
 ## Blockers
 
 | Blocker | Owner |
 |---------|-------|
-| GitHub Actions | Verified running 2026-12-18; earlier main CI red was lockfile drift, fixed by PR #77 + lint fix |
-| Walkthrough video not recorded | Human — 60s script in docs/DEMO.md |
-| Live AI keys absent | Human (mock is fine and labeled for demos) |
+| Additional engine keys (OpenAI/Anthropic/Perplexity/xAI/Groq) | Human (credential only); Gemini live already |
+| GitHub Actions | Not a blocker: verified running 2026-12-18; CI green on recent merges |
+| Demand-test send | Scheduled 2027-01-05; offer locked, nothing sent yet |
 
 ---
 
-## Session log
+## Session log (historical — entries below predate the 2026-12-23 repositioning; sale-readiness/listing claims in them are superseded)
+
 
 - 2026-12-06: Sprint 1 + AGENTS on main
 - 2026-12-10: Mission UI on main; smoke found API OK
