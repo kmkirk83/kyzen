@@ -1,3 +1,12 @@
+---
+> **SUPERSEDED 2026-12-23 — do not use.** Kyzen is no longer framed as an
+> asset for sale (the former $4k–$9k / Escrow listing framing is retired).
+> Current positioning: GEO client-reporting and citation-gap platform for
+> founder-led agencies (see `README.md`, `PRODUCT.md`, `SALES.md`, and
+> `EXECUTION_STATE.md`). This file is kept only as historical record; its
+> prices, buyer language, and outreach copy must not be sent or quoted.
+---
+
 # Day-1 buyer runbook
 
 ## 10-minute buyer script (evaluation)
@@ -9,7 +18,7 @@
 5. (0:05) Open /onboarding. Walk Welcome → Environment → Organization → Measure (enter brand + 1–2 prompts) → Run batch measure.
 6. (0:08) Return to /dashboard Evidence; confirm new runs appear for the org.
 7. (0:09) Hit GET /api/visibility/measure and /api/health to show the contract.
-8. (0:10) Point to repo, SALES.md, and docs/LISTING.md — price $4–9k, revenue $0, Escrow transfer.
+8. (0:10) Point to repo and SALES.md — agency offer (free audit → $399 pilot), revenue $0. (Former $4–9k Escrow line superseded.)
 
 ## 1. Deploy
 
@@ -73,4 +82,4 @@ Different organization IDs return isolated aggregates and runs. Dashboard Eviden
 
 ## 6. Support window
 
-See `SALES.md` for Escrow terms and post-sale support.
+See `SALES.md` for the current agency offer. (Former Escrow/post-sale terms superseded.)
