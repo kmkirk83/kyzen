@@ -104,7 +104,14 @@ Stills-based silent walkthrough MP4 (50s, three key pages) produced in prior age
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-21 17:16 UTC / executor)
+## Latest verification (2026-12-24 / executor)
+
+- Live measure→Neon persist reconfirmed: POST `/api/visibility/measure` (org `org_test_sale_20261224`, brandName TestBrandSale, prompt about best AI visibility tool) returned run id `cmy1toeuz0001l2080izm8nzm` with provider `google` / model `gemini-3.5-flash-lite`. Subsequent GET with same `x-organization-id` returned aggregate count 1, liveCount 1, persisted: true, providers: ["google"].
+- Dashboard Evidence panel loads and displays live runs (5 live observed, including Gemini and OpenAI). Onboarding wizard present at `/onboarding` (HTTP 200) with steps Welcome → Environment → Organization → Measure → Ready.
+- Production deployment healthy (health 200).
+- Walkthrough generation attempted via demo-walkthrough-recorder; script exited 8 (likely chrome/drawtext environment issue). Exact click path and 60s script remain in this file. HUMAN: record 60s from the script above.
+
+## Previous verification (2026-12-21 17:16 UTC / executor)
 
 - Live measure→Neon persist reconfirmed this run: POST `/api/visibility/measure` (org `org_exec_test_1797873360`, brandName Kyzen Executor Verify 2026-12-21) returned run id `cmxxjdpf80001js08kb0hj6sc`; subsequent GET with same `x-organization-id` returned aggregate count **1**, providers: ["mock"], persisted: true. Default GET for org_acme_demo returns 88+ runs, persisted: true.
 - Dashboard Evidence panel loads client-side from GET /api/visibility/measure and is labeled "MEASUREMENTS (MOCK PROVIDER)" with "Evidence and aggregates from 88 run(s) (0 live)". Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready). `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
