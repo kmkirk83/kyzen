@@ -2,7 +2,10 @@
 
 Derived from high-reliability-coding-mode, vibe-coding-maximizer, and design-quality-gate.
 
-## Before any push (optional offline gate; GitHub Actions CI is the merge gate and is not billing-locked)
+## Before opening a PR
+
+GitHub Actions CI is the merge gate (verified running since 2026-12-18).
+Run the same gates locally first:
 
 ```bash
 npm run local:ci
@@ -23,6 +26,6 @@ Must exit 0. Covers: npm ci → prisma generate → prisma validate → lint →
 
 ## Commercial readiness
 
-- Demo URLs in README and SALES.md resolve. No asset-sale ($4k–$9k/Escrow/listing) or billing-locked claims reintroduced.
+- Demo URLs in README and SALES.md resolve. No asset-sale ($4k–$9k/Escrow/listing) or blocked by account billing claims reintroduced.
 - PRODUCT.md acceptance criteria 1–5 remain true.
 - No secrets in the repository.

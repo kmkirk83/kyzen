@@ -8,19 +8,19 @@ dashboard.
 Built for founder-led SEO/GEO agencies (5–30 clients) who need monthly
 proof-of-work for GEO retainers, not another AI-visibility tracker.
 
-## Current status (2026-12-23)
+## Current status (2026-12-24)
 
-- Main: `25c53c86` — PRs #81 (reference dashboard), #82 (UI sweep), and #83
-  (agency GEO site) merged; PR #79 closed as superseded by #81.
-- GitHub Actions is **not** billing-locked (verified running 2026-12-18;
-  merged PRs above landed on green CI). Older docs claiming a billing lock
+- Main: `403ef67` — PRs #81/#82/#83 (dashboard, UI sweep, agency site),
+  #84 (executor guardrails), #86 (provider error-body logging), #87
+  (multi-engine actuals + graphic measurement styles), and #88 (docs
+  stale-claims cleanup v2) merged; PR #79 closed as superseded by #81.
+- GitHub Actions is **not** blocked by account billing (verified running 2026-12-18;
+  merged PRs above landed on green CI). Older docs claiming a account-billing block
   are stale.
-- **Live provider runs: 0.** Persisted Evidence runs so far are mock-provider
-  runs and are labeled as such. The live run is pending re-pasting a valid
-  Groq key (starts `gsk_`) into `OPENAI_API_KEY` (Production) on the demo
-  deployment, then redeploying and verifying Evidence live count > 0.
-  Key presence alone is not proof of a live run — readiness is reported as
-  "Configured · unverified" until a live run persists.
+- **Live provider runs: proven 2026-12-24.** Gemini
+  `gemini-3.5-flash-lite` persisted 2 live Evidence runs (scores 95/85,
+  citations 3/2). Other engines are env-gated and shown not configured
+  until keys are added; mock/sample data is labeled, never live.
 - Revenue: $0. Demand test sends **Tuesday 2027-01-05**: free GEO citation
   audit + 15-minute call, $399 30-day pilot introduced on the call.
 - Kyzen is **not for sale as an asset**. The former $4k–$9k / Escrow listing
@@ -32,10 +32,10 @@ Primary: **https://kyzen-demo.vercel.app**
 
 - Quick start: `/start`
 - Dashboard: `/dashboard` (sample/seeded fixtures + persisted Evidence when
-  `DATABASE_URL` is set; Evidence is mock-provider until the live run above)
+  `DATABASE_URL` is set; persisted Evidence includes live Gemini runs)
 - Onboarding wizard: `/onboarding`
 
-Public demo includes persisted measurement runs (mock provider, labeled).
+Public demo includes persisted measurement runs (live Gemini + labeled mock).
 No API keys required for evaluation. Sample/seeded data is never presented
 as live results.
 
@@ -83,8 +83,9 @@ Open `http://localhost:3000/start` then `/dashboard`.
 
 ## CI
 
-GitHub Actions runs on every PR and is the merge gate (green CI required).
-For an offline equivalent before pushing:
+GitHub Actions CI runs on every pull request and on pushes to `main`
+(verified running since 2026-12-18) and is the merge gate (green CI
+required). The offline equivalent is available for pre-push checks:
 
 ```bash
 npm run local:ci

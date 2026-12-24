@@ -16,15 +16,17 @@ sale (former $4k–$9k listing framing retired 2026-12-23).
 **Core outcomes (acceptance criteria)**
 1. A visitor can open `/start` → `/dashboard` and see a visibility score, surface breakdown, and Evidence panel without signing in.
 2. Sample and Seeded catalog modes are switchable and honest about being fixtures; mock runs are labeled mock, never live.
-3. Measurement runs persist when `DATABASE_URL` is set and appear in Evidence with provider provenance. **Live-provider runs are still 0** pending the Groq `gsk_` key re-paste (see `EXECUTION_STATE.md`); readiness ("Configured · unverified") is not a live result.
+3. Measurement runs persist when `DATABASE_URL` is set and appear in Evidence with provider provenance. **Live runs proven 2026-12-24** (Gemini `gemini-3.5-flash-lite`, 2 persisted live Evidence runs); other engines env-gated/not configured, mock labeled demo-only.
 4. Onboarding wizard can create an org, brand, and batch measure end-to-end.
 5. Free citation audit (domain + prompts → shareable report) is the wedge into the $399 pilot.
-6. GitHub Actions CI is green on PRs (not billing-locked); `npm run local:ci` is the optional offline equivalent: install → prisma generate/validate → lint → typecheck → test → build.
+6. GitHub Actions CI is green on PRs (not blocked by account billing); `npm run local:ci` is the optional offline equivalent: install → prisma generate/validate → lint → typecheck → test → build.
 
 **Out of scope now**
 - Enterprise SSO/self-host, classic/advanced dual UI modes, tracker-clone feature race
 - Live multi-tenant billing enforcement beyond schema scaffolding
 - Asset-sale packaging (listing/outreach/Escrow docs are superseded)
+- Full Action Center / content-agent automation (next commercial slice)
+- Replacing GitHub Actions (CI is the merge gate; see docs/EXECUTOR_GUARDRAILS.md)
 
 **Commercial framing**
 Revenue $0. Free audit → $399 30-day pilot (3 workspaces) → Agency $149/mo

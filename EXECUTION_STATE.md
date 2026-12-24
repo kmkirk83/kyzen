@@ -3,39 +3,44 @@
 > Single source of truth for autonomous agents.
 > **Read at start of every cycle. Update at end of every cycle.**
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 Autonomy level: **L1**
 Active product: **Kyzen** (`kmkirk83/kyzen`)
-Main head at last update: `25c53c86`
+Main head at last update: `403ef67`
 
 ---
 
 ## Current priority
 
-**Agency GEO reporting wedge — prove one live run, then the Jan 5 demand test.**
+**Agency GEO reporting wedge — live run proven 2026-12-24; Jan 5 demand test next.**
 Kyzen is a GEO client-reporting and citation-gap platform for founder-led
 agencies (5–30 clients). It is not an AI-visibility tracker clone and it is
-**not for sale as an asset**: the former "Ready for listing" / $4k–$9k /
+**not for sale as an asset**: the former the former listing-ready claim / $4k–$9k /
 Escrow framing is retired (2026-12-23 repositioning). Asset-sale docs
 (`docs/LISTING.md`, `docs/OUTREACH*.md`, `docs/LOOM_SCRIPT.md`,
 `docs/SALE_READINESS.md`) are superseded historical records — do not send
 or quote them.
 
-1. **Live runs still 0.** Persisted Evidence is mock-provider only, labeled
-   as such. Blocker is credential-only: re-paste a valid Groq key (starts
-   `gsk_`) into `OPENAI_API_KEY` (Production) on the demo deployment
-   (`OPENAI_BASE_URL=https://api.groq.com/openai/v1` already set), redeploy,
-   rerun measure, verify Evidence live count > 0 + screenshot. Key presence
-   / readiness is not proof of a live run.
+1. **Live runs proven (2026-12-24).** Gemini `gemini-3.5-flash-lite` via the
+   OpenAI-compatible endpoint persisted 2 live Evidence runs (scores 95/85,
+   citations 3/2). Root cause of earlier 404s was retired model names, not
+   keys (error-body logging, PR #86). Other engines (OpenAI, Anthropic,
+   Perplexity, xAI, Groq) are env-gated and shown not configured until keys
+   are added; mock data is demo-only and labeled.
 2. **Demand test: Tuesday 2027-01-05.** Free GEO citation audit +
    15-minute call; $399 30-day pilot (3 workspaces) introduced on the call.
    Offer and price are locked — do not change mid-test. Nothing sent yet.
-3. P0 before Jan 5: live run proven (above), broken-UI fixes landed (#82),
+3. P0 before Jan 5: live run proven (done), broken-UI fixes landed (#82),
    free audit available as a shareable link.
 4. Pricing: free audit; $399 pilot; Agency $149/mo (5 workspaces);
    Agency Pro $349/mo (15); +$25/mo per additional workspace. Revenue $0.
 
 ## Recently merged
+
+- PR #87 (multi-engine actuals, graphic measurement styles, competitor
+  attributes, dashboard UX) merged `784acb2`; PR #84 (executor guardrails)
+  merged `0fac21f`; PR #88 (docs stale-claims cleanup v2) merged `403ef67`;
+  PR #86 (provider error-body logging) merged `496d67d`.
 
 - PR #82 (UI sweep: onboarding steps, heading clipping, honest provider
   readiness "Configured · unverified", mobile layout) merged `990b923`.
@@ -49,26 +54,25 @@ or quote them.
 
 ## CI status
 
-GitHub Actions is **not billing-locked** (verified running 2026-12-18;
-#81/#82/#83 merged on green CI). Any doc claiming a billing lock or
+GitHub Actions is **not blocked by account billing** (verified running 2026-12-18;
+#81/#82/#83 merged on green CI). Any doc claiming a account-billing block or
 requiring local-ci as a substitute is stale; `npm run local:ci` remains an
 optional offline pre-push gate. Executor/automation must not regenerate
-the billing-locked claim.
+the blocked by account billing claim.
 
 ## Next concrete action
 
-1. HUMAN (only blocker): re-paste the Groq `gsk_` key as above.
-2. Then: redeploy, rerun measure, verify Evidence live > 0, screenshot for
-   the demand test.
-3. Finalize free-audit shareable link and Jan 5 prospect pack (warm names
+1. Rerun batch measure post-#87 and record per-engine visibility/security/
+   rank-range actuals; screenshot for the demand test.
+2. Finalize free-audit shareable link and Jan 5 prospect pack (warm names
    over cold rows); send 2027-01-05 from the owner's accounts.
 
 ## Blockers
 
 | Blocker | Owner |
 |---------|-------|
-| Groq key re-paste (`gsk_` into `OPENAI_API_KEY`, Production) — live runs remain 0 until done and verified | Human (credential only) |
-| GitHub Actions | Not a blocker: verified running 2026-12-18, not billing-locked; CI green on #81/#82/#83 merges |
+| Additional engine keys (OpenAI/Anthropic/Perplexity/xAI/Groq) | Human (credential only); Gemini live already |
+| GitHub Actions | Not a blocker: verified running 2026-12-18; CI green on recent merges |
 | Demand-test send | Scheduled 2027-01-05; offer locked, nothing sent yet |
 
 ---

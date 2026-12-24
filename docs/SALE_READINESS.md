@@ -29,7 +29,7 @@
 ## Residual risks
 
 - Full captioned walkthrough video still optional (docs/DEMO.md script ready; HUMAN: record 60s). 
-- ~~GitHub Actions remain billing-locked~~ — **false/stale**: Actions verified running 2026-12-18, green on #81/#82/#83 merges.
+- GitHub Actions CI verified running since 2026-12-18; local-ci remains available as the offline equivalent.
 - No Vercel CLI/connector for forced redeploy in this environment; main branch deploy is current and verified live.
 
 ## Listing assets
@@ -42,4 +42,4 @@
 
 ## Verdict
 
-**Not for listing (superseded 2026-12-23).** The criteria matrix above is a historical record of demo-path checks (mock-provider persist, isolation, production build). It does not establish live measurement — live runs remain 0 pending the Groq `gsk_` key re-paste — and the asset-sale verdict is retired in favor of the agency reporting wedge and the 2027-01-05 demand test (see `EXECUTION_STATE.md`).
+**Not for listing (superseded 2026-12-23).** The criteria matrix above is a historical record of demo-path checks (mock-provider persist, isolation, production build). Live measurement was proven later (2026-12-24, Gemini); the asset-sale verdict is retired in favor of the agency reporting wedge and the 2027-01-05 demand test (see `EXECUTION_STATE.md`).
