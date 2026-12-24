@@ -1,60 +1,80 @@
 # EXECUTION_STATE.md
 
-> Single source of truth for autonomous agents.  
+> Single source of truth for autonomous agents.
 > **Read at start of every cycle. Update at end of every cycle.**
 
-Last updated: 2026-12-18T17:14:00Z  
-Autonomy level: **L1**  
+Last updated: 2026-12-23
+Autonomy level: **L1**
 Active product: **Kyzen** (`kmkirk83/kyzen`)
+Main head at last update: `25c53c86`
 
 ---
 
 ## Current priority
 
-**Sale readiness complete (P0–P5 green)**
+**Agency GEO reporting wedge — prove one live run, then the Jan 5 demand test.**
+Kyzen is a GEO client-reporting and citation-gap platform for founder-led
+agencies (5–30 clients). It is not an AI-visibility tracker clone and it is
+**not for sale as an asset**: the former "Ready for listing" / $4k–$9k /
+Escrow framing is retired (2026-12-23 repositioning). Asset-sale docs
+(`docs/LISTING.md`, `docs/OUTREACH*.md`, `docs/LOOM_SCRIPT.md`,
+`docs/SALE_READINESS.md`) are superseded historical records — do not send
+or quote them.
 
-1. Live measure→Neon persist verified (POST/GET with x-organization-id returns persisted runs, aggregate.persisted: true).
-2. Dashboard Evidence loads client-side from GET /api/visibility/measure (org_acme_demo has 82+ runs).
-3. Onboarding wizard and batch measure path documented and previously verified.
-4. Listing assets (LISTING.md, BUYER_RUNBOOK.md, DEMO.md, OUTREACH_BATCH.md) current.
-5. HUMAN: record 60s walkthrough from docs/DEMO.md script; post listing; send outreach.
+1. **Live runs still 0.** Persisted Evidence is mock-provider only, labeled
+   as such. Blocker is credential-only: re-paste a valid Groq key (starts
+   `gsk_`) into `OPENAI_API_KEY` (Production) on the demo deployment
+   (`OPENAI_BASE_URL=https://api.groq.com/openai/v1` already set), redeploy,
+   rerun measure, verify Evidence live count > 0 + screenshot. Key presence
+   / readiness is not proof of a live run.
+2. **Demand test: Tuesday 2027-01-05.** Free GEO citation audit +
+   15-minute call; $399 30-day pilot (3 workspaces) introduced on the call.
+   Offer and price are locked — do not change mid-test. Nothing sent yet.
+3. P0 before Jan 5: live run proven (above), broken-UI fixes landed (#82),
+   free audit available as a shareable link.
+4. Pricing: free audit; $399 pilot; Agency $149/mo (5 workspaces);
+   Agency Pro $349/mo (15); +$25/mo per additional workspace. Revenue $0.
 
----
+## Recently merged
 
-## Smoke results (2026-12-18)
+- PR #82 (UI sweep: onboarding steps, heading clipping, honest provider
+  readiness "Configured · unverified", mobile layout) merged `990b923`.
+- PR #83 (agency GEO site: hero, pricing, compare, answers, llms.txt,
+  schema) merged `bc786e0`.
+- PR #81 (reference dashboard rebuilt on current main, presentation-only;
+  no auth/API/demo-login changes) merged `25c53c86`.
+- PR #79 closed as superseded by #81. Its demo-login security gate was
+  sidestepped by #81, not waived: do not revive demo-login database-backed
+  routes without verified identity or seeded-demo-only gating.
 
-| Check | Result |
-|-------|--------|
-| `GET /api/health` | **200** |
-| `GET /api/readiness` | **200** — DB + auth configured; AI providers not set (mock intentional) |
-| `POST /api/visibility/measure` + GET same org | **PASS** — new run persists, aggregate count 1, persisted true |
-| Default GET /api/visibility/measure | org_acme_demo, 82 runs, persisted true |
-| `/dashboard`, `/onboarding`, `/start` | **200** |
+## CI status
 
-Conclusion: **Production demo is sale-ready.** Neon Evidence path confirmed. Residual: local CI not run in agent env; walkthrough video is human task.
-
----
+GitHub Actions is **not billing-locked** (verified running 2026-12-18;
+#81/#82/#83 merged on green CI). Any doc claiming a billing lock or
+requiring local-ci as a substitute is stale; `npm run local:ci` remains an
+optional offline pre-push gate. Executor/automation must not regenerate
+the billing-locked claim.
 
 ## Next concrete action
 
-1. HUMAN: record 60s from docs/DEMO.md and attach URL to README.
-2. HUMAN: post Acquire listing using docs/LISTING.md copy; send first outreach from docs/OUTREACH_BATCH.md.
-3. Optional: run `bash scripts/local-ci.sh` locally to clear residual CI note.
-4. Backlog only after close: queue, Stripe, native Android.
-
----
+1. HUMAN (only blocker): re-paste the Groq `gsk_` key as above.
+2. Then: redeploy, rerun measure, verify Evidence live > 0, screenshot for
+   the demand test.
+3. Finalize free-audit shareable link and Jan 5 prospect pack (warm names
+   over cold rows); send 2027-01-05 from the owner's accounts.
 
 ## Blockers
 
 | Blocker | Owner |
 |---------|-------|
-| GitHub Actions | Verified running 2026-12-18 (not billing-locked); main CI red was lockfile drift, fixed by PR #77 + lint fix |
-| Walkthrough video not recorded | Human — 60s script in docs/DEMO.md |
-| Live AI keys absent | Human (mock is fine and labeled for demos) |
+| Groq key re-paste (`gsk_` into `OPENAI_API_KEY`, Production) — live runs remain 0 until done and verified | Human (credential only) |
+| GitHub Actions | Not a blocker: verified running 2026-12-18, not billing-locked; CI green on #81/#82/#83 merges |
+| Demand-test send | Scheduled 2027-01-05; offer locked, nothing sent yet |
 
 ---
 
-## Session log
+## Session log (historical — entries below predate the 2026-12-23 repositioning; sale-readiness/listing claims in them are superseded)
+
 
 - 2026-12-06: Sprint 1 + AGENTS on main
 - 2026-12-10: Mission UI on main; smoke found API OK

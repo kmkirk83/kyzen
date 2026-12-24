@@ -1,3 +1,9 @@
+> **Historical (superseded 2026-12-23).** GitHub Actions is not
+> billing-locked — verified running 2026-12-18 and green on the
+> #81/#82/#83 merges. Hosted CI is the merge gate; the workarounds below
+> are kept only in case a future account lock actually occurs. Do not
+> cite this file as evidence of a current billing lock.
+
 # CI Workarounds (GitHub-hosted runners blocked)
 
 When GitHub shows *"The job was not started because your account is locked due to a billing issue"*, hosted `ubuntu-latest` runners will not start. Use any of the paths below — **none require paying the bill**.

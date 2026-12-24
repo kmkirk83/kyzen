@@ -1,3 +1,12 @@
+---
+> **SUPERSEDED 2026-12-23 — do not use.** Kyzen is no longer framed as an
+> asset for sale (the former $4k–$9k / Escrow listing framing is retired).
+> Current positioning: GEO client-reporting and citation-gap platform for
+> founder-led agencies (see `README.md`, `PRODUCT.md`, `SALES.md`, and
+> `EXECUTION_STATE.md`). This file is kept only as historical record; its
+> prices, buyer language, and outreach copy must not be sent or quoted.
+---
+
 # kyzen — Marketplace listing (paste-ready)
 
 **Status:** Ready to post  

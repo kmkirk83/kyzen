@@ -64,7 +64,7 @@ Readiness endpoint (`GET /api/readiness`) already surfaces whether any AI provid
 
 **Important:** Action Center and Content Agent work must wait until this live evidence path is verified. They are only defensible when they operate on persisted, re-runnable evidence.
 
-## Super demo click path (buyer)
+## Super demo click path (agency evaluator)
 
 1. **Start** — https://kyzen-demo.vercel.app/start  
    60-second path: Evidence → Sample/Seeded → optional onboarding measure.
@@ -91,16 +91,16 @@ Readiness endpoint (`GET /api/readiness`) already surfaces whether any AI provid
 - `/dashboard` (dashboard.png)
 - `/onboarding` (onboarding.png)
 
-Stills-based silent walkthrough MP4 (50s, three key pages) produced in prior agent artifacts: `kyzen-buyer-walkthrough.mp4`. Full captioned title/close cards remain blocked by missing `drawtext` filter in environment ffmpeg (subtitles filter is available). HUMAN: record 60s voiceover from the script below or upload stills + this MP4 to Loom/listing; attach URL to README when hosted.
+Stills-based silent walkthrough MP4 (50s, three key pages) produced in prior agent artifacts: `kyzen-buyer-walkthrough.mp4`. Full captioned title/close cards remain blocked by missing `drawtext` filter in environment ffmpeg (subtitles filter is available). HUMAN: record 60s voiceover from the script below or upload stills + this MP4 to Loom; attach URL to README when hosted.
 
 ## 60-second script (HUMAN: record 60s)
 
-1. (0:00–0:08) Open `/start` — “Buyer super demo: live Evidence, no login.”
+1. (0:00–0:08) Open `/start` — “Agency demo: Evidence panel, no login. Runs are mock-provider until the live run is verified.”
 2. (0:08–0:25) Open `/dashboard` — headline score, pillars, surfaces; scroll to **Evidence**.
 3. (0:25–0:35) Toggle **Seeded** — scores update without a database.
 4. (0:35–0:45) Tick a recommendation — checklist persists in the browser.
 5. (0:45–0:55) Optional cut: `/onboarding` Measure step or show `GET /api/visibility/measure`.
-6. (0:55–1:00) Point to repo + SALES.md — price band, Escrow, transfer.
+6. (0:55–1:00) Point to repo + SALES.md — agency offer (free audit → $399 pilot). Kyzen is not an asset for sale.
 
 Record at 1080p; link the video URL in README when uploaded.
 
@@ -110,7 +110,7 @@ Record at 1080p; link the video URL in README when uploaded.
 - Dashboard Evidence panel loads client-side from GET /api/visibility/measure and is labeled "MEASUREMENTS (MOCK PROVIDER)" with "Evidence and aggregates from 88 run(s) (0 live)". Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready). `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
 - Mock provider is labeled in UI and API responses.
 - Production Vercel deployment READY (health 200, dashboard 200).
-- **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Local-ci preferred on Node 22+ (lockfile mismatch previously fixed in #77). Vercel deploys independent of CI.
+- **CI:** GitHub Actions is not billing-locked (verified running 2026-12-18; #81/#82/#83 merged on green CI). The earlier billing-lock claim was stale. Local-ci remains an optional offline gate.
 - Walkthrough assets: exact click path and 60s script in this file. Stills-based MP4 (50s) produced prior. Full captioned version blocked by missing drawtext. HUMAN: record 60s from the script above or upload to Loom/listing; attach URL to README when hosted.
 
 ## Seeded live demo note

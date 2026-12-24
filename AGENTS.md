@@ -43,7 +43,7 @@ Use Composio GitHub tools for all repository operations when available.
 7. **Vertical slices** — Prefer one shippable path (API + wiring + errors) over parallel half-finished branches.
 8. **Composio GitHub** — Prefer authenticated Composio tools for branch/file/PR operations.
 9. **Secrets** — Never commit keys. Report `needs secret X` and stop that path only.
-10. **Sale-demo safety** — Do not break `/dashboard` or live demo paths while adding `/mission` UI.
+10. **Demo safety** — Do not break `/dashboard` or live demo paths while adding `/mission` UI.
 
 ---
 
@@ -52,7 +52,7 @@ Use Composio GitHub tools for all repository operations when available.
 | Level | Meaning | Default for |
 |-------|---------|-------------|
 | **L0** | Propose only | Architecture pivots, pricing, destructive ops |
-| **L1** | Implement + open PR; human merges | Anything that could break sale demo |
+| **L1** | Implement + open PR; human merges | Anything that could break the production demo |
 | **L2** | Implement + merge if CI green | Trusted paths (providers, measure API hardening) |
 | **L3** | Deploy + verify readiness | After L2 stable on measurement path |
 
@@ -76,7 +76,7 @@ Do not re-explore the whole repo every turn.
 ## Human-only stops (valid blockers)
 
 - Missing env secrets (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DATABASE_URL`, Vercel tokens)
-- Billing / GitHub Actions locked
+- Billing / account locks (none currently known: GitHub Actions verified running 2026-12-18, not billing-locked — do not regenerate that claim)
 - Production destroy / data deletion
 - Product positioning or pricing changes
 
@@ -88,5 +88,5 @@ Everything else is agent-owned.
 
 - `EXECUTION_STATE.md` — live priority, branches, next action
 - `MASTER_BUILD_PROMPT.md` — product build intent
-- `PRODUCT.md` / `SALES.md` — positioning
+- `PRODUCT.md` / `SALES.md` — agency positioning and offer (asset-sale framing retired 2026-12-23; listing/outreach docs superseded)
 - `docs/` — deeper specs when present

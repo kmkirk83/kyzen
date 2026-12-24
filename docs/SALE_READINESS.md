@@ -1,3 +1,12 @@
+---
+> **SUPERSEDED 2026-12-23 — do not use.** Kyzen is no longer framed as an
+> asset for sale (the former $4k–$9k / Escrow listing framing is retired).
+> Current positioning: GEO client-reporting and citation-gap platform for
+> founder-led agencies (see `README.md`, `PRODUCT.md`, `SALES.md`, and
+> `EXECUTION_STATE.md`). This file is kept only as historical record; its
+> prices, buyer language, and outreach copy must not be sent or quoted.
+---
+
 # SALE_READINESS — Kyzen (2026-12-23)
 
 **Asset:** Kyzen AI Visibility SaaS foundation  
@@ -20,7 +29,7 @@
 ## Residual risks
 
 - Full captioned walkthrough video still optional (docs/DEMO.md script ready; HUMAN: record 60s). 
-- GitHub Actions remain billing-locked; local-ci is available as the substitute on a suitable Node environment.
+- ~~GitHub Actions remain billing-locked~~ — **false/stale**: Actions verified running 2026-12-18, green on #81/#82/#83 merges.
 - No Vercel CLI/connector for forced redeploy in this environment; main branch deploy is current and verified live.
 
 ## Listing assets
@@ -33,4 +42,4 @@
 
 ## Verdict
 
-**Ready for listing.** All criteria 1–6 verified as of 2026-12-23. Core demo path, Neon persist (confirmed with new org this run), isolation, and production build (via live Vercel) confirmed. Transfer via Escrow recommended. Buyer attaches own Postgres + optional LLM keys.
+**Not for listing (superseded 2026-12-23).** The criteria matrix above is a historical record of demo-path checks (mock-provider persist, isolation, production build). It does not establish live measurement — live runs remain 0 pending the Groq `gsk_` key re-paste — and the asset-sale verdict is retired in favor of the agency reporting wedge and the 2027-01-05 demand test (see `EXECUTION_STATE.md`).
