@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AnalyticsChart, type ChartRange } from "@/components/dashboard/AnalyticsChart";
 import { DashboardMobilePreview } from "@/components/dashboard/DashboardMobilePreview";
+import { CountUp } from "@/components/CountUp";
 
 type Citation = { title?: string; url?: string };
 type Run = {
@@ -101,25 +102,25 @@ export function ReferenceOverview({ runs, range, onRangeChange, primaryBrandName
         <article className="referenceMetricCard referenceMetricPrimary">
           <span className="referenceMetricIcon">◉</span>
           <span className="referenceMetricLabel">Visibility score</span>
-          <strong>{visibility === null ? "—" : `${visibility.toFixed(1)}%`}</strong>
+          <strong>{visibility === null ? "—" : <CountUp value={visibility} decimals={1} suffix="%" />}</strong>
           <small>{validRuns.length} measured runs · tenant evidence</small>
         </article>
         <article className="referenceMetricCard">
           <span className="referenceMetricIcon">♜</span>
           <span className="referenceMetricLabel">Average AI rank</span>
-          <strong>{averageRank === null ? "—" : `#${averageRank.toFixed(1)}`}</strong>
+          <strong>{averageRank === null ? "—" : <CountUp value={averageRank} decimals={1} prefix="#" />}</strong>
           <small>{liveRanks.length ? `${liveRanks.length} live engine rank observations` : "Awaiting live GEO rank measurements"}</small>
         </article>
         <article className="referenceMetricCard">
           <span className="referenceMetricIcon">◌</span>
           <span className="referenceMetricLabel">Share of voice</span>
-          <strong>{primaryShare === undefined ? "—" : `${primaryShare.toFixed(1)}%`}</strong>
+          <strong>{primaryShare === undefined ? "—" : <CountUp value={primaryShare} decimals={1} suffix="%" />}</strong>
           <small>{shareData.length ? `Comparable tracked brands · ${comparableKeys.length} prompt/provider pairs` : "Requires comparable competitor measurements"}</small>
         </article>
         <article className="referenceMetricCard">
           <span className="referenceMetricIcon">▤</span>
           <span className="referenceMetricLabel">Cited sources</span>
-          <strong>{sourceUrls.size}</strong>
+          <strong><CountUp value={sourceUrls.size} /></strong>
           <small>{citations.length} citation records across {domains.size} domains</small>
         </article>
       </div>
@@ -147,7 +148,7 @@ export function ReferenceOverview({ runs, range, onRangeChange, primaryBrandName
             <Link href="/mission/evidence">View all →</Link>
           </div>
           {topDomains.length ? (
-            <div className="referenceCitationVisual"><div className="referenceDonut referenceCitationDonut" style={{ background: citationGradient }}><div><strong>{sourceUrls.size}</strong><span>Sources</span></div></div><div className="referenceDomainList">
+            <div className="referenceCitationVisual"><div className="referenceDonut referenceCitationDonut" style={{ background: citationGradient }}><div><strong><CountUp value={sourceUrls.size} /></strong><span>Sources</span></div></div><div className="referenceDomainList">
               {domainRows.map(([domain, count]) => (
                 <div className="referenceDomainRow" key={domain}>
                   <span className="referenceDomainGlyph">{domain === "google.com" ? "G" : domain === "youtube.com" ? "▶" : domain === "reddit.com" ? "r/" : domain === "wikipedia.org" ? "W" : domain === "Others" ? "◎" : domain.slice(0, 1).toUpperCase()}</span>
