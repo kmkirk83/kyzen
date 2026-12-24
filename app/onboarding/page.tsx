@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type ReadinessCheck = {
   name: string;
   configured: boolean;
+  status?: "ready" | "configured-unverified" | "optional";
   description: string;
 };
 
@@ -19,6 +20,7 @@ type ReadinessPayload = {
     checks: ReadinessCheck[];
     liveMeasurement?: {
       ready: boolean;
+      configured?: boolean;
       openaiConfigured: boolean;
       anthropicConfigured: boolean;
     };
@@ -50,8 +52,16 @@ function slugify(value: string) {
     .slice(0, 48);
 }
 
-function checkTone(configured: boolean) {
-  return configured ? "tone-good" : "tone-mid";
+function checkTone(check: ReadinessCheck) {
+  return check.status === "ready" || (!check.status && check.configured)
+    ? "tone-good"
+    : "tone-mid";
+}
+
+function checkLabel(check: ReadinessCheck) {
+  if (check.status === "configured-unverified") return "Configured · unverified";
+  if (check.status === "ready" || (!check.status && check.configured)) return "Ready";
+  return "Optional";
 }
 
 export default function OnboardingPage() {
@@ -128,7 +138,10 @@ export default function OnboardingPage() {
   const checks = readiness?.readiness?.checks ?? [];
   const configuredCount = readiness?.readiness?.configuredChecks ?? 0;
   const totalChecks = readiness?.readiness?.totalChecks ?? 0;
-  const liveReady = readiness?.readiness?.liveMeasurement?.ready ?? false;
+  const liveReady =
+    readiness?.readiness?.liveMeasurement?.configured ??
+    readiness?.readiness?.liveMeasurement?.ready ??
+    false;
 
   const orgValid = useMemo(() => {
     return (
@@ -260,7 +273,7 @@ export default function OnboardingPage() {
             Live status from <code>GET /api/readiness</code>. Missing items are optional for
             sample-data evaluation; they become required for production tenants.
             {liveReady
-              ? " Live measurement is ready (provider key detected)."
+              ? " A provider key is configured, but live measurement is only proven by a successful live run — failed calls fall back to mock."
               : " No provider keys detected — measurements will use the mock provider until keys are added."}
           </p>
 
@@ -298,8 +311,8 @@ export default function OnboardingPage() {
               <li key={check.name} className="surfaceCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                 <header>
                   <h3>{check.name}</h3>
-                  <span className={`ix surfaceScore ${checkTone(check.configured)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>
-                    {check.configured ? "Ready" : "Optional"}
+                  <span className={`ix surfaceScore checkStatus ${checkTone(check)} hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60`}>
+                    {checkLabel(check)}
                   </span>
                 </header>
                 <p className="improveWhy hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" style={{ margin: 0 }}>

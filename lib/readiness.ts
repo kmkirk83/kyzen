@@ -20,8 +20,19 @@ export function getReadinessReport() {
     {
       name: "aiProviders",
       configured: caps.livePreferred,
+      // Key presence is not proof the provider call works (bad key, no
+      // quota, or wrong model all fail at measure time and fall back to
+      // mock), so never report this check as plain "Ready".
+      status: caps.livePreferred ? "configured-unverified" : "optional",
       description: caps.livePreferred
-        ? `Live measurement ready (OpenAI: ${caps.openaiConfigured ? "yes" : "no"}, Anthropic: ${caps.anthropicConfigured ? "yes" : "no"}).`
+        ? `Provider key configured (${[
+            caps.openaiConfigured
+              ? `OpenAI-compatible ${caps.openaiModel} via ${caps.openaiBaseUrl}`
+              : null,
+            caps.anthropicConfigured ? `Anthropic ${caps.anthropicModel}` : null,
+          ]
+            .filter(Boolean)
+            .join(", ")}). Not verified until a live run succeeds — failed calls fall back to the mock provider.`
         : "No AI provider keys configured — measurements will use the deterministic mock provider.",
     },
     {
@@ -45,13 +56,22 @@ export function getReadinessReport() {
     },
   ];
 
+  const checksWithStatus = checks.map((check) => ({
+    status: check.configured ? "ready" : "optional",
+    ...check,
+  }));
+
   return {
     validEnvironmentShape: envResult.success,
     configuredChecks: checks.filter((check) => check.configured).length,
     totalChecks: checks.length,
-    checks,
+    checks: checksWithStatus,
     liveMeasurement: {
-      ready: caps.livePreferred,
+      // "ready" would claim the provider call works; only a persisted
+      // live run proves that. Report configuration, not readiness.
+      ready: false,
+      configured: caps.livePreferred,
+      openaiBaseUrl: caps.openaiBaseUrl,
       openaiConfigured: caps.openaiConfigured,
       anthropicConfigured: caps.anthropicConfigured,
       openaiModel: caps.openaiModel,

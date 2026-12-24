@@ -122,6 +122,8 @@ export function getProviderCapabilities() {
       (r) => r.id !== "mock" && r.status === "configured",
     ),
     openaiModel: openai?.model || "gpt-4o-mini",
+    openaiBaseUrl:
+      process.env.OPENAI_BASE_URL?.trim() || "https://api.openai.com/v1",
     anthropicModel: anthropic?.model || "claude-3-5-haiku-latest",
     readiness,
   };

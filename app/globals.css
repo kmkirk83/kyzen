@@ -946,3 +946,126 @@ a:hover { text-decoration: underline; }
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Onboarding (classes previously had no styles: the <ol> rendered default
+   numbering on top of the step badge -> "1. 1Welcome") */
+.onboardProgress {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.onboardProgress li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted, #e2e8f0);
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+.onboardProgress li.active {
+  border-color: rgba(45, 212, 191, 0.45);
+  background: var(--accent-soft);
+  color: var(--foreground, #ffffff);
+}
+.onboardProgress li.done { color: var(--accent); }
+.onboardStepIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.onboardProgress li.active .onboardStepIndex {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b0f14;
+}
+.onboardForm {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.onboardForm label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted, #e2e8f0);
+}
+.onboardForm input,
+.onboardForm textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--foreground, #ffffff);
+  font: inherit;
+  font-size: 1rem; /* prevents iOS focus zoom */
+}
+.onboardForm input:focus-visible,
+.onboardForm textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.checklist {
+  margin: 1rem 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.4rem;
+  color: var(--muted, #e2e8f0);
+  line-height: 1.5;
+}
+.checkStatus {
+  font-size: 0.82rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.surfaceCard header { gap: 0.75rem; flex-wrap: wrap; }
+
+/* Heading clipping: tight line-height + overflow:hidden plane cut glyph tops */
+.marketingTitle { line-height: 1.18; padding-block: 0.08em; }
+.heroPlane { overflow: visible; }
+
+@media (max-width: 640px) {
+  .dashMain { width: calc(100% - 1.5rem); padding-top: 1rem; gap: 1rem; }
+  .dashTop { padding: 0.75rem; gap: 0.5rem; }
+  .topLinks { gap: 0.4rem; flex: none; }
+  .topLinks a { font-size: 0.85rem; padding: 0.45rem 0.6rem; }
+  .heroPlane { padding: 1.25rem 1.1rem; }
+  .marketingTitle { font-size: clamp(1.65rem, 8vw, 2.2rem); max-width: none; }
+  .improveSection { padding: 1.25rem 1.1rem; }
+  .surfaceGrid { grid-template-columns: 1fr; }
+  .surfaceCard { padding: 1rem; }
+  .heroActions .btnPrimary,
+  .heroActions .btnGhost { min-height: 2.75rem; justify-content: center; }
+  .onboardProgress li { font-size: 0.82rem; }
+}
+
+/* Dashboard top bar mobile: brand + two toggles + hamburger must not crowd */
+.dashTop { gap: 0.75rem; }
+.dashBrand { min-width: 0; }
+.dashMeta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dashTopActions { display: flex; align-items: center; gap: 0.5rem; flex: none; }
+@media (max-width: 640px) {
+  .dashTopActions .modeToggle button { padding: 0.4rem 0.55rem; font-size: 0.8rem; }
+  .dashMeta { max-width: 34vw; }
+}
+@media (max-width: 420px) {
+  /* Density toggle is a preference, not primary nav — reclaim the space */
+  .dashTopActions .modeToggle[aria-label="Interface density"] { display: none; }
+  .dashMeta { max-width: 48vw; }
+}
