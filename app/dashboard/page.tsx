@@ -13,6 +13,8 @@ import {
 import type { EngineRank } from "@/packages/geo-rank-tracking/types/geo-rank";
 import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
 import { TrendVisualization } from "@/app/dashboard/components/TrendVisualization";
+import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
+import { type ChartRange } from "@/components/dashboard/AnalyticsChart";
 
 const CATEGORY_INFO = {
   visibility: {
@@ -159,6 +161,7 @@ export default function DashboardPage() {
     providers?: string[];
   } | null>(null);
   const [evidenceLoading, setEvidenceLoading] = useState(true);
+  const [referenceRange, setReferenceRange] = useState<ChartRange>("30d");
   const [intelligence, setIntelligence] = useState<TenantIntelligence | null>(null);
   const [intelligenceLoading, setIntelligenceLoading] = useState(true);
 
@@ -181,7 +184,7 @@ export default function DashboardPage() {
     fetch("/api/visibility/measure")
       .then((r) => r.json())
       .then((data) => {
-        if (Array.isArray(data.runs)) setEvidence(data.runs.slice(0, 12));
+        if (Array.isArray(data.runs)) setEvidence(data.runs);
         if (data.aggregate) setLiveAgg(data.aggregate);
       })
       .catch(() => {})
@@ -445,6 +448,10 @@ export default function DashboardPage() {
         )}
         <div className={uiMode === "advanced" ? "dashContent" : undefined}>
           <main className="dashMain hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+            <section className="referenceDashboardShell" aria-label="AI visibility command center">
+              <ReferenceOverview runs={evidence} range={referenceRange} onRangeChange={setReferenceRange} primaryBrandName={intelligence?.shareOfVoice.find((item) => item.kind === "brand")?.name ?? null} />
+            </section>
+
             <div
               className={`ix modeBanner ${
                 liveAgg && liveAgg.count > 0 ? "modeBanner-live" : "modeBanner-sample"
@@ -686,7 +693,7 @@ export default function DashboardPage() {
                 </div>
               ) : evidence.length > 0 ? (
                 <ul className="evidenceList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-                  {evidence.map((run) => {
+                  {evidence.slice(0, 12).map((run) => {
                     const isLive = run.evidence?.isLive ?? run.response.provider !== "mock";
                     const mentioned = run.evidence?.mentioned;
                     const mentionCount = run.evidence?.mentionCount;
