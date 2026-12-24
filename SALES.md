@@ -24,8 +24,9 @@ cites instead, which source pages to fix, and a white-label client report.
 ## Honest status
 
 - Revenue: $0; no paying customers yet.
-- Live provider runs: **0** — persisted Evidence is mock-provider and
-  labeled as such until the Groq `gsk_` key re-paste is done and a live
-  run is verified in Evidence. Do not claim live measurement in outreach
-  before that verification.
+- Live provider runs: Gemini (`gemini-3.5-flash-lite`) is live with
+  persisted live Evidence (2 live runs verified 2026-12-24); other engines
+  (OpenAI, Anthropic, Perplexity, xAI, Groq) are not configured yet and are
+  shown as not configured, never simulated. Mock data is demo-only and
+  labeled as such.
 - Demo: https://kyzen-demo.vercel.app (`/start`, `/dashboard`, `/onboarding`).

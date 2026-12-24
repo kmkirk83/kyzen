@@ -1,1 +1,14 @@
+# Owner review for everything by default.
+# NOTE: CODEOWNERS only blocks merges when branch protection / a ruleset
+# requires Code Owner review — see docs/EXECUTOR_GUARDRAILS.md.
 * @kmkirk83
+
+# Guardrails and automation: changes here alter what executors may do.
+AGENTS.md @kmkirk83
+CODEOWNERS @kmkirk83
+.github/workflows/ @kmkirk83
+scripts/check-stale-claims.sh @kmkirk83
+docs/EXECUTOR_GUARDRAILS.md @kmkirk83
+
+# Executor state: status claims here must be dated and verified.
+EXECUTION_STATE.md @kmkirk83

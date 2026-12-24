@@ -35,9 +35,15 @@ Primary: **https://kyzen-demo.vercel.app**
   `DATABASE_URL` is set; persisted Evidence includes live Gemini runs)
 - Onboarding wizard: `/onboarding`
 
-Public demo includes persisted measurement runs (live Gemini + labeled mock).
-No API keys required for evaluation. Sample/seeded data is never presented
-as live results.
+Public demo includes persisted live measurement runs (Gemini `gemini-3.5-flash-lite`); engines without a configured key are shown as not configured, never simulated. Mock measurement is opt-in only and labeled as such. No API keys required for evaluation.
+
+## Screenshots
+
+![Kyzen dashboard showing live Evidence runs and multi-engine AI visibility actuals](docs/assets/kyzen-dashboard.png)
+
+*Kyzen dashboard (production demo, Dec 2026): live Evidence runs above
+per-engine actuals — Gemini live (`gemini-3.5-flash-lite`), unconfigured
+engines greyed as not configured, never simulated.*
 
 ## What is included
 
@@ -55,10 +61,7 @@ as live results.
 3. Review `prisma/schema.prisma` for the multi-tenant model.
 4. Hit `GET /api/visibility/summary`, `GET /api/visibility/measure`, and `GET /api/health`.
 
-**Scope boundary:** Tenant measurement persistence is wired (Neon on the
-public demo). Optional LLM providers fall back to deterministic mock, and
-mock runs are labeled mock. Tenancy isolation by `x-organization-id` is
-verified on the measure API.
+**Scope boundary:** Live tenant measurement persistence is wired (Neon on the public demo). Live measurement uses configured providers only; mock measurement is opt-in (`KYZEN_ALLOW_MOCK_MEASUREMENT=1`) and labeled, with no silent mock fallback in live mode. Sample/seeded catalogs remain available without a database for quick evaluation. Tenancy isolation by `x-organization-id` is verified on the measure API (see docs/BUYER_RUNBOOK.md).
 
 ## Pricing (agency offer)
 
@@ -97,7 +100,7 @@ This runs the full gate: `npm ci` → Prisma generate + validate → lint → ty
 
 ## Environment variables
 
-See `.env.example`. Most variables are optional for the sample-data evaluation path. Set `DEMO_MODE=true` to force demo messaging. Optional `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` enable live providers (mock always available and labeled). `OPENAI_BASE_URL` can point the OpenAI-compatible provider at Groq (`https://api.groq.com/openai/v1`); a valid Groq key starts with `gsk_`.
+See `.env.example`. Most variables are optional for the sample-data evaluation path. Set `DEMO_MODE=true` to force demo messaging. Optional provider keys (e.g. `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) enable live engine measurement; unconfigured engines report as not configured. Mock measurement requires `KYZEN_ALLOW_MOCK_MEASUREMENT=1`.
 
 ## Commands
 
@@ -118,6 +121,13 @@ See `.env.example`. Most variables are optional for the sample-data evaluation p
 - `GET /api/visibility/measure` — list/aggregate persisted runs (or memory)
 - `POST /api/visibility/measure` — run a measurement
 - `POST /api/integrations/telegram` — Telegram webhook relay
+
+## Agency offer
+
+Kyzen is a GEO client-reporting and citation-gap platform for founder-led
+SEO/GEO agencies. See `SALES.md` for the current offer: free citation
+audit, $399 / 30-day pilot, Agency $149/mo (5 workspaces), Agency Pro
+$349/mo (15 workspaces), additional workspaces $25/mo each.
 
 ## License
 

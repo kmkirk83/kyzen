@@ -2,7 +2,7 @@
 
 ## Workflow
 
-1. Create a branch from `main`.
+1. Create a branch from `main`. All changes land via pull request — never push directly to `main` (see `docs/EXECUTOR_GUARDRAILS.md`).
 2. Make focused changes with tests where behavior changes.
 3. Run `npm ci` and `npm run check` before opening a pull request.
 4. Update `CHANGELOG.md` when the change affects users, operators, or integrators.

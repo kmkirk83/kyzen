@@ -17,7 +17,7 @@ const RATE_LIMIT_MAX = 10;
 const MAX_BRAND_LEN = 120;
 const MAX_PROMPT_LEN = 2000;
 const ALLOWED_SURFACES = new Set(["answer_engines", "assistants", "search_overviews"] as const);
-const ALLOWED_ENGINES = new Set(["mock", "openai", "anthropic"] as const);
+const ALLOWED_ENGINES = new Set(["google", "openai", "anthropic", "perplexity", "xai", "groq"] as const);
 
 function checkRateLimit(key: string): boolean {
   const now = Date.now();
@@ -175,6 +175,8 @@ export async function POST(request: NextRequest) {
             multi: true,
             successCount: multi.successCount,
             failureCount: multi.failureCount,
+            notConfiguredCount: multi.notConfiguredCount,
+            actuals: multi.actuals,
             runs: multi.runs,
             results: multi.results,
           },

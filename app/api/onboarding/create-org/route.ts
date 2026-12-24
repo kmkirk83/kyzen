@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { readAppEnv } from "@/lib/env";
+import { saveOrganization } from "@/lib/onboarding-org";
+import { getSession, sessionCookieHeader } from "@/lib/session";
 
 const bodySchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -15,9 +17,10 @@ const bodySchema = z.object({
 });
 
 /**
- * Creates the first organization when DATABASE_URL is available.
- * Falls back to a validated draft response so the GUI wizard can continue
- * without requiring a live database (sample-data path).
+ * Creates the first organization when DATABASE_URL is available, or resumes
+ * an existing one for a legitimate returning user (see lib/onboarding-org
+ * for the security boundary). Falls back to a validated draft response so
+ * the GUI wizard can continue without a live database (sample-data path).
  */
 export async function POST(request: Request) {
   let json: unknown;
@@ -50,52 +53,27 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { PrismaClient } = await import("@prisma/client");
-    const prisma = new PrismaClient();
+    const { prisma } = await import("@/lib/prisma");
+    const session = await getSession().catch(() => null);
+    const result = await saveOrganization(prisma, { name, slug, ownerEmail }, session, {
+      demoMode: process.env.DEMO_MODE === "true",
+    });
 
-    try {
-      const existing = await prisma.organization.findUnique({ where: { slug } });
-      if (existing) {
-        return NextResponse.json(
-          { error: `Organization slug "${slug}" is already taken` },
-          { status: 409 },
-        );
-      }
-
-      const user = await prisma.user.upsert({
-        where: { email: ownerEmail },
-        create: { email: ownerEmail, name: name },
-        update: {},
-      });
-
-      const organization = await prisma.organization.create({
-        data: {
-          name,
-          slug,
-          memberships: {
-            create: {
-              userId: user.id,
-              role: "OWNER",
-            },
-          },
-        },
-        include: { memberships: true },
-      });
-
-      return NextResponse.json({
-        ok: true,
-        mode: "persisted" as const,
-        organization: {
-          id: organization.id,
-          name: organization.name,
-          slug: organization.slug,
-          ownerEmail,
-        },
-        message: "Organization and OWNER membership created.",
-      });
-    } finally {
-      await prisma.$disconnect();
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: result.error, code: result.code },
+        { status: result.status },
+      );
     }
+
+    const res = NextResponse.json({
+      ok: true,
+      mode: result.mode,
+      organization: result.organization,
+      message: result.message,
+    });
+    res.headers.set("Set-Cookie", sessionCookieHeader(result.session));
+    return res;
   } catch (err) {
     const message = err instanceof Error ? err.message : "Database write failed";
     return NextResponse.json(
