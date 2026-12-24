@@ -167,14 +167,14 @@ export default function OnboardingPage() {
       });
       const data = (await res.json()) as {
         ok?: boolean;
-        mode?: "persisted" | "draft";
+        mode?: "persisted" | "resumed" | "draft";
         message?: string;
         error?: string;
       };
       if (!res.ok) {
         throw new Error(data.error || `Request failed (${res.status})`);
       }
-      setOrgPersisted(data.mode === "persisted");
+      setOrgPersisted(data.mode === "persisted" || data.mode === "resumed");
       setOrgMessage(
         data.message ||
           (data.mode === "persisted"
@@ -399,7 +399,22 @@ export default function OnboardingPage() {
             >
               {submittingOrg ? "Saving\u2026" : "Save organization"}
             </button>
+            {orgPersisted && (
+              <button
+                type="button"
+                className="btnGhost ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={() => setStep(3)}
+              >
+                Continue to Measure
+              </button>
+            )}
           </div>
+          {orgPersisted && (
+            <p className="improveWhy hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+              This browser already saved an organization. Saving again resumes it when your
+              session belongs to that workspace; otherwise continue to Measure.
+            </p>
+          )}
         </section>
       )}
 
