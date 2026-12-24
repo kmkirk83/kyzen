@@ -10,6 +10,10 @@ export type {
 } from "./types";
 
 export {
+  LIVE_ENGINES,
+  executeAllEngines,
+  mockMeasurementAllowed,
+  type EngineExecution,
   listProviders,
   getProvider,
   getConfiguredProviders,
@@ -22,3 +26,4 @@ export {
 export { mockProvider } from "./mock";
 export { openaiProvider } from "./openai";
 export { anthropicProvider } from "./anthropic";
+export { ENGINE_CONFIGS, engineConfig } from "./engines";

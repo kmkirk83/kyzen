@@ -32,8 +32,8 @@ export function getReadinessReport() {
             caps.anthropicConfigured ? `Anthropic ${caps.anthropicModel}` : null,
           ]
             .filter(Boolean)
-            .join(", ")}). Not verified until a live run succeeds — failed calls fall back to the mock provider.`
-        : "No AI provider keys configured — measurements will use the deterministic mock provider.",
+            .join(", ")}). Not verified until a live run succeeds — failed calls fail loudly per engine — no mock fallback.`
+        : "No AI engine keys configured — measurements will not run until an engine key is set (mock fallback disabled).",
     },
     {
       name: "telegramConnector",

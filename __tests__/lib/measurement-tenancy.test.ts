@@ -14,7 +14,13 @@ import {
 } from "@/lib/telegram-limits";
 
 describe("measurement workflow", () => {
-  beforeEach(() => __resetMeasurementStore());
+  beforeEach(() => {
+    __resetMeasurementStore();
+    process.env.KYZEN_ALLOW_MOCK_MEASUREMENT = "1";
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+  });
 
   it("runs brand to score with citations and version", async () => {
     const run = await runMeasurement({

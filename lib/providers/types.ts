@@ -9,7 +9,8 @@ export type ProviderId =
   | "anthropic"
   | "google"
   | "xai"
-  | "perplexity";
+  | "perplexity"
+  | "groq";
 
 export type ProviderCapabilities = {
   supportsChatCompletion: boolean;
@@ -63,6 +64,7 @@ export type ProviderReadinessStatus =
 
 export type ProviderReadiness = {
   id: ProviderId;
+  label: string;
   status: ProviderReadinessStatus;
   model?: string;
   capabilities: ProviderCapabilities;

@@ -11,7 +11,7 @@ import {
   type SurfaceScore,
 } from "@/lib/visibility-summary";
 import type { EngineRank } from "@/packages/geo-rank-tracking/types/geo-rank";
-import { GeoRankSection } from "@/packages/geo-rank-tracking/components/GeoRankSection";
+import EngineActualsPanel from "@/app/dashboard/components/EngineActualsPanel";
 import { TrendVisualization } from "@/app/dashboard/components/TrendVisualization";
 import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
 import { type ChartRange } from "@/components/dashboard/AnalyticsChart";
@@ -164,6 +164,10 @@ export default function DashboardPage() {
   const [referenceRange, setReferenceRange] = useState<ChartRange>("30d");
   const [intelligence, setIntelligence] = useState<TenantIntelligence | null>(null);
   const [intelligenceLoading, setIntelligenceLoading] = useState(true);
+  const [drawerRun, setDrawerRun] = useState<EvidenceRun | null>(null);
+  const [engineFilter, setEngineFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [rangeDays, setRangeDays] = useState(0);
 
   useEffect(() => {
     try {
@@ -251,8 +255,6 @@ export default function DashboardPage() {
       ? " (mock provider)"
       : "";
 
-  const engineRanks =
-    evidence.find((r) => r.engineRanks && r.engineRanks.length > 0)?.engineRanks ?? [];
   const recentCitationRuns = evidence.filter((run) => (run.response.citations?.length ?? 0) > 0).length;
   const activeEngineCount = liveAgg?.providers?.length ?? 0;
   const labels = { answer_engines: "Answer engines", assistants: "Assistants", search_overviews: "Search overviews" } as const;
@@ -267,6 +269,17 @@ export default function DashboardPage() {
   const measuredSurfaces: SurfaceScore[] = [...buckets.entries()].map(([key, b]) => {
     const coverage = Math.round(b.coverage / b.count), trust = Math.round(b.trust / b.count), sentiment = Math.round(b.sentiment / b.count);
     return { key: key as SurfaceScore["key"], label: labels[key as keyof typeof labels] ?? key, coverage, trust, sentiment, score: Math.round(coverage * .4 + trust * .4 + sentiment * .2) };
+  });
+  const nowMs = evidence.length ? new Date(evidence[0].response.measuredAt).getTime() : 0;
+  const filteredEvidence = evidence.filter((run) => {
+    if (engineFilter !== "all" && run.response.provider !== engineFilter) return false;
+    if (statusFilter === "live" && !(run.evidence?.isLive ?? run.response.provider !== "mock")) return false;
+    if (statusFilter === "failed" && run.status !== "failed" && !run.response.error) return false;
+    if (rangeDays > 0) {
+      const t = new Date(run.response.measuredAt).getTime();
+      if (!Number.isFinite(t) || nowMs - t > rangeDays * 86400000) return false;
+    }
+    return true;
   });
   const tenantRecommendations = hasMeasurements ? buildImprovements(headlinePillars, measuredSurfaces) : [];
   const completedCount = tenantRecommendations.filter((item) => done[item.id]).length;
@@ -432,6 +445,11 @@ export default function DashboardPage() {
                 </span>
                 Settings
               </button>
+            </nav>
+            <nav className="advNav" aria-label="Workspace">
+              <Link href="/dashboard">Prompts &amp; engines</Link>
+              <Link href="/report">Client report</Link>
+              <Link href="/onboarding">Workspace setup</Link>
             </nav>
             <div className="advDemoBadge hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
               <span className="advDemoDot hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />
@@ -692,8 +710,25 @@ export default function DashboardPage() {
                   <div className="skeletonCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" />
                 </div>
               ) : evidence.length > 0 ? (
+                <>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, margin: "10px 0" }} role="group" aria-label="Evidence filters">
+                  <label>Engine <select value={engineFilter} onChange={(e) => setEngineFilter(e.target.value)}>
+                    <option value="all">All engines</option>
+                    {Array.from(new Set(evidence.map((r) => r.response.provider).filter(Boolean))).map((p) => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select></label>
+                  <label>Status <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+                    <option value="all">All</option><option value="live">Live only</option><option value="failed">Failed</option>
+                  </select></label>
+                  <label>Date range <select value={rangeDays} onChange={(e) => setRangeDays(Number(e.target.value))}>
+                    <option value={0}>All time</option><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option>
+                  </select></label>
+                  <span>{filteredEvidence.length} run(s)</span>
+                </div>
+                {filteredEvidence.length === 0 ? <p>No runs match these filters.</p> : (
                 <ul className="evidenceList hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-                  {evidence.slice(0, 12).map((run) => {
+                  {filteredEvidence.slice(0, 24).map((run) => {
                     const isLive = run.evidence?.isLive ?? run.response.provider !== "mock";
                     const mentioned = run.evidence?.mentioned;
                     const mentionCount = run.evidence?.mentionCount;
@@ -736,6 +771,7 @@ export default function DashboardPage() {
                           {run.response.citations?.length ? (
                             <span>{run.response.citations.length} citation(s)</span>
                           ) : null}
+                          <button type="button" onClick={() => setDrawerRun(run)}>Details</button>
                           {typeof mentioned === "boolean" && (
                             <span>
                               {mentioned
@@ -748,6 +784,8 @@ export default function DashboardPage() {
                     );
                   })}
                 </ul>
+                )}
+                </>
               ) : (
                 <div className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
                   <p className="improveWhy hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
@@ -765,7 +803,7 @@ export default function DashboardPage() {
               )}
 
               <div className="mt-6 hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-                {engineRanks.length > 0 ? <GeoRankSection ranks={engineRanks} isLoading={evidenceLoading} trackGeoRanksEnabled={true} /> : <p className="emptyEvidence hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">Engine rankings appear when measured rank evidence is available. No sample rankings are displayed.</p>}
+                <EngineActualsPanel />
               </div>
             </section>
 
@@ -784,6 +822,22 @@ export default function DashboardPage() {
                 ))}
               </ul>
             </section>
+            {drawerRun && (
+              <aside aria-label="Evidence details" style={{ position: "fixed", top: 0, right: 0, height: "100dvh", width: "min(460px, 92vw)", overflowY: "auto", background: "var(--surface, #0f172a)", color: "inherit", borderLeft: "1px solid var(--border, #334155)", padding: 20, zIndex: 60, boxShadow: "-12px 0 32px rgba(0,0,0,.35)" }}>
+                <button type="button" onClick={() => setDrawerRun(null)} aria-label="Close details" style={{ float: "right", minHeight: 40, minWidth: 40 }}>×</button>
+                <h3>{drawerRun.brandName} — evidence</h3>
+                <p>{drawerRun.response.provider} / {drawerRun.response.model} · {drawerRun.response.measuredAt?.slice(0, 19).replace("T", " ")} · {drawerRun.evidence?.isLive ? "live" : "mock/sample"}</p>
+                <p><strong>Prompt:</strong> {drawerRun.prompt}</p>
+                <p>Overall {drawerRun.scores.overall} · Coverage {drawerRun.scores.coverage ?? "—"} · Trust/security {drawerRun.scores.trust ?? "—"} · Sentiment {drawerRun.scores.sentiment ?? "—"}</p>
+                {drawerRun.response.error && <p>Error: {drawerRun.response.error}</p>}
+                <h4>Response</h4>
+                <p style={{ whiteSpace: "pre-wrap" }}>{drawerRun.response.rawText || "(empty)"}</p>
+                <h4>Citations</h4>
+                {drawerRun.response.citations?.length ? (
+                  <ul>{drawerRun.response.citations.map((c, i) => <li key={i}>{c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.url}</a> : c.title}</li>)}</ul>
+                ) : <p>No citations in this response.</p>}
+              </aside>
+            )}
           </main>
         </div>
       </div>
