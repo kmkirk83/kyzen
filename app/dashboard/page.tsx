@@ -12,6 +12,7 @@ import {
 } from "@/lib/visibility-summary";
 import type { EngineRank } from "@/packages/geo-rank-tracking/types/geo-rank";
 import EngineActualsPanel from "@/app/dashboard/components/EngineActualsPanel";
+import BrandVisionBoard from "@/app/dashboard/components/BrandVisionBoard";
 import { TrendVisualization } from "@/app/dashboard/components/TrendVisualization";
 import { ReferenceOverview } from "@/components/dashboard/ReferenceOverview";
 import { type ChartRange } from "@/components/dashboard/AnalyticsChart";
@@ -467,6 +468,7 @@ export default function DashboardPage() {
         )}
         <div className={uiMode === "advanced" ? "dashContent" : undefined}>
           <main className="dashMain hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
+            <BrandVisionBoard />
             <section className="referenceDashboardShell" aria-label="AI visibility command center">
               <ReferenceOverview runs={evidence} range={referenceRange} onRangeChange={setReferenceRange} primaryBrandName={intelligence?.shareOfVoice.find((item) => item.kind === "brand")?.name ?? null} />
             </section>

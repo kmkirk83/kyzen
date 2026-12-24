@@ -1,0 +1,52 @@
+/* BrandVision-style board: dark navy, emerald accent. Equivalent layout. */
+.bvBoard { display: grid; grid-template-columns: 56px minmax(0,1fr); gap: 0;
+  background: linear-gradient(180deg,#071426,#050d1a); border: 1px solid rgba(45,212,191,.18);
+  border-radius: 20px; overflow: hidden; color: #e6f2fb; }
+.bvRail { display: flex; flex-direction: column; align-items: center; gap: 1.4rem;
+  padding: 1.2rem 0; border-right: 1px solid rgba(148,163,184,.14); font-size: 1.15rem; color: #7d93ad; }
+.bvRailOn { color: #10d98a; background: rgba(16,217,138,.14); border-radius: 10px; padding: .35rem .55rem; }
+.bvBody { padding: 1rem 1.2rem 1.4rem; min-width: 0; }
+.bvTop { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(148,163,184,.14); padding-bottom: .7rem; }
+.bvLogo { letter-spacing: .04em; } .bvLogo span { color: #10d98a; }
+.bvTabs { display: flex; gap: .4rem; flex-wrap: wrap; margin-inline: auto; }
+.bvTabs button { background: none; border: 0; color: #a9bfd4; font: inherit; font-weight: 600;
+  padding: .6rem .8rem; min-height: 44px; cursor: pointer; border-bottom: 2px solid transparent; }
+.bvTabs button.bvTabOn { color: #10d98a; border-bottom-color: #10d98a; }
+.bvLive { color: #10d98a; font-size: .85rem; font-weight: 650; }
+.bvTitle { font-size: clamp(1.25rem,2.6vw,1.7rem); margin: 1rem 0; }
+.bvGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+.bvCard { background: rgba(13,30,52,.72); border: 1px solid rgba(148,163,184,.16);
+  border-radius: 16px; padding: 1rem 1.1rem; min-width: 0; }
+.bvWide { grid-column: span 1; }
+.bvCard h3 { margin: 0 0 .3rem; font-size: .92rem; letter-spacing: .05em; text-transform: uppercase; }
+.bvSub { opacity: .65; font-size: .82rem; margin: .2rem 0 .7rem; }
+.bvEmpty { opacity: .7; }
+.bvBars { display: flex; align-items: flex-end; gap: 1rem; height: 190px; padding-top: 1.4rem; }
+.bvBarCol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: .35rem; min-width: 0; }
+.bvBarCol i { display: block; width: min(58px,80%); border-radius: 8px 8px 0 0; min-height: 6px; }
+.bvBarCol span { font-size: .72rem; opacity: .8; text-align: center; overflow-wrap: anywhere; }
+.bvLegend { display: flex; flex-wrap: wrap; gap: .9rem; font-size: .8rem; opacity: .9; }
+.bvLegend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .35rem; }
+.bvChart { width: 100%; height: auto; display: block; }
+.bvFeed { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.bvFeed th { text-align: left; opacity: .6; font-weight: 600; padding: .35rem .3rem; }
+.bvFeed td { padding: .5rem .3rem; border-top: 1px solid rgba(148,163,184,.12); white-space: nowrap; }
+.bvTopic { display: grid; grid-template-columns: minmax(0,1fr) 1.2fr 44px; gap: .7rem; align-items: center; margin: .75rem 0; }
+.bvTopic span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .88rem; }
+.bvTopic i { height: 9px; border-radius: 99px; background: rgba(148,163,184,.2); overflow: hidden; }
+.bvTopic b { display: block; height: 100%; border-radius: 99px; }
+.bvMetrics { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.bvMetrics span { display: block; opacity: .65; font-size: .82rem; }
+.bvMetrics strong { font-size: clamp(1.5rem,3vw,2.1rem); color: #fff; }
+@media (max-width: 1100px) { .bvGrid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 768px) {
+  .bvBoard { grid-template-columns: minmax(0,1fr); }
+  .bvRail { flex-direction: row; justify-content: space-around; order: 2; border-right: 0;
+    border-top: 1px solid rgba(148,163,184,.14); padding: .5rem 0 calc(.5rem + env(safe-area-inset-bottom)); }
+  .bvGrid { grid-template-columns: minmax(0,1fr); }
+  .bvTabs { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; margin: 0; }
+  .bvTabs button { white-space: nowrap; flex: none; }
+  .bvBody { padding: .9rem .8rem 1.1rem; }
+  .bvFeed td, .bvFeed th { white-space: normal; }
+}

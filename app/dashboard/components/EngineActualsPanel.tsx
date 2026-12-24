@@ -99,16 +99,11 @@ export default function EngineActualsPanel() {
   const rr = data.actuals.rankRange;
 
   const switcher = (items: readonly { key: string; label: string }[], active: string, onPick: (k: string) => void, aria: string) => (
-    <div role="group" aria-label={aria} style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+    <div role="group" aria-label={aria} className="actualsSwitch">
       {items.map((i) => (
         <button key={i.key} type="button" aria-pressed={active === i.key}
           onClick={() => onPick(i.key)}
-          style={{
-            padding: "6px 12px", borderRadius: 999, cursor: "pointer", minHeight: 36,
-            border: "1px solid var(--border, #334155)",
-            background: active === i.key ? "var(--accent, #2563eb)" : "transparent",
-            color: active === i.key ? "#fff" : "inherit", fontSize: 13,
-          }}>{i.label}</button>
+>{i.label}</button>
       ))}
     </div>
   );
@@ -135,7 +130,7 @@ export default function EngineActualsPanel() {
             const v = valueOf(e);
             const grey = e.status !== "measured";
             return (
-              <div key={e.engine} style={{ display: "grid", gridTemplateColumns: "110px 1fr 64px", gap: 8, alignItems: "center", margin: "6px 0", opacity: grey ? 0.45 : 1 }}>
+              <div key={e.engine} className="actualsBarRow" style={{ opacity: grey ? 0.45 : 1 }}>
                 <span>{labelOf(e.engine)}</span>
                 <div style={{ height: 18, background: "rgba(148,163,184,.25)", borderRadius: 6, overflow: "hidden" }}>
                   <div style={{ height: "100%", width: `${v === null ? 0 : Math.max(2, (v / maxVal) * 100)}%`, background: grey ? "#64748b" : COLORS[i % COLORS.length] }} />
@@ -156,20 +151,20 @@ export default function EngineActualsPanel() {
       ) : chart === "heatmap" ? (
         <Heatmap matrix={data.matrix} prompts={data.prompts} style={style} />
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table>
+        <div className="actualsTableWrap">
+          <table className="actualsTable">
             <thead><tr><th>Engine</th><th>Status</th><th>Model</th><th>Visibility</th><th>Security</th><th>Rank</th><th>Mentions</th><th>Citations</th></tr></thead>
             <tbody>
               {engines.map((e) => (
                 <tr key={e.engine} style={{ opacity: e.status === "measured" ? 1 : 0.45 }}>
-                  <td>{labelOf(e.engine)}</td>
-                  <td>{e.status === "not_configured" ? "not configured" : e.status}</td>
-                  <td>{e.model || "—"}</td>
-                  <td>{e.visibilityScore ?? "—"}</td>
-                  <td>{e.securityScore ?? "—"}</td>
-                  <td>{e.rank === null ? "unranked" : `#${e.rank}${e.rankListSize ? ` of ${e.rankListSize}` : ""}`}</td>
-                  <td>{e.status === "measured" ? e.mentionCount : "—"}</td>
-                  <td>{e.status === "measured" ? e.citationCount : "—"}</td>
+                  <td data-label="Engine">{labelOf(e.engine)}</td>
+                  <td data-label="Status">{e.status === "not_configured" ? "not configured" : e.status}</td>
+                  <td data-label="Model">{e.model || "—"}</td>
+                  <td data-label="Visibility">{e.visibilityScore ?? "—"}</td>
+                  <td data-label="Security">{e.securityScore ?? "—"}</td>
+                  <td data-label="Rank">{e.rank === null ? "unranked" : `#${e.rank}${e.rankListSize ? ` of ${e.rankListSize}` : ""}`}</td>
+                  <td data-label="Mentions">{e.status === "measured" ? e.mentionCount : "—"}</td>
+                  <td data-label="Citations">{e.status === "measured" ? e.citationCount : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -270,8 +265,8 @@ function DonutChart({ engines, valueOf, labelOf, style }: { engines: EngineActua
     -parts.slice(0, idx).reduce((t, q) => t + q.v / total, 0) * CIRC,
   );
   return (
-    <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
-      <svg viewBox="0 0 200 200" style={{ width: 200, height: 200 }} role="img" aria-label="Donut chart">
+    <div className="actualsDonut">
+      <svg viewBox="0 0 200 200" role="img" aria-label="Donut chart">
         {parts.map((p, idx) => {
           const frac = p.v / total; const offset = offsets[idx];
           return <circle key={p.e.engine} cx={C} cy={C} r={R} fill="none" stroke={COLORS[p.i % COLORS.length]} strokeWidth="30"
@@ -288,7 +283,7 @@ function RankBand({ engines, labelOf }: { engines: EngineActual[]; labelOf: (id:
   return (
     <div>
       {engines.map((e, i) => (
-        <div key={e.engine} style={{ display: "grid", gridTemplateColumns: "110px 1fr 80px", gap: 8, alignItems: "center", margin: "8px 0", opacity: e.status === "measured" ? 1 : 0.45 }}>
+        <div key={e.engine} className="actualsBandRow" style={{ opacity: e.status === "measured" ? 1 : 0.45 }}>
           <span>{labelOf(e.engine)}</span>
           <div style={{ position: "relative", height: 14, background: "rgba(148,163,184,.25)", borderRadius: 7 }}>
             {e.rank !== null && (
@@ -308,7 +303,7 @@ function Heatmap({ matrix, prompts, style }: { matrix: Payload["matrix"]; prompt
   const cellVal = (c: Payload["matrix"][number]["cells"][number]) =>
     style === "security" ? c.securityScore : style === "rank" ? (c.rank ? Math.max(0, 110 - c.rank * 10) : null) : c.visibilityScore;
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div className="actualsHeatWrap">
       <table>
         <thead><tr><th>Engine</th>{prompts.map((p) => <th key={p} title={p}>{p.length > 28 ? `${p.slice(0, 28)}…` : p}</th>)}</tr></thead>
         <tbody>

@@ -15,6 +15,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Pin Turbopack root: nested workspace copies otherwise resolve
+  // next/package.json outside the hermetic root and fail the build.
+  turbopack: { root: __dirname },
   output: "standalone",
   reactStrictMode: true,
   poweredByHeader: false,
