@@ -15,6 +15,16 @@ import { prisma } from "@/lib/prisma";
 
 jest.mock("@/lib/providers", () => ({
   executeAllConfigured: jest.fn(),
+  executeAllEngines: jest.fn(async (...args: unknown[]) => {
+    const results = await (jest.requireMock("@/lib/providers") as { executeAllConfigured: jest.Mock }).executeAllConfigured(...args);
+    return (results as Array<Record<string, unknown>>).map((result) => ({
+      engine: result.provider,
+      label: String(result.provider),
+      status: result.error ? "failed" : "measured",
+      result,
+      error: result.error,
+    }));
+  }),
   resolveSingleProvider: jest.fn(),
   getProviderReadiness: jest.fn(() => []),
 }));

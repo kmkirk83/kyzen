@@ -5,16 +5,22 @@
  */
 
 import { compositeScore } from "@/lib/visibility-summary";
-import { mockEngineRanks, type EngineRank } from "@/lib/geo-rank";
+import type { EngineRank } from "@/lib/geo-rank";
+import {
+  aggregateEngineActuals,
+  scoreEngineResponse,
+  type EngineActual,
+  type EngineActualsAggregate,
+} from "@/lib/engine-actuals";
 import {
   resolveSingleProvider,
-  executeAllConfigured,
+  executeAllEngines,
   getProviderReadiness,
   type ProviderExecutionResult,
   type ProviderId,
 } from "@/lib/providers";
 
-export const SCORING_VERSION = "v1.2.1";
+export const SCORING_VERSION = "v2.0.0-actuals";
 
 export type Citation = {
   url: string;
@@ -51,7 +57,12 @@ export type MeasurementRun = {
     mentionCount: number;
     firstMentionOffset: number | null;
     isLive: boolean;
+    rank?: number | null;
+    rankListSize?: number | null;
+    visibilityScore?: number | null;
+    securityScore?: number | null;
   };
+  engineActuals?: EngineActualsAggregate;
   scoringVersion: string;
   createdAt: string;
   status?: "succeeded" | "failed";
@@ -132,24 +143,21 @@ export function getProviderCapabilities() {
 export function scoreFromResponse(response: ProviderResponse, brandName: string) {
   const mention = extractMentionEvidence(response.rawText, brandName);
   const text = response.rawText.toLowerCase();
-  const coverage = Math.min(
-    100,
-    15 + mention.mentionCount * 22 + response.citations.length * 8,
-  );
-  const trust = Math.min(
-    100,
-    20 +
-      response.citations.length * 18 +
-      (response.provider === "mock" ? 5 : 15),
-  );
+  const actual = scoreEngineResponse({
+    engine: response.provider,
+    model: response.model,
+    brandName,
+    rawText: response.rawText,
+    citations: response.citations,
+    measuredAt: response.measuredAt,
+  });
+  const coverage = actual.visibilityScore ?? 0;
+  const trust = actual.securityScore ?? 0;
   const positive = (text.match(/\b(strong|leading|trusted|quality|recommended)\b/g) || []).length;
   const negative = (text.match(/\b(weak|unknown|absent|poor|missing)\b/g) || []).length;
   const sentiment = Math.max(
     0,
-    Math.min(
-      100,
-      50 + positive * 12 - negative * 15 + (mention.mentioned ? 10 : -10),
-    ),
+    Math.min(100, 50 + positive * 12 - negative * 15 + (mention.mentioned ? 10 : -10)),
   );
   const overall = compositeScore(coverage, trust, sentiment);
   return {
@@ -160,6 +168,10 @@ export function scoreFromResponse(response: ProviderResponse, brandName: string)
     evidence: {
       ...mention,
       isLive: response.provider !== "mock" && !response.error,
+      rank: actual.rank,
+      rankListSize: actual.rankListSize,
+      visibilityScore: actual.visibilityScore,
+      securityScore: actual.securityScore,
     },
   };
 }
@@ -216,12 +228,26 @@ function toRun(row: EvalRow): MeasurementRun {
       sentiment: row.sentiment,
       overall: row.overall,
     },
-    evidence: {
-      mentioned: mention.mentioned,
-      mentionCount: mention.mentionCount,
-      firstMentionOffset: mention.firstMentionOffset,
-      isLive: row.provider !== "mock" && !row.error,
-    },
+    evidence: (() => {
+      const actual = scoreEngineResponse({
+        engine: row.provider,
+        model: row.model,
+        brandName: row.brandName,
+        rawText: row.rawResponse,
+        citations: response.citations,
+        measuredAt: response.measuredAt,
+      });
+      return {
+        mentioned: mention.mentioned,
+        mentionCount: mention.mentionCount,
+        firstMentionOffset: mention.firstMentionOffset,
+        isLive: row.provider !== "mock" && !row.error,
+        rank: actual.rank,
+        rankListSize: actual.rankListSize,
+        visibilityScore: actual.visibilityScore,
+        securityScore: actual.securityScore,
+      };
+    })(),
     scoringVersion: row.scoringVersion,
     createdAt: row.createdAt.toISOString(),
     status: row.status === "FAILED" ? "failed" : "succeeded",
@@ -319,6 +345,35 @@ async function persistRun(
   return run;
 }
 
+function actualFromExecution(
+  exec: { engine: string; label: string; status: string; result?: ProviderExecutionResult; error?: string },
+  brandName: string,
+): EngineActual {
+  if (exec.status === "not_configured") {
+    return {
+      engine: exec.engine, model: "", status: "not_configured",
+      visibilityScore: null, securityScore: null, rank: null, rankListSize: null,
+      mentioned: false, mentionCount: 0, citationCount: 0, citationDomains: [],
+    };
+  }
+  if (exec.status === "failed" || !exec.result) {
+    return {
+      engine: exec.engine, model: exec.result?.model ?? "", status: "failed",
+      visibilityScore: null, securityScore: null, rank: null, rankListSize: null,
+      mentioned: false, mentionCount: 0, citationCount: 0, citationDomains: [],
+      error: exec.error || exec.result?.error || "Provider execution failed",
+    };
+  }
+  return scoreEngineResponse({
+    engine: exec.engine,
+    model: exec.result.model,
+    brandName,
+    rawText: exec.result.rawText,
+    citations: exec.result.citations,
+    measuredAt: exec.result.measuredAt,
+  });
+}
+
 export async function runMeasurement(input: {
   organizationId: string;
   brandId: string;
@@ -327,27 +382,25 @@ export async function runMeasurement(input: {
   surface?: MeasurementRun["surface"];
   trackGeoRanks?: boolean;
 }): Promise<MeasurementRun> {
+  const surface = input.surface ?? "answer_engines";
+  if (input.trackGeoRanks) {
+    const multi = await runMultiEngineMeasurement({ ...input, surface });
+    const primary = multi.runs.find((r) => r.status !== "failed") ?? multi.runs[0];
+    if (!primary) {
+      throw new Error(
+        "No live AI engine configured; measurement not run (mock fallback disabled).",
+      );
+    }
+    primary.engineActuals = multi.actuals;
+    primary.trackGeoRanks = true;
+    return primary;
+  }
   const response = await resolveProviderResponse(input.brandName, input.prompt);
   const scored = scoreFromResponse(response, input.brandName);
   const { evidence, ...scores } = scored;
-  const surface = input.surface ?? "answer_engines";
-  const trackGeoRanks = Boolean(input.trackGeoRanks);
-  const engineRanks = trackGeoRanks
-    ? mockEngineRanks(input.brandName, input.prompt)
-    : undefined;
-
   return persistRun(
-    {
-      organizationId: input.organizationId,
-      brandId: input.brandId,
-      brandName: input.brandName,
-      prompt: input.prompt,
-      surface,
-    },
-    response,
-    scores,
-    evidence,
-    { engineRanks, trackGeoRanks },
+    { organizationId: input.organizationId, brandId: input.brandId, brandName: input.brandName, prompt: input.prompt, surface },
+    response, scores, evidence,
   );
 }
 
@@ -361,71 +414,160 @@ export async function runMultiEngineMeasurement(input: {
 }): Promise<{
   runs: MeasurementRun[];
   results: ProviderExecutionResult[];
+  actuals: EngineActualsAggregate;
   successCount: number;
   failureCount: number;
+  notConfiguredCount: number;
 }> {
   const surface = input.surface ?? "answer_engines";
-  const results = await executeAllConfigured(
-    {
-      brandName: input.brandName,
-      prompt: input.prompt,
-      surface,
-      organizationId: input.organizationId,
-    },
+  const executions = await executeAllEngines(
+    { brandName: input.brandName, prompt: input.prompt, surface, organizationId: input.organizationId },
     { engines: input.engines },
   );
-
   const runs: MeasurementRun[] = [];
   let successCount = 0;
   let failureCount = 0;
+  let notConfiguredCount = 0;
 
-  for (const result of results) {
-    if (result.error || !result.rawText) {
+  for (const exec of executions) {
+    if (exec.status === "not_configured") { notConfiguredCount += 1; continue; }
+    const result = exec.result as ProviderExecutionResult;
+    if (exec.status === "failed") {
       failureCount += 1;
-      const failedResponse = toProviderResponse(result);
-      const scores = { coverage: 0, trust: 0, sentiment: 0, overall: 0 };
-      const evidence = {
-        mentioned: false,
-        mentionCount: 0,
-        firstMentionOffset: null,
-        isLive: false,
-      };
-      const failedRun = await persistRun(
-        {
-          organizationId: input.organizationId,
-          brandId: input.brandId,
-          brandName: input.brandName,
-          prompt: input.prompt,
-          surface,
-        },
-        failedResponse,
-        scores,
-        evidence,
-      );
-      runs.push(failedRun);
+      runs.push(await persistRun(
+        { organizationId: input.organizationId, brandId: input.brandId, brandName: input.brandName, prompt: input.prompt, surface },
+        toProviderResponse(result),
+        { coverage: 0, trust: 0, sentiment: 0, overall: 0 },
+        { mentioned: false, mentionCount: 0, firstMentionOffset: null, isLive: false },
+      ));
       continue;
     }
-
     successCount += 1;
     const response = toProviderResponse(result);
     const scored = scoreFromResponse(response, input.brandName);
     const { evidence, ...scores } = scored;
-    const run = await persistRun(
-      {
-        organizationId: input.organizationId,
-        brandId: input.brandId,
-        brandName: input.brandName,
-        prompt: input.prompt,
-        surface,
-      },
-      response,
-      scores,
-      evidence,
-    );
-    runs.push(run);
+    runs.push(await persistRun(
+      { organizationId: input.organizationId, brandId: input.brandId, brandName: input.brandName, prompt: input.prompt, surface },
+      response, scores, evidence,
+    ));
   }
 
-  return { runs, results, successCount, failureCount };
+  const actuals = aggregateEngineActuals(
+    executions.map((e) => actualFromExecution(e, input.brandName)),
+  );
+  return {
+    runs,
+    results: executions.filter((e) => e.result).map((e) => e.result as ProviderExecutionResult),
+    actuals,
+    successCount,
+    failureCount,
+    notConfiguredCount,
+  };
+}
+
+/**
+ * Per-engine actuals from persisted live runs only (latest run per
+ * engine+prompt), plus trend points and an engine x prompt matrix for
+ * charts. Mock/failed runs never enter the figures.
+ */
+export async function engineActualsForOrg(organizationId: string) {
+  const { getProviderReadiness } = await import("@/lib/providers");
+  const readiness = getProviderReadiness().filter((r) => r.id !== "mock");
+  const all = await listMeasurements(organizationId);
+  const live = all.filter(
+    (r) => r.status !== "failed" && !r.response.error && r.response.provider !== "mock" && r.response.rawText,
+  );
+  const latestByEnginePrompt = new Map<string, MeasurementRun>();
+  for (const run of live) {
+    const key = `${run.response.provider}|${run.prompt}`;
+    if (!latestByEnginePrompt.has(key)) latestByEnginePrompt.set(key, run);
+  }
+  const latest = [...latestByEnginePrompt.values()];
+
+  const engines: EngineActual[] = readiness.map((r) => {
+    const runs = latest.filter((run) => run.response.provider === r.id);
+    if (runs.length === 0) {
+      return {
+        engine: r.id, model: r.model ?? "", status: r.status === "configured" ? "failed" : "not_configured",
+        visibilityScore: null, securityScore: null, rank: null, rankListSize: null,
+        mentioned: false, mentionCount: 0, citationCount: 0, citationDomains: [],
+        error: r.status === "configured" ? "Configured, no measured run yet" : undefined,
+      } as EngineActual;
+    }
+    const per = runs.map((run) => scoreEngineResponse({
+      engine: r.id, model: run.response.model, brandName: run.brandName,
+      rawText: run.response.rawText, citations: run.response.citations,
+      measuredAt: run.response.measuredAt,
+    }));
+    const avg = (vals: Array<number | null>) => {
+      const nums = vals.filter((v): v is number => v !== null);
+      return nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : null;
+    };
+    const ranks = per.map((a) => a.rank).filter((v): v is number => v !== null);
+    return {
+      engine: r.id,
+      model: runs[0].response.model,
+      status: "measured",
+      visibilityScore: avg(per.map((a) => a.visibilityScore)),
+      securityScore: avg(per.map((a) => a.securityScore)),
+      rank: ranks.length ? Math.min(...ranks) : null,
+      rankListSize: per.find((a) => a.rankListSize)?.rankListSize ?? null,
+      mentioned: per.some((a) => a.mentioned),
+      mentionCount: per.reduce((t, a) => t + a.mentionCount, 0),
+      citationCount: per.reduce((t, a) => t + a.citationCount, 0),
+      citationDomains: Array.from(new Set(per.flatMap((a) => a.citationDomains))),
+      measuredAt: runs[0].response.measuredAt,
+    } as EngineActual;
+  });
+
+  const prompts = Array.from(new Set(latest.map((r) => r.prompt)));
+  const matrix = readiness.map((r) => ({
+    engine: r.id,
+    label: r.label,
+    cells: prompts.map((prompt) => {
+      const run = latestByEnginePrompt.get(`${r.id}|${prompt}`);
+      if (!run) return { prompt, visibilityScore: null, securityScore: null, rank: null };
+      const a = scoreEngineResponse({
+        engine: r.id, model: run.response.model, brandName: run.brandName,
+        rawText: run.response.rawText, citations: run.response.citations,
+      });
+      return { prompt, visibilityScore: a.visibilityScore, securityScore: a.securityScore, rank: a.rank };
+    }),
+  }));
+
+  const trend = [...live].reverse().map((run) => {
+    const a = scoreEngineResponse({
+      engine: run.response.provider, model: run.response.model, brandName: run.brandName,
+      rawText: run.response.rawText, citations: run.response.citations,
+    });
+    return {
+      measuredAt: run.response.measuredAt,
+      engine: run.response.provider,
+      visibilityScore: a.visibilityScore,
+      securityScore: a.securityScore,
+      rank: a.rank,
+      citationCount: a.citationCount,
+      mentionCount: a.mentionCount,
+    };
+  });
+
+  const actuals = aggregateEngineActuals(engines);
+  const { citationBreakdown, recommendationsFromActuals, evaluateAlerts } =
+    await import("@/lib/competitor-attributes");
+  const breakdown = citationBreakdown(
+    latest.map((r) => ({ engine: r.response.provider, citations: r.response.citations })),
+  );
+  return {
+    actuals,
+    citationBreakdown: breakdown,
+    recommendations: recommendationsFromActuals(actuals, breakdown),
+    alerts: evaluateAlerts(actuals, { minVisibility: 40, minSecurity: 40, maxRank: 5 }),
+    readiness,
+    prompts,
+    matrix,
+    trend,
+    liveRunCount: live.length,
+  };
 }
 
 export async function listMeasurements(organizationId: string): Promise<MeasurementRun[]> {

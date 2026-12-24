@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { denyIfCannotWrite, resolveRequestTenant } from "@/lib/auth-tenant";
-import { runMeasurement, type MeasurementRun } from "@/lib/measurement";
+import { runMultiEngineMeasurement, type MeasurementRun } from "@/lib/measurement";
+import { aggregateEngineActuals, type EngineActual } from "@/lib/engine-actuals";
 
 const MAX_BRAND_LEN = 120;
 const MAX_PROMPT_LEN = 2000;
@@ -81,17 +82,32 @@ export async function POST(request: NextRequest) {
 
     const runs: MeasurementRun[] = [];
     const errors: Array<{ prompt: string; error: string }> = [];
+    const engineActuals: EngineActual[] = [];
+    let notConfiguredCount = 0;
 
     for (const prompt of prompts) {
       try {
-        const run = await runMeasurement({
+        const multi = await runMultiEngineMeasurement({
           organizationId: tenant.organizationId,
           brandId,
           brandName,
           prompt,
           surface,
         });
-        runs.push(run);
+        runs.push(...multi.runs);
+        engineActuals.push(...multi.actuals.engines);
+        notConfiguredCount = multi.notConfiguredCount;
+        for (const e of multi.actuals.engines) {
+          if (e.status === "failed") {
+            errors.push({ prompt, error: `${e.engine}: ${e.error || "failed"}` });
+          }
+        }
+        if (multi.successCount === 0 && multi.failureCount === 0) {
+          errors.push({
+            prompt,
+            error: "No live AI engine configured; nothing measured (mock fallback disabled).",
+          });
+        }
       } catch (err) {
         const message = err instanceof Error ? err.message : "Measurement failed";
         console.error("[api/visibility/measure/batch] prompt failed:", message);
@@ -99,12 +115,16 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const status = runs.length === 0 ? 502 : errors.length > 0 ? 207 : 201;
+    const succeeded = runs.filter((r) => r.status !== "failed").length;
+    const status = succeeded === 0 ? 502 : errors.length > 0 ? 207 : 201;
 
     return NextResponse.json(
       {
         count: runs.length,
+        succeeded,
         failed: errors.length,
+        notConfiguredEngines: notConfiguredCount,
+        actuals: aggregateEngineActuals(engineActuals),
         runs,
         ...(errors.length > 0 ? { errors } : {}),
       },
