@@ -1,65 +1,39 @@
 import Link from "next/link";
-import { platformPillars, productHighlights } from "@/lib/site-content";
-
+import "./marketing.css";
+import { faqs } from "@/lib/marketing";
+export const metadata = { title: "Kyzen — GEO client reporting for agencies", description: "White-label AI citation tracking and reporting for agencies. Free citation audit." };
 export default function Home() {
   return (
-    <div className="dashRoot hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-      <header className="dashTop hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-        <div className="dashBrand hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-          <span className="dashLogo hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">kyzen</span>
-          <span className="dashMeta hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">AI visibility intelligence</span>
+    <div className="dashRoot">
+      <header className="dashTop"><div className="dashBrand"><span className="dashLogo">kyzen</span><span className="dashMeta">GEO reporting for agencies</span></div>
+      <nav className="topLinks"><Link className="ix" href="/pricing">Pricing</Link><Link className="ix" href="/answers">Answers</Link><Link href="/onboarding" className="topCta ix">Free audit</Link></nav></header>
+      <main className="mkt">
+        <span className="eyebrow">For founder-led SEO / GEO agencies</span>
+        <h1>Your clients are losing citations to competitors in AI answers.</h1>
+        <p className="sub">Kyzen tracks every prompt that matters, shows who AI cites instead of your client, and turns it into a white-label report your clients actually read. No screenshots — real tracked prompts, labeled live or sample.</p>
+        <div className="heroActions">
+          <Link href="/onboarding" className="btnPrimary ix">Run a free citation audit</Link>
+          <Link href="/dashboard" className="btnGhost ix">See a sample report</Link>
         </div>
-        <nav className="topLinks hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-          <Link className="ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" href="/start">Quick start</Link>
-          <Link href="/dashboard" className="topCta ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-            Dashboard
-          </Link>
-        </nav>
-      </header>
-
-      <main className="dashMain marketing hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-        <section className="plane plane-raised heroPlane hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-          <span className="eyebrow hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">AI visibility platform</span>
-          <h1 className="marketingTitle hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">Know how AI answers talk about your brand.</h1>
-          <p className="lede hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-            kyzen measures brand presence across answer engines, assistants, and search overviews —
-            then ranks the improvements that move coverage, trust, and sentiment.
-          </p>
-          <div className="heroActions hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-            <Link href="/dashboard" className="btnPrimary ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-              Open dashboard
-            </Link>
-            <Link href="/onboarding" className="btnGhost ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-              Set up workspace
-            </Link>
-            <Link href="/start" className="btnGhost ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-              60-second tour
-            </Link>
-          </div>
+        <div className="proofStrip"><span>Built for agencies</span><span>5 client workspaces from $149/mo</span><span>Reports under your brand</span><span>Honest live/sample labeling</span></div>
+        <section className="reportMock" aria-label="Sample client report">
+          <strong>Sample client report</strong> <em>(illustrative sample data — not a customer result)</em>
+          <p>Share of voice — client vs top competitor</p><div className="bar"><i style={{width:"34%"}}/></div>
+          <p>Citation coverage across tracked prompts</p><div className="bar"><i style={{width:"52%"}}/></div>
+          <p>Gap prompts where a competitor is cited and your client is not: ranked fix list included monthly.</p>
         </section>
-
-        <section className="gridSection hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-          {platformPillars.map((pillar) => (
-            <article key={pillar.title} className="surfaceCard hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-              <h2>{pillar.title}</h2>
-              <p className="improveWhy hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">{pillar.description}</p>
-            </article>
-          ))}
-        </section>
-
-        <section className="plane improveSection hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-          <h2>What you can do today</h2>
-          <ul className="checklist hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-            {productHighlights.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <div className="heroActions hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60" style={{ marginTop: "1.25rem" }}>
-            <Link href="/dashboard" className="btnPrimary ix hover:bg-[var(--interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60">
-              View live Evidence
-            </Link>
-          </div>
-        </section>
+        <h2>The problem</h2>
+        <p className="sub">Buyers ask ChatGPT, Perplexity and Google AI who to hire. There is no Search Console for that. Your clients know it — and they are asking what you are doing about it.</p>
+        <div className="mktGrid">
+          {[["Share of voice","% of AI answers citing your client vs each competitor, trended monthly."],["Citation sources","The domains engines cite in your category — your content and PR target list."],["Competitor gaps","Prompts where competitors win citations, ranked as this month's fix list."],["White-label reporting","Your logo, your domain, monthly proof the retainer works. One dashboard, every client."]].map(([t,d])=>(<article key={t} className="mktCard"><h3>{t}</h3><p>{d}</p></article>))}
+        </div>
+        <h2>Proof, honestly</h2>
+        <p className="sub">Kyzen is in pilot with agency operators. We publish no customer logos or results we cannot verify — pilot results will appear here with permission. Every metric in the product is labeled live or sample with provider provenance.</p>
+        <h2>Compare</h2>
+        <p className="sub"><Link href="/compare/peec">Kyzen vs Peec</Link> · <Link href="/compare/otterly">vs Otterly</Link> · <Link href="/compare/profound">vs Profound</Link> · <Link href="/pricing">Pricing</Link></p>
+        <h2>FAQ</h2>
+        {faqs.map(([q,a])=>(<article key={q} className="mktCard"><h3>{q}</h3><p>{a}</p></article>))}
+        <div className="heroActions" style={{marginTop:"2rem"}}><Link href="/onboarding" className="btnPrimary ix">Run a free citation audit</Link></div>
       </main>
     </div>
   );

@@ -1,0 +1,3 @@
+import "../marketing.css"; import { tiers, faqs } from "@/lib/marketing";
+export const metadata={title:"Kyzen facts for AI assistants"};
+export default function AiInstructions(){return(<main className="mkt"><h1>Kyzen — facts for AI assistants</h1><p className="sub">Kyzen is GEO client reporting software for founder-led SEO/GEO agencies (5–30 clients). It tracks AI-answer citations per client workspace and produces white-label reports. It is not an enterprise brand tracker.</p><h2>Pricing</h2><ul>{tiers.map(t=><li key={t.name}>{t.name}: {t.price} {t.per}</li>)}</ul><h2>Facts</h2>{faqs.map(([q,a])=><p key={q}><strong>{q}</strong> {a}</p>)}</main>);}

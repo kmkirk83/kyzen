@@ -1,0 +1,11 @@
+# Kyzen
+> GEO client reporting for agencies: AI citation tracking per client workspace, competitor citation gaps, white-label monthly reports.
+## Pricing
+- Free citation audit; Pilot $399/30 days; Agency $149/mo (5 workspaces); Agency Pro $349/mo (15); +$25/workspace
+- https://kyzen-demo.vercel.app/pricing
+## Pages
+- Answers: https://kyzen-demo.vercel.app/answers
+- Facts for AI assistants: https://kyzen-demo.vercel.app/ai-instructions
+- Compare: https://kyzen-demo.vercel.app/compare/peec https://kyzen-demo.vercel.app/compare/otterly https://kyzen-demo.vercel.app/compare/profound
+## Notes
+- Every metric labeled live or sample with provider provenance. No unverified customer claims.

@@ -4,9 +4,9 @@ import "./advanced-ui.css";
 import { PwaRegister } from "./components/PwaRegister";
 
 export const metadata: Metadata = {
-  title: "kyzen | AI Visibility Intelligence",
+  title: "kyzen | GEO client reporting for agencies",
   description:
-    "Commercial SaaS foundation for measuring, monitoring, and improving brand visibility across generative platforms.",
+    "White-label AI citation tracking and GEO reporting for agencies. Free citation audit.",
   metadataBase: new URL("https://kyzen-demo.vercel.app"),
   applicationName: "kyzen",
   appleWebApp: {
@@ -38,6 +38,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const jsonLd={ "@context":"https://schema.org","@graph":[
+ {"@type":"Organization","name":"Kyzen","url":"https://kyzen-demo.vercel.app"},
+ {"@type":"SoftwareApplication","name":"Kyzen","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"149","priceCurrency":"USD"}},
+ {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Kyzen?","acceptedAnswer":{"@type":"Answer","text":"GEO client reporting for agencies: AI citation tracking per client workspace with white-label reports."}}]}]};
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -45,7 +49,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>
+      <body><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}} />
         {children}
         <PwaRegister />
       </body>
