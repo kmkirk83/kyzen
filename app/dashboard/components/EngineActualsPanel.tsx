@@ -265,13 +265,15 @@ function DonutChart({ engines, valueOf, labelOf, style }: { engines: EngineActua
   const parts = engines.map((e, i) => ({ e, i, v: Math.max(0, valueOf(e) ?? 0) })).filter((p) => p.v > 0);
   const total = parts.reduce((t, p) => t + p.v, 0);
   if (!total) return <p>No {style} share to chart yet.</p>;
-  let acc = 0;
   const R = 80, C = 100, CIRC = 2 * Math.PI * R;
+  const offsets = parts.map((_, idx) =>
+    -parts.slice(0, idx).reduce((t, q) => t + q.v / total, 0) * CIRC,
+  );
   return (
     <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
       <svg viewBox="0 0 200 200" style={{ width: 200, height: 200 }} role="img" aria-label="Donut chart">
-        {parts.map((p) => {
-          const frac = p.v / total; const offset = -acc * CIRC; acc += frac;
+        {parts.map((p, idx) => {
+          const frac = p.v / total; const offset = offsets[idx];
           return <circle key={p.e.engine} cx={C} cy={C} r={R} fill="none" stroke={COLORS[p.i % COLORS.length]} strokeWidth="30"
             strokeDasharray={`${frac * CIRC} ${CIRC}`} strokeDashoffset={offset} transform={`rotate(-90 ${C} ${C})`} />;
         })}
