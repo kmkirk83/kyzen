@@ -12,7 +12,15 @@ Primary: **https://kyzen-demo.vercel.app**
 - Visibility dashboard: `/dashboard` (sample/seeded fixtures + live Neon-persisted Evidence when DATABASE_URL is set)
 - Onboarding wizard: `/onboarding`
 
-Public demo includes persisted measurement runs (mock provider). No API keys required for evaluation.
+Public demo includes persisted live measurement runs (Gemini `gemini-3.5-flash-lite`); engines without a configured key are shown as not configured, never simulated. Mock measurement is opt-in only and labeled as such. No API keys required for evaluation.
+
+## Screenshots
+
+![Kyzen dashboard showing live Evidence runs and multi-engine AI visibility actuals](docs/assets/kyzen-dashboard.png)
+
+*Kyzen dashboard (production demo, Dec 2026): live Evidence runs above
+per-engine actuals — Gemini live (`gemini-3.5-flash-lite`), unconfigured
+engines greyed as not configured, never simulated.*
 
 ## What is included
 
@@ -24,14 +32,14 @@ Public demo includes persisted measurement runs (mock provider). No API keys req
 - CI, CodeQL, Dependabot, and release automation scaffolding
 - Commercialization documentation (security, support, releases, contribution)
 
-## For buyers / evaluators
+## For evaluators
 
 1. Open `/start` for the guided evaluation path.
 2. Open `/dashboard` to see the product surface (fixtures + live Evidence).
 3. Review `prisma/schema.prisma` for the multi-tenant commercial model.
 4. Hit `GET /api/visibility/summary`, `GET /api/visibility/measure`, and `GET /api/health`.
 
-**Scope boundary:** Live tenant measurement persistence is wired (Neon on the public demo). Optional LLM providers fall back to deterministic mock. Sample/seeded catalogs remain available without a database for quick evaluation. Tenancy isolation by `x-organization-id` is verified on the measure API (see docs/BUYER_RUNBOOK.md).
+**Scope boundary:** Live tenant measurement persistence is wired (Neon on the public demo). Live measurement uses configured providers only; mock measurement is opt-in (`KYZEN_ALLOW_MOCK_MEASUREMENT=1`) and labeled, with no silent mock fallback in live mode. Sample/seeded catalogs remain available without a database for quick evaluation. Tenancy isolation by `x-organization-id` is verified on the measure API (see docs/BUYER_RUNBOOK.md).
 
 ## Local development
 
@@ -61,7 +69,7 @@ This runs the full gate: `npm ci` → Prisma generate + validate → lint → ty
 
 ## Environment variables
 
-See `.env.example`. Most variables are optional for the sample-data evaluation path. Set `DEMO_MODE=true` to force demo messaging. Optional `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` enable live providers (mock always available).
+See `.env.example`. Most variables are optional for the sample-data evaluation path. Set `DEMO_MODE=true` to force demo messaging. Optional provider keys (e.g. `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) enable live engine measurement; unconfigured engines report as not configured. Mock measurement requires `KYZEN_ALLOW_MOCK_MEASUREMENT=1`.
 
 ## Commands
 
@@ -83,21 +91,13 @@ See `.env.example`. Most variables are optional for the sample-data evaluation p
 - `POST /api/visibility/measure` — run a measurement
 - `POST /api/integrations/telegram` — Telegram webhook relay
 
-## Transfer / commercial terms (summary)
+## Agency offer
 
-See `SALES.md` for the full sale package: asking range ($4k–$9k), revenue $0, Escrow transfer, what is included, and support window.
+Kyzen is a GEO client-reporting and citation-gap platform for founder-led
+SEO/GEO agencies. See `SALES.md` for the current offer: free citation
+audit, $399 / 30-day pilot, Agency $149/mo (5 workspaces), Agency Pro
+$349/mo (15 workspaces), additional workspaces $25/mo each.
 
 ## License
 
 See [LICENSE](LICENSE).
-
-## For buyers / marketplace
-
-- **Demo:** https://kyzen-demo.vercel.app/dashboard
-- **Setup wizard:** https://kyzen-demo.vercel.app/onboarding
-- **Listing copy:** [docs/LISTING.md](docs/LISTING.md)
-- **Outreach templates:** [docs/OUTREACH_BATCH.md](docs/OUTREACH_BATCH.md)
-- **Day-1 runbook:** [docs/BUYER_RUNBOOK.md](docs/BUYER_RUNBOOK.md)
-- **Price band:** $4k–$9k (see SALES.md); revenue $0
-
-*Captioned buyer walkthrough (65s, live pages + captions):* generated 2026-12-16. Download from sale package or upload to Loom/YouTube and replace this line with the public URL.
