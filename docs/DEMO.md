@@ -110,7 +110,7 @@ Record at 1080p; link the video URL in README when uploaded.
 - Dashboard Evidence panel loads client-side from GET /api/visibility/measure and is labeled "MEASUREMENTS (MOCK PROVIDER)" with "Evidence and aggregates from 88 run(s) (0 live)". Onboarding wizard steps present (Welcome → Environment → Organization → Measure → Ready). `/onboarding`, `/start`, and `/dashboard` all return HTTP 200.
 - Mock provider is labeled in UI and API responses.
 - Production Vercel deployment READY (health 200, dashboard 200).
-- **CI blocker remains:** GitHub Actions fail with account locked due to billing issue. Local-ci preferred on Node 22+ (lockfile mismatch previously fixed in #77). Vercel deploys independent of CI.
+- **CI (corrected):** GitHub Actions verified running since 2026-12-18 (lockfile mismatch fixed in #77); the earlier billing-blocker note was stale. Local-ci remains the offline equivalent on Node 22+.
 - Walkthrough assets: exact click path and 60s script in this file. Stills-based MP4 (50s) produced prior. Full captioned version blocked by missing drawtext. HUMAN: record 60s from the script above or upload to Loom/listing; attach URL to README when hosted.
 
 ## Seeded live demo note

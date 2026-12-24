@@ -45,9 +45,11 @@ Open `http://localhost:3000/start` then `/dashboard`.
 
 **Requirements:** Node.js 22+, npm 11+, PostgreSQL 15+ (only needed for live tenant wiring).
 
-## Local CI (recommended while GitHub Actions is unavailable)
+## Local CI
 
-GitHub Actions runners are currently blocked by an account billing lock. Use the offline equivalent instead:
+GitHub Actions CI runs on every pull request and on pushes to `main`
+(verified running since 2026-12-18). The offline equivalent is available
+for pre-push checks:
 
 ```bash
 npm run local:ci
@@ -69,7 +71,7 @@ See `.env.example`. Most variables are optional for the sample-data evaluation p
 | `npm run build` | Production build |
 | `npm run start` | Production server |
 | `npm run check` | Lint + typecheck + test + build |
-| `npm run local:ci` | Full offline CI substitute (preferred pre-push gate) |
+| `npm run local:ci` | Full offline CI equivalent (pre-push gate) |
 | `npm run prisma:validate` | Validate Prisma schema |
 
 ## HTTP endpoints

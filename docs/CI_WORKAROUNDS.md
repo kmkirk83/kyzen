@@ -1,6 +1,13 @@
-# CI Workarounds (GitHub-hosted runners blocked)
+# CI Workarounds (historical contingency)
 
-When GitHub shows *"The job was not started because your account is locked due to a billing issue"*, hosted `ubuntu-latest` runners will not start. Use any of the paths below — **none require paying the bill**.
+> **Not the current state.** GitHub Actions CI is verified running since
+> 2026-12-18 and is the merge gate. This doc is kept only as a contingency
+> playbook if hosted runners ever stop starting again; do not cite it as
+> evidence of a current CI or billing blocker (see
+> docs/EXECUTOR_GUARDRAILS.md).
+
+If hosted `ubuntu-latest` runners ever fail to start, the paths below keep
+verification possible without them.
 
 ## Option A — Local scripts (already in repo)
 
@@ -27,9 +34,9 @@ act -l
 
 Requires Docker. This is the closest equivalent to GitHub-hosted CI without using GitHub runners.
 
-## Option C — Self-hosted runner (often works even under billing lock)
+## Option C — Self-hosted runner
 
-Community reports show **self-hosted runners can still pick up jobs** when hosted runners are blocked.
+Self-hosted runners can pick up jobs when hosted runners are unavailable.
 
 1. On any Linux machine (local PC, free-tier VPS, old laptop):
    - Repo → **Settings → Actions → Runners → New self-hosted runner**
@@ -45,7 +52,7 @@ If you are on the Free plan and only have a failed authorization hold:
 
 1. Settings → Billing → cancel any leftover trials/sponsorships
 2. Open https://support.github.com → Billing
-3. Ask them to clear `billing.lock` so free-tier Actions work again
+3. Ask them to clear any account restriction so free-tier Actions work again
 
 ## Creating releases without Actions
 

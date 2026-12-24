@@ -17,7 +17,7 @@
 **Out of scope for this foundation**
 - Live multi-tenant billing enforcement beyond schema scaffolding
 - Full Action Center / content-agent automation (next commercial slice)
-- Replacing GitHub Actions while the account billing lock remains
+- Replacing GitHub Actions (CI is the merge gate; see docs/EXECUTOR_GUARDRAILS.md)
 
 **Commercial framing**
 Digital asset, revenue $0, asking band $4k–$9k. Transfer via Escrow. Demo is the primary proof.
