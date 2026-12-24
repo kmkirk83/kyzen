@@ -139,3 +139,80 @@ button, .modeToggle button, .topLinks a { min-height: 44px; }
   .dashMain > *, .mkt > *, .mktGrid > *, .bar i, .barFill { animation: none !important; }
   .mktCard:hover, .signalCard:hover, .btnPrimary:hover { transform: none; }
 }
+
+/* Reference overview KPI + insight cards (base styles).
+   Regression fix 2026-12-24: these classes had no base rules anywhere —
+   advanced-ui.css only overrode grid columns/min-height under
+   [data-ui="advanced"], so cards collapsed to inline text in both modes
+   and PR #91's glass list omitted them. Defined unscoped here (visual.css
+   loads last) so Classic and Advanced both render real cards. */
+.referenceOverview { display: grid; gap: 1rem; min-width: 0; }
+.referenceMetricGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
+.referenceMetricCard, .referenceInsightCard {
+  display: flex; flex-direction: column; gap: .45rem; min-width: 0;
+  padding: 1.05rem 1.1rem; border-radius: 20px;
+  background: linear-gradient(165deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 55%), rgba(15,23,42,.72);
+  backdrop-filter: blur(14px) saturate(1.25);
+  border: 1px solid rgba(148,163,184,.20);
+  box-shadow: 0 18px 44px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.06);
+  transition: transform .35s var(--ease-out), border-color .35s, box-shadow .35s;
+  animation: riseIn .7s var(--ease-out) both;
+}
+.referenceMetricGrid > *:nth-child(2) { animation-delay: .07s; }
+.referenceMetricGrid > *:nth-child(3) { animation-delay: .14s; }
+.referenceMetricGrid > *:nth-child(4) { animation-delay: .21s; }
+.referenceMetricCard:hover, .referenceInsightCard:hover {
+  transform: translateY(-4px); border-color: rgba(94,234,212,.45);
+  box-shadow: 0 24px 54px rgba(0,0,0,.5), 0 0 0 1px rgba(94,234,212,.15), 0 12px 34px rgba(45,212,191,.14);
+}
+.referenceMetricPrimary { border-color: rgba(94,234,212,.40); }
+.referenceMetricIcon {
+  width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+  font-size: 1.15rem; color: #5eead4;
+  background: linear-gradient(140deg, rgba(45,212,191,.28), rgba(129,140,248,.28));
+  border: 1px solid rgba(94,234,212,.4);
+}
+.referenceMetricLabel { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; opacity: .78; }
+.referenceMetricCard strong {
+  font-size: clamp(2rem, 3.4vw, 2.7rem); line-height: 1.02; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(120deg, #fff 20%, #5eead4 65%, #818cf8);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.referenceMetricCard small { font-size: .82rem; line-height: 1.45; opacity: .75; overflow-wrap: anywhere; }
+.referenceAnalyticsGrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .8fr); gap: .9rem; align-items: stretch; }
+.referenceInsightGrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9rem; }
+.referenceCardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.referenceCardHead h2 { margin: 0; font-size: 1.05rem; }
+.referenceCardHead p { margin: .3rem 0 0; font-size: .85rem; opacity: .75; }
+.referenceEmpty { display: grid; gap: .5rem; justify-items: start; padding: .6rem 0; }
+.referenceEmptyIcon { font-size: 1.4rem; color: #5eead4; }
+.referenceEmpty span { font-size: .88rem; line-height: 1.5; opacity: .8; }
+.referenceDomainList { display: grid; gap: .7rem; min-width: 0; }
+.referenceDomainRow { display: grid; grid-template-columns: 27px minmax(0, 1fr) minmax(55px, .8fr) 48px; align-items: center; gap: .5rem; }
+.referenceRecommendationList { display: grid; gap: .6rem; }
+.referenceRecommendation { display: flex; align-items: center; gap: .8rem; min-width: 0; }
+.referenceRecommendation > div { display: grid; gap: .15rem; min-width: 0; flex: 1; }
+.referenceRecommendation span { font-size: .85rem; opacity: .8; overflow-wrap: anywhere; }
+/* Phone preview: hidden by default in every mode (was only hidden under
+   [data-ui="advanced"], so Classic showed it unstyled). At wide Advanced
+   widths it is absolutely positioned — reserve its column so it never
+   overlaps the Competitor signals card. */
+.dashboardPhonePreview { display: none; }
+@media (min-width: 1450px) {
+  [data-ui="advanced"] .referenceOverview { padding-right: 286px; }
+}
+@media (max-width: 1100px) {
+  .referenceMetricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .referenceAnalyticsGrid, .referenceInsightGrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .referenceMetricGrid { grid-template-columns: minmax(0, 1fr); }
+  .referenceMetricCard { padding: .95rem 1rem; }
+  .referenceDomainRow { grid-template-columns: 27px minmax(0, 1fr) 48px; }
+  .referenceDomainBar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .referenceMetricCard, .referenceInsightCard { animation: none !important; }
+  .referenceMetricCard:hover, .referenceInsightCard:hover { transform: none; }
+}
