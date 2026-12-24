@@ -3,7 +3,7 @@ export const tiers = [
   { name: "Free citation audit", price: "$0", per: "one audit", features: ["1 client domain", "10 category prompts", "Cited-or-not per engine", "Who AI cites instead", "5 fixes, shareable report"] },
   { name: "Pilot", price: "$399", per: "30 days", features: ["3 client workspaces", "Weekly tracking", "White-label report", "Competitor citation gaps"] },
   { name: "Agency", price: "$149", per: "/mo", features: ["5 client workspaces", "50 prompts each", "Daily runs", "White-label reports", "Prompt library"] },
-  { name: "Agency Pro", price: "$349", per: "/mo", features: ["15 client workspaces", "150 prompts each", "Competitor gap alerts", "llms.txt + schema audit", "API access"] },
+  { name: "Agency Pro", price: "$349", per: "/mo", features: ["15 client workspaces", "150 prompts each", "Competitor gap alerts", "Technical-structure audit", "API access"] },
 ];
 export const faqs = [
   ["What is Kyzen?", "Kyzen is GEO client reporting for agencies: it tracks whether AI answers cite your clients or their competitors, and turns that into white-label monthly reports."],
