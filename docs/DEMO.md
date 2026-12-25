@@ -104,7 +104,15 @@ Stills-based silent walkthrough MP4 (50s, three key pages) produced in prior age
 
 Record at 1080p; link the video URL in README when uploaded.
 
-## Latest verification (2026-12-24 / executor)
+## Latest verification (2026-12-25 / executor)
+
+- Live measure→Neon persist reconfirmed: POST `/api/visibility/measure` (org `org_executor_test_2026`, brandName ExecutorTestBrand, prompt about AI visibility tools) returned 201 with run id `cmy394sr80001ib07xp9gwzsk`, provider `google` / model `gemini-3.5-flash-lite`, scores overall 68, evidence.mentioned true, isLive true. Subsequent GET with same `x-organization-id` returned aggregate count 1, liveCount 1, persisted: true, providers: ["google"], exact run present. Isolation confirmed.
+- Default public org `org_acme_demo` returns 100 runs (5 live, providers google/openai/mock, persisted true).
+- Dashboard Evidence panel loads client-side from GET /api/visibility/measure. Onboarding wizard present at `/onboarding` (HTTP 200) with steps Welcome → Environment → Organization → Measure → Ready.
+- Production deployment healthy (health 200, latest production READY on main sha a1cdfac).
+- Walkthrough assets: exact click path and 60s script in this file. HUMAN: record 60s from the script above.
+
+## Previous verification (2026-12-24 / executor)
 
 - Live measure→Neon persist reconfirmed: POST `/api/visibility/measure` (org `org_test_sale_20261224`, brandName TestBrandSale, prompt about best AI visibility tool) returned run id `cmy1toeuz0001l2080izm8nzm` with provider `google` / model `gemini-3.5-flash-lite`. Subsequent GET with same `x-organization-id` returned aggregate count 1, liveCount 1, persisted: true, providers: ["google"].
 - Dashboard Evidence panel loads and displays live runs (5 live observed, including Gemini and OpenAI). Onboarding wizard present at `/onboarding` (HTTP 200) with steps Welcome → Environment → Organization → Measure → Ready.
@@ -122,4 +130,4 @@ Record at 1080p; link the video URL in README when uploaded.
 
 ## Seeded live demo note
 
-Public demo org `org_acme_demo` has 88+ persisted evaluation runs. Dashboard Evidence shows them without authentication. Sample/Seeded modes remain independent of the live Evidence panel.
+Public demo org `org_acme_demo` has 100 persisted evaluation runs (5 live). Dashboard Evidence shows them without authentication. Sample/Seeded modes remain independent of the live Evidence panel.
