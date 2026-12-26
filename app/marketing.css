@@ -13,3 +13,7 @@
 .reportMock{border:1px solid rgba(148,163,184,.4);border-radius:16px;padding:1.25rem;margin:1.2rem 0}
 .bar{height:10px;border-radius:6px;background:rgba(148,163,184,.25);margin:.35rem 0 .8rem}
 .bar i{display:block;height:100%;border-radius:6px;background:#2dd4bf}
+.siteFooter{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-top:3rem;padding-top:1.2rem;border-top:1px solid rgba(148,163,184,.35);font-size:.92rem;opacity:.9}
+.priceCard{display:flex;flex-direction:column;gap:.4rem}
+.priceCard .btnPrimary{margin-top:auto;text-align:center}
+@media(max-width:640px){.dashMeta{white-space:normal;overflow:visible;text-overflow:clip;max-width:none}.reportMock{overflow-x:auto}}
