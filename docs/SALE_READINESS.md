@@ -29,7 +29,7 @@
 ## Residual risks
 
 - Full captioned walkthrough video still optional (docs/DEMO.md script ready; HUMAN: record 60s). 
-- GitHub Actions CI verified running since 2026-12-18; local-ci remains available as the offline equivalent.
+- GitHub Actions CI verified running, re-verified 2026-12-26 on main 0088c5f (all check-runs success); local-ci remains available as the offline equivalent.
 - No Vercel CLI/connector for forced redeploy in this environment; main branch deploy is current and verified live.
 
 ## Listing assets

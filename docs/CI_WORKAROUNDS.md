@@ -1,8 +1,8 @@
 > **Historical (superseded 2026-12-23).** GitHub Actions is not
-> blocked by account billing — verified running 2026-12-18 and green on the
+> retired CI claim — verified running 2026-12-26 (check-runs on main 0088c5f: Lint/Typecheck/Test/Build, Docker Build, release, Executor guardrails — all success) and green on the
 > #81/#82/#83 merges. Hosted CI is the merge gate; the workarounds below
-> are kept only in case a future account lock actually occurs. Do not
-> cite this file as evidence of a current account-billing block.
+> are kept only as a generic contingency. Do not
+> cite this file as evidence of a current retired CI claim.
 
 # CI Workarounds (historical contingency)
 
@@ -51,14 +51,6 @@ Self-hosted runners can pick up jobs when hosted runners are unavailable.
 3. Keep the runner process alive (`./run.sh` or install as a service).
 
 **Security:** Prefer self-hosted only on private repos, or carefully review PRs from forks.
-
-## Option D — Support request (no payment)
-
-If you are on the Free plan and only have a failed authorization hold:
-
-1. Settings → Billing → cancel any leftover trials/sponsorships
-2. Open https://support.github.com → Billing
-3. Ask them to clear any account restriction so free-tier Actions work again
 
 ## Creating releases without Actions
 

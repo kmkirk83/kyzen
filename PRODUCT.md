@@ -19,7 +19,7 @@ sale (former $4k–$9k listing framing retired 2026-12-23).
 3. Measurement runs persist when `DATABASE_URL` is set and appear in Evidence with provider provenance. **Live runs proven 2026-12-24** (Gemini `gemini-3.5-flash-lite`, 2 persisted live Evidence runs); other engines env-gated/not configured, mock labeled demo-only.
 4. Onboarding wizard can create an org, brand, and batch measure end-to-end.
 5. Free citation audit (domain + prompts → shareable report) is the wedge into the $399 pilot.
-6. GitHub Actions CI is green on PRs (not blocked by account billing); `npm run local:ci` is the optional offline equivalent: install → prisma generate/validate → lint → typecheck → test → build.
+6. GitHub Actions CI is green on PRs (CI running); `npm run local:ci` is the optional offline equivalent: install → prisma generate/validate → lint → typecheck → test → build.
 
 **Out of scope now**
 - Enterprise SSO/self-host, classic/advanced dual UI modes, tracker-clone feature race

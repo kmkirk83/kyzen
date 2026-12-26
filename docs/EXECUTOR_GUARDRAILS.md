@@ -3,7 +3,7 @@
 Why this exists: automated/nightly executor runs pushed commits directly to
 `main` (bypassing review and CI gating) and repeatedly regenerated retired
 status claims into the docs — most often that GitHub Actions was
-"billing-locked" (verified running 2026-12-18; CI has run green since) and
+"billing-locked" (verified running 2026-12-26 (check-runs on main 0088c5f: Lint/Typecheck/Test/Build, Docker Build, release, Executor guardrails — all success); CI has run green since) and
 "Ready for listing" / "$4k–$9k" asset-sale framing (retired 2026-12-23 in
 favor of the agency client-reporting positioning). Each regeneration had to
 be found and corrected by hand. These guardrails make that class of error

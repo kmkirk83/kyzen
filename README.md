@@ -14,8 +14,8 @@ proof-of-work for GEO retainers, not another AI-visibility tracker.
   #84 (executor guardrails), #86 (provider error-body logging), #87
   (multi-engine actuals + graphic measurement styles), and #88 (docs
   stale-claims cleanup v2) merged; PR #79 closed as superseded by #81.
-- GitHub Actions is **not** blocked by account billing (verified running 2026-12-18;
-  merged PRs above landed on green CI). Older docs claiming a account-billing block
+- GitHub Actions CI is running (verified running 2026-12-26 (check-runs on main 0088c5f: Lint/Typecheck/Test/Build, Docker Build, release, Executor guardrails — all success);
+  merged PRs above landed on green CI). Older docs claiming the retired CI claim
   are stale.
 - **Live provider runs: proven 2026-12-24.** Gemini
   `gemini-3.5-flash-lite` persisted 2 live Evidence runs (scores 95/85,
@@ -87,7 +87,7 @@ Open `http://localhost:3000/start` then `/dashboard`.
 ## CI
 
 GitHub Actions CI runs on every pull request and on pushes to `main`
-(verified running since 2026-12-18) and is the merge gate (green CI
+(verified running, re-verified 2026-12-26 on main 0088c5f (all check-runs success)) and is the merge gate (green CI
 required). The offline equivalent is available for pre-push checks:
 
 ```bash
