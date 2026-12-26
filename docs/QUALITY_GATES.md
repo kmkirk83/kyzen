@@ -4,7 +4,7 @@ Derived from high-reliability-coding-mode, vibe-coding-maximizer, and design-qua
 
 ## Before opening a PR
 
-GitHub Actions CI is the merge gate (verified running since 2026-12-18).
+GitHub Actions CI is the merge gate (verified running, re-verified 2026-12-26 on main 0088c5f (all check-runs success)).
 Run the same gates locally first:
 
 ```bash
@@ -26,6 +26,6 @@ Must exit 0. Covers: npm ci → prisma generate → prisma validate → lint →
 
 ## Commercial readiness
 
-- Demo URLs in README and SALES.md resolve. No asset-sale ($4k–$9k/Escrow/listing) or blocked by account billing claims reintroduced.
+- Demo URLs in README and SALES.md resolve. No asset-sale ($4k–$9k/Escrow/listing) or retired CI claim claims reintroduced.
 - PRODUCT.md acceptance criteria 1–5 remain true.
 - No secrets in the repository.

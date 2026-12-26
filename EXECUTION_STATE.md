@@ -54,11 +54,11 @@ or quote them.
 
 ## CI status
 
-GitHub Actions is **not blocked by account billing** (verified running 2026-12-18;
-#81/#82/#83 merged on green CI). Any doc claiming a account-billing block or
+GitHub Actions CI is running (verified running 2026-12-26 (check-runs on main 0088c5f: Lint/Typecheck/Test/Build, Docker Build, release, Executor guardrails — all success);
+#81/#82/#83 merged on green CI). Any doc claiming the retired CI claim or
 requiring local-ci as a substitute is stale; `npm run local:ci` remains an
 optional offline pre-push gate. Executor/automation must not regenerate
-the blocked by account billing claim.
+the retired CI claim claim.
 
 ## Next concrete action
 
@@ -72,7 +72,7 @@ the blocked by account billing claim.
 | Blocker | Owner |
 |---------|-------|
 | Additional engine keys (OpenAI/Anthropic/Perplexity/xAI/Groq) | Human (credential only); Gemini live already |
-| GitHub Actions | Not a blocker: verified running 2026-12-18; CI green on recent merges |
+| GitHub Actions | Not a blocker: verified running 2026-12-26 (check-runs on main 0088c5f: Lint/Typecheck/Test/Build, Docker Build, release, Executor guardrails — all success); CI green on recent merges |
 | Demand-test send | Scheduled 2027-01-05; offer locked, nothing sent yet |
 
 ---
