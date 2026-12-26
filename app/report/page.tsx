@@ -18,6 +18,19 @@ export default function ReportPage() {
   };
   const [data, setData] = useState<ReportData | null>(null);
   const [brand, setBrand] = useState("Client");
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [shareError, setShareError] = useState<string | null>(null);
+  async function createShareLink() {
+    setShareError(null);
+    const r = await fetch("/api/report/share", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ brand, expiresInDays: 30 }),
+    });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) { setShareError(body.error || "Log in to create a share link."); return; }
+    setShareUrl(body.shareUrl);
+  }
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     queueMicrotask(() => setBrand(params.get("brand") || "Client"));
@@ -49,7 +62,12 @@ export default function ReportPage() {
       <ul>{(data.citationBreakdown ?? []).map((c) => <li key={c.domain}>{c.domain} — {c.citationCount} citation(s), {c.sharePct}%</li>)}</ul>
       <h2>Recommended actions</h2>
       <ul>{(data.recommendations ?? []).map((r) => <li key={r.title}><strong>{r.title}:</strong> {r.detail}</li>)}</ul>
-      <button onClick={() => window.print()} style={{ marginTop: 16, padding: "10px 18px" }}>Print / save PDF</button>
+      <div style={{ marginTop: 16, display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button onClick={() => window.print()} style={{ padding: "10px 18px" }}>Print / save PDF</button>
+        <button onClick={createShareLink} style={{ padding: "10px 18px" }}>Create public share link (30 days)</button>
+      </div>
+      {shareUrl && <p style={{ wordBreak: "break-all" }}>Share link (shown once): <a href={shareUrl}>{shareUrl}</a></p>}
+      {shareError && <p style={{ color: "#b91c1c" }}>{shareError}</p>}
       <p style={{ fontSize: 12, opacity: 0.7 }}>Methodology: docs/SCORING.md — rank parsed from real ranked lists; security from citations actually present (domain quality is an estimate).</p>
     </main>
   );
